@@ -3,797 +3,90 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#006150" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#00382e" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#00853f" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#006e36" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/png" href="assets/logo-192.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Pace-Rechner" />
-  <title>Pace-Rechner · Eintracht Hildesheim Edition</title>
-  <meta name="claude:search" content="Pace-Rechner für Läufer im Apple-Look mit Vereinsgrün. Rechnet Sekunden pro Kilometer, Pace, km/h und Zielzeit ineinander um und zeigt Zwischenzeiten sowie Zielzeiten für 5 km, 10 km, Halbmarathon und Marathon." />
+  <title>Pauls Pace-Rechner, Eintracht Hildesheim</title>
+  <meta name="description" content="Pace, Zielzeit und Zwischenzeiten berechnen und mit Pauls Bestzeiten vergleichen." />
   <style>
-    /* Apple-Look (iOS) mit Vereinsgrün von Eintracht Hildesheim als Akzentfarbe */
+    @font-face {
+      font-family: "Archivo";
+      src: url("assets/archivo.woff2") format("woff2");
+      font-weight: 600 800;
+      font-stretch: 76% 112%;
+      font-display: swap;
+    }
+
     :root {
       color-scheme: light dark;
-      --bg: #f2f2f7;
-      --cell: #ffffff;
-      --fill: rgba(120, 120, 128, 0.12);
-      --fill-strong: rgba(120, 120, 128, 0.2);
-      --separator: rgba(60, 60, 67, 0.18);
-      --label: #000000;
-      --secondary: rgba(60, 60, 67, 0.6);
-      --tint: #00984a;            /* Logo-Grün */
-      --tint-soft: rgba(0, 152, 74, 0.12);
-      --tint-text: #007a3b;       /* dunkler, damit kleine Schrift lesbar bleibt */
-      --on-tint: #ffffff;
-      --red: #ff3b30;
-      --track: #006150;           /* Dunkelgrün der Vereinsseite: Laufbahn im Kopf */
-      --lane: #a2c617;            /* Hellgrün der Vereinsseite */
-      --radius: 16px;
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif;
-      --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --green: #00853f;        /* Logo-Grün, minimal dunkler für lesbare weiße Schrift */
+      --green-deep: #006150;   /* Dunkelgrün der Vereinsseite */
+      --lime: #c3e234;         /* Hellgrün der Vereinsseite, aufgehellt für Grün als Grund */
+      --page: #ffffff;
+      --ink: #000000;
+      --soft: #63686a;
+      --line: rgba(0, 0, 0, 0.12);
+      --lane: #eef1ef;
+      --accent: #00853f;
+      --red: #d92d20;
+      --text: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+      --display: "Archivo", var(--text);
     }
 
     @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #000000;
-        --cell: #1c1c1e;
-        --fill: rgba(118, 118, 128, 0.24);
-        --fill-strong: rgba(118, 118, 128, 0.36);
-        --separator: rgba(84, 84, 88, 0.65);
-        --label: #ffffff;
-        --secondary: rgba(235, 235, 245, 0.6);
-        --tint: #2fbf71;
-        --tint-soft: rgba(47, 191, 113, 0.18);
-        --tint-text: #2fbf71;
-        --on-tint: #000000;
-        --red: #ff453a;
-        --track: #00382e;
+      :root {
+        --green: #006e36;
+        --page: #000000;
+        --ink: #ffffff;
+        --soft: #a0a6a3;
+        --line: rgba(255, 255, 255, 0.18);
+        --lane: #1b1f1d;
+        --accent: #3ecb7c;
+        --red: #ff6961;
       }
-    }
-
-    :root[data-theme="dark"] {
-        --bg: #000000;
-        --cell: #1c1c1e;
-        --fill: rgba(118, 118, 128, 0.24);
-        --fill-strong: rgba(118, 118, 128, 0.36);
-        --separator: rgba(84, 84, 88, 0.65);
-        --label: #ffffff;
-        --secondary: rgba(235, 235, 245, 0.6);
-        --tint: #2fbf71;
-        --tint-soft: rgba(47, 191, 113, 0.18);
-        --tint-text: #2fbf71;
-        --on-tint: #000000;
-        --red: #ff453a;
-        --track: #00382e;
-          }
-
-    :root[data-theme="light"] {
-      color-scheme: light;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
     html {
-      background: var(--track);
+      background: var(--green);
       -webkit-text-size-adjust: 100%;
     }
 
     body {
-      margin: 0;
-      font-family: var(--font);
-      font-size: 17px;
-      line-height: 1.29;
-      letter-spacing: -0.01em;
-      background: var(--bg);
-      color: var(--label);
       min-height: 100dvh;
+      background: var(--page);
+      color: var(--ink);
+      font: 400 17px/1.35 var(--text);
       -webkit-font-smoothing: antialiased;
     }
 
-    button, input {
-      font-family: inherit;
-    }
-
     button {
+      border: 0;
+      padding: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
       -webkit-user-select: none;
       user-select: none;
     }
 
-    /* ---------- Navigationsleiste ---------- */
-    .navbar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 20;
-      height: calc(44px + env(safe-area-inset-top));
-      padding-top: env(safe-area-inset-top);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 17px;
-      font-weight: 600;
-      color: #ffffff;
-      font-variant-numeric: tabular-nums;
-      pointer-events: none;
-      background: transparent;
-      transition: background 0.2s ease;
-    }
-
-    .navbar span {
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-
-    .navbar.scrolled {
-      background: var(--track);
-    }
-
-    .navbar.scrolled span {
-      opacity: 1;
-    }
-
-    /* ---------- Kopf: Laufbahn mit dem Ergebnis ---------- */
-    .hero {
-      position: relative;
-      overflow: hidden;
-      padding: calc(14px + env(safe-area-inset-top)) 20px 22px;
-      background: var(--track);
-      color: #ffffff;
-      border-radius: 0 0 28px 28px;
-    }
-
-    .hero-inner {
-      position: relative;
-      max-width: 560px;
-      margin: 0 auto;
-    }
-
-    .lanes {
-      position: absolute;
-      top: 0;
-      right: 0;
-      height: 100%;
-      width: 390px;
-      fill: none;
-      stroke: rgba(255, 255, 255, 0.13);
-      stroke-width: 1.5;
-      -webkit-mask-image: linear-gradient(to right, transparent 25%, #000 70%);
-      mask-image: linear-gradient(to right, transparent 25%, #000 70%);
-    }
-
-    .lanes .runner {
-      fill: var(--lane);
-      stroke: none;
-    }
-
-    .lanes .own-lane {
-      stroke: var(--lane);
-      stroke-width: 3;
-      stroke-linecap: round;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 20px;
-      line-height: 1.2;
-      font-weight: 700;
-    }
-
-    .brand p {
-      margin: 0;
-      font-size: 14px;
-      color: rgba(255, 255, 255, 0.78);
-    }
-
-    .club-logo {
-      width: 44px;
-      height: 44px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      background: #ffffff;
-    }
-
-    .hero-pace {
-      margin: 26px 0 10px;
-      font-family: var(--font-rounded);
-      font-size: clamp(84px, 27vw, 120px);
-      line-height: 0.95;
-      font-weight: 800;
-      letter-spacing: -0.045em;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .hero-pace small {
-      margin-left: 8px;
-      font-size: 22px;
-      font-weight: 600;
-      letter-spacing: 0;
-      color: rgba(255, 255, 255, 0.78);
-    }
-
-    .quip {
-      display: flex;
-      align-items: center;
-      width: 100%;
-      min-height: 46px;
-      margin-bottom: 12px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      color: #ffffff;
-      font-size: 17px;
-      line-height: 1.3;
-      font-weight: 600;
-      text-align: left;
-      text-wrap: balance;
-      cursor: pointer;
-    }
-
-    .quip:active {
-      opacity: 0.7;
-    }
-
-    .quip:focus-visible {
-      outline-color: var(--lane);
-    }
-
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(3, auto);
-      justify-content: space-between;
-      gap: 12px;
-      margin: 0;
-    }
-
-    .hero-stats div {
-      display: flex;
-      flex-direction: column-reverse;
-    }
-
-    .hero-stats dt {
-      white-space: nowrap;
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.78);
-    }
-
-    .hero-stats dd {
-      margin: 0;
-      font-family: var(--font-rounded);
-      font-size: 22px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .app {
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 20px 16px max(32px, env(safe-area-inset-bottom));
-    }
-
-    /* ---------- Segment-Schalter ---------- */
-    .segmented {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 2px;
-      border-radius: 12px;
-      background: var(--fill);
-      margin-bottom: 26px;
-    }
-
-    .segmented::before {
-      content: "";
-      position: absolute;
-      top: 2px;
-      bottom: 2px;
-      left: 2px;
-      width: calc((100% - 4px) / 3);
-      border-radius: 10px;
-      background: var(--cell);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-      transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) .segmented::before {
-        background: #636366;
-      }
-    }
-
-    :root[data-theme="dark"] .segmented::before {
-      background: #636366;
-    }
-
-    .segmented.second::before {
-      transform: translateX(100%);
-    }
-
-    .segmented.third::before {
-      transform: translateX(200%);
-    }
-
-    .seg {
-      position: relative;
-      z-index: 1;
-      border: 0;
-      background: transparent;
-      color: var(--label);
-      min-height: 40px;
-      padding: 7px 6px;
-      font-size: 15px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .seg.active {
-      font-weight: 600;
-    }
-
-    /* ---------- Gruppierte Listen ---------- */
-    .section {
-      margin-bottom: 32px;
-    }
-
-    .section-header {
-      margin: 0 4px 10px;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-    }
-
-    .section-footer {
-      margin: 7px 16px 0;
-      font-size: 13px;
-      color: var(--secondary);
-    }
-
-    .group {
-      background: var(--cell);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-
-    .row {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      min-height: 44px;
-      padding: 6px 16px;
-    }
-
-    .row + .row::before,
-    .group > .block + .row::before,
-    .group > .row + .block::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 16px;
-      right: 0;
-      height: 0.5px;
-      background: var(--separator);
-    }
-
-    .row label,
-    .row .row-label {
-      white-space: nowrap;
-      flex: 1;
-      color: var(--label);
-    }
-
-    .row-value {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--secondary);
-    }
-
-    .row input[type="text"],
-    .row input[type="number"] {
-      width: 110px;
-      border: 0;
-      background: transparent;
-      color: var(--secondary);
-      font-size: 17px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      padding: 6px 0;
-      -moz-appearance: textfield;
-    }
-
-    .row input:focus {
-      outline: none;
-      color: var(--tint);
-    }
-
-    .row input.invalid,
-    .big-input.invalid {
-      color: var(--red) !important;
-    }
-
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    .block {
-      position: relative;
-      padding: 14px 16px;
-    }
-
-    /* ---------- Eingabe Sekunden/Pace ---------- */
-    .big-input {
-      display: block;
-      width: 100%;
-      border: 0;
-      background: transparent;
-      color: var(--label);
-      text-align: center;
-      font-family: var(--font-rounded);
-      font-size: 56px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-      padding: 2px 0;
-      font-variant-numeric: tabular-nums;
-      -moz-appearance: textfield;
-    }
-
-    .big-input:focus {
-      outline: none;
-      color: var(--tint);
-    }
-
-    /* Zielzeit: getrennte Felder für Stunden, Minuten, Sekunden */
-    .time-fields {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .time-field {
-      width: 88px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--secondary);
-    }
-
-    .time-field .big-input {
-      margin-bottom: 6px;
-      padding: 6px 0;
-      border-radius: 10px;
-      background: var(--fill);
-      font-size: 44px;
-    }
-
-    .time-field .big-input:focus {
-      background: var(--tint-soft);
-    }
-
-    .time-colon {
-      font-family: var(--font-rounded);
-      font-size: 40px;
-      font-weight: 700;
-      line-height: 56px;
-      color: var(--secondary);
-    }
-
-    .time-fields + .stepper {
-      margin-bottom: 12px;
-    }
-
-    .time-fields + .stepper .step-btn {
-      padding: 0;
-      font-size: 14px;
-      white-space: nowrap;
-    }
-
-    .big-caption.error {
-      color: var(--red);
-    }
-
-    .big-caption {
-      text-align: center;
-      font-size: 13px;
-      color: var(--secondary);
-      margin-top: -2px;
-    }
-
-    .stepper {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      margin-top: 14px;
-    }
-
-    .step-btn {
-      height: 44px;
-      border: 0;
-      border-radius: 10px;
-      background: var(--fill);
-      color: var(--label);
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      font-variant-numeric: tabular-nums;
-      transition: background 0.15s ease;
-    }
-
-    .step-btn.plus {
-      background: var(--tint-soft);
-      color: var(--tint-text);
-    }
-
-    .step-btn:active {
-      background: var(--fill-strong);
-    }
-
-    /* iOS-Slider */
-    .slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 28px;
-      margin: 14px 0 0;
-      background: transparent;
-      cursor: pointer;
-      --fill: 50%;
-    }
-
-    .slider::-webkit-slider-runnable-track {
-      height: 4px;
-      border-radius: 2px;
-      background: linear-gradient(to right, var(--tint) var(--fill), var(--fill-strong) var(--fill));
-    }
-
-    .slider::-moz-range-track {
-      height: 4px;
-      border-radius: 2px;
-      background: var(--fill-strong);
-    }
-
-    .slider::-moz-range-progress {
-      height: 4px;
-      border-radius: 2px;
-      background: var(--tint);
-    }
-
-    .slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 28px;
-      height: 28px;
-      margin-top: -12px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 0;
-      box-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
-    }
-
-    .slider::-moz-range-thumb {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 0;
-      box-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12);
-    }
-
-    .slider:focus {
-      outline: none;
-    }
-
-    .range-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* ---------- Distanz-Auswahl ---------- */
-    .chips {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      padding: 12px 12px 10px;
-    }
-
-    .chip {
-      min-height: 44px;
-      border: 0;
-      background: var(--fill);
-      color: var(--label);
-      border-radius: 10px;
-      padding: 0 4px;
-      font-size: 15px;
-      font-weight: 500;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .chip.active {
-      background: var(--tint-text);
-      color: var(--on-tint);
-      font-weight: 600;
-    }
-
-    /* ---------- Zwischenzeiten ---------- */
-    .splits-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .split-item {
-      position: relative;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 44px;
-      padding: 0 16px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .split-item:nth-child(n + 3)::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 16px;
-      right: 0;
-      height: 0.5px;
-      background: var(--separator);
-    }
-
-    .split-item:nth-child(odd)::after {
-      content: "";
-      position: absolute;
-      right: 0;
-      top: 10px;
-      bottom: 10px;
-      width: 0.5px;
-      background: var(--separator);
-    }
-
-    .split-item span {
-      white-space: nowrap;
-      color: var(--secondary);
-    }
-
-    .split-item strong {
-      font-weight: 600;
-    }
-
-    .split-item.target {
-      background: var(--tint-soft);
-    }
-
-    .split-item.target span,
-    .split-item.target strong {
-      color: var(--tint-text);
-      font-weight: 700;
-    }
-
-    .split-item.finish {
-      grid-column: 1 / -1;
-      min-height: 56px;
-    }
-
-    .split-item.finish::before,
-    .split-item.finish::after {
-      display: none;
-    }
-
-    .split-item.finish strong {
-      font-family: var(--font-rounded);
-      font-size: 24px;
-    }
-
-    .pb-note {
-      margin: 10px 16px 0;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--secondary);
-    }
-
-    .pb-note.faster {
-      color: var(--tint-text);
-    }
-
-    .pb-row {
-      width: 100%;
-      min-height: 60px;
-      border: 0;
-      background: transparent;
-      color: var(--label);
-      font-size: 17px;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .pb-row:active {
-      background: var(--fill);
-    }
-
-    .pb-row:focus-visible {
-      outline-offset: -3px;
-    }
-
-    .pb-row small {
-      display: block;
-      margin-top: 2px;
-      font-size: 13px;
-      font-weight: 400;
-      color: var(--secondary);
-    }
-
-    .pb-row > :last-child {
-      text-align: right;
-    }
-
-    .pb-row strong {
-      font-family: var(--font-rounded);
-      font-size: 20px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .race-row strong {
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* ---------- Buttons ---------- */
-    .btn {
-      display: block;
-      width: 100%;
-      height: 50px;
-      border: 0;
-      border-radius: 14px;
-      font-size: 17px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.1s ease;
-    }
-
-    .btn:active {
-      opacity: 0.7;
-    }
-
-    .btn-tinted {
-      background: var(--tint-soft);
-      color: var(--tint-text);
-    }
-
-    .btn-plain {
-      background: transparent;
-      color: var(--tint);
-      height: 44px;
-    }
-
-    .btn + .btn {
-      margin-top: 10px;
-    }
-
-    button:focus-visible,
-    .slider:focus-visible {
-      outline: 3px solid var(--tint);
+    :focus-visible {
+      outline: 3px solid var(--accent);
       outline-offset: 2px;
     }
 
@@ -801,133 +94,669 @@
       display: none !important;
     }
 
+    .num {
+      font-family: var(--display);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* ---------- Instrument ---------- */
+    .dash {
+      --pad: 20px;
+      position: relative;
+      overflow: hidden;
+      padding: calc(12px + env(safe-area-inset-top)) var(--pad) 22px;
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .dash :focus-visible {
+      outline-color: var(--lime);
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    .top h1 {
+      flex: 1;
+      font: 600 17px/1.2 var(--text);
+    }
+
+    .icon-btn {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin-right: -10px;
+      border-radius: 50%;
+    }
+
+    .icon-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .icon-btn:active,
+    .value:active {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    /* Die Pace: neigt sich nach vorn, je schneller sie ist */
+    .pace {
+      display: block;
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    .pace-num {
+      display: block;
+      font-weight: 800;
+      font-stretch: 112%;
+      font-size: min(35vw, 162px);
+      line-height: 0.86;
+      letter-spacing: -0.055em;
+      transform: skewX(var(--lean, 0deg));
+      transform-origin: 0 100%;
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+
+    .pace-num.long {
+      font-stretch: 76%;
+    }
+
+    .pace-unit {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .pace-unit svg {
+      width: 18px;
+      height: 18px;
+      opacity: 0.85;
+    }
+
+    .quip {
+      display: flex;
+      align-items: flex-start;
+      width: 100%;
+      min-height: 46px;
+      padding-top: 2px;
+      font-size: 17px;
+      text-wrap: balance;
+    }
+
+    /* Einstellrad */
+    .dial {
+      position: relative;
+      margin: 12px calc(var(--pad) * -1) 0;
+    }
+
+    .dial::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 4px;
+      height: 46px;
+      margin-left: -2px;
+      border-radius: 2px;
+      background: var(--lime);
+      pointer-events: none;
+    }
+
+    .dial-scroll {
+      display: flex;
+      overflow-x: scroll;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      cursor: grab;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+      mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+    }
+
+    .dial-scroll::-webkit-scrollbar,
+    .strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .dial-scroll::before,
+    .dial-scroll::after {
+      content: "";
+      flex: 0 0 50%;
+    }
+
+    .dial-scale {
+      position: relative;
+      flex: none;
+      height: 74px;
+      /* 1 Sekunde = 8 px, lange Striche alle 10 Sekunden */
+      background:
+        repeating-linear-gradient(to right, #ffffff 0 2px, transparent 2px 80px) -1px 0 / 100% 36px no-repeat,
+        repeating-linear-gradient(to right, rgba(255, 255, 255, 0.5) 0 2px, transparent 2px 16px) -1px 0 / 100% 20px no-repeat;
+    }
+
+    .dial-scale span {
+      position: absolute;
+      top: 48px;
+      width: 80px;
+      margin-left: -40px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    /* Distanz: wie die Modusleiste der Kamera */
+    .strip {
+      display: flex;
+      gap: 4px;
+      margin: 10px calc(var(--pad) * -1) 12px;
+      padding: 0 var(--pad);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .strip button {
+      flex: none;
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 22px;
+      font-size: 16px;
+      font-weight: 600;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .strip button[aria-pressed="true"] {
+      background: #ffffff;
+      color: #00702f;
+    }
+
+    .values {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr) minmax(0, 1.1fr);
+      gap: 8px;
+    }
+
+    .value {
+      padding: 11px 12px 12px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.17);
+      transition: background 0.15s ease;
+    }
+
+    .value span {
+      display: block;
+      font-size: min(13px, 3.6vw);
+      white-space: nowrap;
+    }
+
+    .value .num {
+      margin-top: 1px;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .value.goal {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .value.goal:active {
+      background: #e3efe8;
+    }
+
+    .value.goal span {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .value.goal .num {
+      margin: 0;
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.045em;
+    }
+
+    .value.goal .num.long {
+      font-size: min(46px, 11.5vw);
+      font-stretch: 76%;
+    }
+
+    .value.goal > span:first-child {
+      white-space: normal;
+    }
+
+    /* Mitlaufende Leiste beim Scrollen */
+    .bar {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: calc(10px + env(safe-area-inset-top)) 20px 10px;
+      background: var(--green);
+      color: #ffffff;
+      font-size: min(20px, 5vw);
+      font-weight: 700;
+      transform: translateY(-101%);
+      visibility: hidden;
+      transition: transform 0.25s ease, visibility 0.25s;
+      pointer-events: none;
+    }
+
+    .bar.on {
+      transform: none;
+      visibility: visible;
+    }
+
+    /* ---------- Auswertung ---------- */
+    .report {
+      padding: 34px 20px calc(36px + env(safe-area-inset-bottom));
+      display: grid;
+      gap: 48px;
+    }
+
+    h2 {
+      font: 800 30px/1.05 var(--display);
+      font-stretch: 108%;
+      letter-spacing: -0.035em;
+    }
+
+    .sub {
+      margin-top: 6px;
+      color: var(--soft);
+    }
+
+    /* Duell: die letzten 100 Meter gegen die Bestzeit */
+    .duel {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 14px;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .lane {
+      position: relative;
+      height: 34px;
+      padding-right: 34px;
+      background: var(--lane);
+      border-radius: 17px 0 0 17px;
+    }
+
+    /* Ziellinie */
+    .lane::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 8px;
+      background: repeating-conic-gradient(var(--ink) 0 25%, var(--page) 0 50%) 0 0 / 8px 8px;
+    }
+
+    .lane i {
+      display: block;
+      width: calc(34px + (100% - 34px) * var(--at, 1));
+      height: 34px;
+      border-radius: 17px;
+      background: var(--soft);
+      transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .lane.me i {
+      background: var(--accent);
+    }
+
+    .live .lane i,
+    .live .pace-num {
+      transition: none;
+    }
+
+    .splits {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px 12px;
+    }
+
+    .splits dt {
+      font-size: 15px;
+      color: var(--soft);
+    }
+
+    .splits div {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+
+    .splits dd {
+      font-size: min(25px, 6.2vw);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+
+    .bests {
+      margin-top: 12px;
+    }
+
+    .best {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      width: 100%;
+      min-height: 68px;
+      border-top: 1px solid var(--line);
+    }
+
+    .best:first-child {
+      border-top: 0;
+    }
+
+    .best b {
+      display: block;
+      font-weight: 600;
+    }
+
+    .best small {
+      font-size: 15px;
+      color: var(--soft);
+    }
+
+    .best .num {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      transition: transform 0.25s ease, color 0.25s ease;
+      transform-origin: 100% 100%;
+    }
+
+    .best[aria-pressed="true"] .num,
+    .best:active .num {
+      color: var(--accent);
+      transform: skewX(-10deg);
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--soft);
+    }
+
+    .install {
+      min-height: 50px;
+      width: 100%;
+      border-radius: 25px;
+      background: var(--green);
+      color: #ffffff;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* ---------- Ziffernfeld ---------- */
+    dialog {
+      width: 100%;
+      max-width: 460px;
+      margin: auto auto 0;
+      border: 0;
+      padding: 22px 20px calc(18px + env(safe-area-inset-bottom));
+      border-radius: 30px 30px 0 0;
+      background: var(--page);
+      color: var(--ink);
+    }
+
+    dialog[open] {
+      animation: rise 0.32s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    @keyframes rise {
+      from { transform: translateY(100%); }
+    }
+
+    .pad-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .pad-head button {
+      min-height: 44px;
+      padding: 0 4px;
+      color: var(--accent);
+    }
+
+    .pad-value {
+      padding: 8px 0 4px;
+      font-size: 72px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      text-align: center;
+    }
+
+    .pad-value.ghost {
+      opacity: 0.28;
+    }
+
+    .pad-hint {
+      min-height: 24px;
+      margin-bottom: 12px;
+      font-size: 15px;
+      text-align: center;
+      color: var(--soft);
+    }
+
+    .pad-hint.error {
+      color: var(--red);
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .keys button {
+      display: grid;
+      place-items: center;
+      height: 58px;
+      border-radius: 16px;
+      font: 600 28px/1 var(--display);
+    }
+
+    .keys button:active {
+      background: var(--lane);
+    }
+
+    .keys svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .done {
+      width: 100%;
+      height: 54px;
+      margin-top: 10px;
+      border-radius: 27px;
+      background: var(--green);
+      color: #ffffff;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .done:disabled {
+      opacity: 0.35;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(26px + env(safe-area-inset-bottom));
+      z-index: 6;
+      padding: 13px 20px;
+      border-radius: 24px;
+      background: var(--ink);
+      color: var(--page);
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.on {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ---------- Großer Bildschirm: Instrument links, Auswertung rechts ---------- */
+    @media (min-width: 860px) {
+      body {
+        display: grid;
+        grid-template-columns: 460px minmax(0, 1fr);
+      }
+
+      .dash {
+        --pad: 32px;
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        min-height: 640px;
+        padding-top: 28px;
+      }
+
+      .pace {
+        margin-top: 48px;
+      }
+
+      .report {
+        max-width: 640px;
+        padding: 64px 56px;
+      }
+
+      .bar {
+        display: none;
+      }
+
+      dialog {
+        margin: auto;
+        border-radius: 30px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      * {
+      *,
+      dialog[open] {
         transition: none !important;
+        animation: none !important;
       }
     }
   </style>
 </head>
 <body>
-  <div class="navbar" id="navbar" aria-hidden="true"><span id="navPace"></span></div>
+  <div class="bar num" id="bar" aria-hidden="true"><span id="barPace"></span><span id="barGoal"></span></div>
 
-  <header class="hero">
-    <svg class="lanes" viewBox="0 0 390 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-      <g transform="translate(34 -18)">
-        <path d="M60 -10H230a160 160 0 0 1 0 320H60" />
-        <path d="M60 14H230a136 136 0 0 1 0 272H60" />
-        <path class="own-lane" d="M286 53A112 112 0 0 1 338 179" />
-        <circle class="runner" cx="338" cy="179" r="7" />
-        <path d="M60 62H230a88 88 0 0 1 0 176H60" />
-        <path d="M60 86H230a64 64 0 0 1 0 128H60" />
-      </g>
-    </svg>
-    <div class="hero-inner">
-      <div class="brand">
-        <img class="club-logo" src="assets/logo-192.png" width="44" height="44" alt="" />
-        <div>
-          <h1>Pauls Pace-Rechner</h1>
-          <p>Eintracht Hildesheim</p>
-        </div>
+  <header class="dash" id="dash">
+    <div class="top">
+      <img src="assets/logo-192.png" width="36" height="36" alt="Eintracht Hildesheim" />
+      <h1>Pauls Pace-Rechner</h1>
+      <button type="button" class="icon-btn" id="copyBtn" aria-label="Werte kopieren">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="3" /><path d="M15.500 5.500v-.5a2 2 0 0 0-2-2H5.500a2 2 0 0 0-2 2V13.500a2 2 0 0 0 2 2h.5" /></svg>
+      </button>
+    </div>
+
+    <button type="button" class="pace" data-edit="pace" id="paceBtn">
+      <span class="pace-num num" id="outPace"></span>
+      <span class="pace-unit">Minuten pro Kilometer
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.500 4 20z" /></svg>
+      </span>
+    </button>
+    <button type="button" class="quip" id="quip" title="Nächster Spruch"></button>
+
+    <div class="dial">
+      <div class="dial-scroll" id="dial" role="slider" tabindex="0" aria-label="Pace einstellen" aria-valuemin="90" aria-valuemax="1200">
+        <div class="dial-scale num" id="dialScale"></div>
       </div>
-      <div class="hero-pace" id="outPace"></div>
-      <button type="button" class="quip" id="quip" title="Nächster Spruch"></button>
-      <dl class="hero-stats">
-        <div><dt>Tempo</dt><dd id="outKmh"></dd></div>
-        <div><dt>400-m-Runde</dt><dd id="outLap"></dd></div>
-        <div><dt>Sek. pro km</dt><dd id="outSec"></dd></div>
-      </dl>
+    </div>
+
+    <div class="strip" id="strip" role="group" aria-label="Distanz"></div>
+
+    <div class="values">
+      <button type="button" class="value goal" data-edit="goal"><span id="goalLabel"></span><span class="num" id="outGoal"></span></button>
+      <button type="button" class="value" data-edit="lap"><span>400-m-Runde</span><span class="num" id="outLap"></span></button>
+      <button type="button" class="value" data-edit="kmh"><span>km/h</span><span class="num" id="outKmh"></span></button>
+      <button type="button" class="value" data-edit="sec"><span>Sek. pro km</span><span class="num" id="outSec"></span></button>
     </div>
   </header>
 
-  <main class="app">
-    <nav class="segmented" id="segmented" aria-label="Eingabe wählen">
-      <button type="button" class="seg" data-mode="pace">Pace</button>
-      <button type="button" class="seg" data-mode="sec">Sek./km</button>
-      <button type="button" class="seg" data-mode="target">Zielzeit</button>
-    </nav>
-
-    <section class="section">
-      <h2 class="section-header">Distanz</h2>
-      <div class="group">
-        <div class="chips" id="distanceChips"></div>
-        <div class="row">
-          <label for="distanceInput">Eigene Strecke</label>
-          <span class="row-value"><input type="number" inputmode="decimal" id="distanceInput" min="50" max="50000" step="any" value="5000" /> m</span>
-        </div>
+  <main class="report" id="report">
+    <section id="duelBox">
+      <h2 id="duelTitle"></h2>
+      <p class="sub" id="duelSub"></p>
+      <div class="duel" aria-hidden="true">
+        <span>Jetzt</span><div class="lane me"><i id="laneMe"></i></div>
+        <span>Bestzeit</span><div class="lane"><i id="lanePb"></i></div>
       </div>
     </section>
 
-    <section class="section">
-      <h2 class="section-header" id="inputHeader">Pace</h2>
-      <div class="group">
-        <div id="secInputBox" class="block hidden">
-          <input type="number" inputmode="numeric" class="big-input" id="secInput" min="90" max="1200" step="1" value="240" aria-label="Sekunden pro Kilometer" />
-          <div class="big-caption">Sekunden pro Kilometer</div>
-          <div class="stepper" aria-label="Sekunden anpassen">
-            <button type="button" class="step-btn" data-delta="-10">−10</button>
-            <button type="button" class="step-btn" data-delta="-5">−5</button>
-            <button type="button" class="step-btn" data-delta="-1">−1</button>
-            <button type="button" class="step-btn plus" data-delta="1">+1</button>
-            <button type="button" class="step-btn plus" data-delta="5">+5</button>
-            <button type="button" class="step-btn plus" data-delta="10">+10</button>
-          </div>
-          <input type="range" class="slider" id="secSlider" min="90" max="1200" step="1" value="240" aria-label="Sekunden pro Kilometer" />
-          <div class="range-labels"><span>1:30 /km</span><span>20:00 /km</span></div>
-        </div>
-
-        <div id="paceInputBox" class="block">
-          <input type="text" inputmode="decimal" class="big-input" id="paceInput" value="4:00" placeholder="4:00" autocomplete="off" aria-label="Pace in Minuten und Sekunden pro Kilometer" />
-          <div class="big-caption">Minuten pro Kilometer (z. B. 4:30 oder 4,30)</div>
-        </div>
-
-        <div id="targetInputBox" class="block hidden">
-          <div class="time-fields" id="targetFields" role="group" aria-label="Zielzeit">
-            <label class="time-field"><input type="text" inputmode="numeric" class="big-input" id="targetH" autocomplete="off" />Std.</label>
-            <span class="time-colon" aria-hidden="true">:</span>
-            <label class="time-field"><input type="text" inputmode="numeric" class="big-input" id="targetM" autocomplete="off" />Min.</label>
-            <span class="time-colon" aria-hidden="true">:</span>
-            <label class="time-field"><input type="text" inputmode="numeric" class="big-input" id="targetS" autocomplete="off" />Sek.</label>
-          </div>
-          <div class="stepper" aria-label="Zielzeit anpassen">
-            <button type="button" class="step-btn" data-target-delta="-300" aria-label="5 Minuten weniger">−5:00</button>
-            <button type="button" class="step-btn" data-target-delta="-60" aria-label="1 Minute weniger">−1:00</button>
-            <button type="button" class="step-btn" data-target-delta="-10" aria-label="10 Sekunden weniger">−0:10</button>
-            <button type="button" class="step-btn plus" data-target-delta="10" aria-label="10 Sekunden mehr">+0:10</button>
-            <button type="button" class="step-btn plus" data-target-delta="60" aria-label="1 Minute mehr">+1:00</button>
-            <button type="button" class="step-btn plus" data-target-delta="300" aria-label="5 Minuten mehr">+5:00</button>
-          </div>
-          <div class="big-caption" id="targetCaption" role="status"></div>
-        </div>
-      </div>
+    <section>
+      <h2>Zwischenzeiten</h2>
+      <dl class="splits" id="splits"></dl>
     </section>
 
-    <section class="section">
-      <h2 class="section-header">Zwischenzeiten</h2>
-      <div class="group">
-        <div class="splits-grid" id="splitsGrid"></div>
-      </div>
-      <p class="pb-note hidden" id="pbNote"></p>
+    <section>
+      <h2>Pauls Bestzeiten</h2>
+      <div class="bests" id="bests"></div>
+      <p class="note">Quelle: ladv.de, Stand Dezember 2026</p>
     </section>
 
-    <section class="section">
-      <h2 class="section-header">Pauls Bestzeiten</h2>
-      <div class="group" id="pbList"></div>
-      <p class="section-footer">Antippen übernimmt Distanz und Pace. Quelle: ladv.de, Stand Dezember 2026.</p>
+    <section>
+      <h2>Mit dieser Pace auch</h2>
+      <dl class="splits" id="others"></dl>
     </section>
 
-    <section class="section">
-      <h2 class="section-header">Zielzeiten bei dieser Pace</h2>
-      <div class="group" id="raceTimes"></div>
-      <p class="section-footer">Bei gleichmäßigem Tempo über die ganze Strecke.</p>
-    </section>
-
-    <section class="section">
-      <button type="button" class="btn btn-tinted" id="copyBtn">Werte kopieren</button>
-      <button type="button" class="btn btn-plain hidden" id="installBtn">Als App installieren</button>
-      <p class="section-footer hidden" id="iosInstallHint">Als App nutzen: in Safari auf „Teilen“ tippen und dann „Zum Home-Bildschirm“.</p>
-    </section>
+    <button type="button" class="install hidden" id="installBtn">Als App installieren</button>
+    <p class="note hidden" id="iosInstallHint">Als App nutzen: in Safari auf „Teilen“ tippen, dann auf „Zum Home-Bildschirm“.</p>
   </main>
+
+  <dialog id="pad" aria-labelledby="padTitle">
+    <div class="pad-head"><span id="padTitle"></span><button type="button" id="padCancel">Abbrechen</button></div>
+    <div class="pad-value num" id="padValue" aria-live="polite"></div>
+    <p class="pad-hint" id="padHint"></p>
+    <div class="keys" id="keys"></div>
+    <button type="button" class="done" id="padDone">Übernehmen</button>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
 
   <script>
     const STORAGE_KEY = "pace_rechner_state_v1";
@@ -935,8 +764,8 @@
     const SEC_MAX = 1200;
     const HALF_MARATHON = 21097.5;
     const MARATHON = 42195;
-    const CHIP_DISTANCES = [400, 800, 1500, 3000, 5000, 10000, HALF_MARATHON, MARATHON];
-    const RACES = [5000, 10000, HALF_MARATHON, MARATHON];
+    const DISTANCES = [400, 800, 1500, 3000, 5000, 10000, HALF_MARATHON, MARATHON];
+
     // Pauls Bestzeiten laut ladv.de. Neue Bestzeit: hier Zeit, Ort und Jahr ändern.
     const PERSONAL_BESTS = [
       { name: "400 m", meters: 400, time: "0:51,53", place: "Lingen 2025" },
@@ -948,201 +777,45 @@
       { name: "10 km Straße", meters: 10000, time: "36:43", place: "Uelzen 2026" }
     ].map((pb) => {
       const [min, sec] = pb.time.split(":");
-      return { ...pb, sec: Number(min) * 60 + Number(sec.replace(",", ".")) };
+      return { ...pb, shown: pb.time.replace(/^0:/, ""), sec: Number(min) * 60 + Number(sec.replace(",", ".")) };
     });
-    const MODES = ["pace", "sec", "target"];
-    const MODE_TITLES = { pace: "Pace", sec: "Sekunden pro Kilometer", target: "Zielzeit" };
-    const SHORT_SPLITS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
-    const COPY_LABEL = "Werte kopieren";
 
-    const state = {
-      mode: "pace",
-      secPerKm: 240,
-      distance: 5000
-    };
-
+    const state = { secPerKm: 240, distance: 5000 };
     const $ = (id) => document.getElementById(id);
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    function clamp(v, min, max) {
-      return Math.max(min, Math.min(max, v));
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && Number.isFinite(saved.secPerKm)) state.secPerKm = clamp(saved.secPerKm, SEC_MIN, SEC_MAX);
+      if (saved && Number.isFinite(saved.distance)) state.distance = clamp(saved.distance, 50, 50000);
+    } catch (_) {}
+
+    // ---------- Rechnen und Formatieren ----------
+    const timeFor = (meters) => (state.secPerKm / 1000) * meters;
+    const comma = (n, digits) => n.toFixed(digits).replace(".", ",");
+
+    function formatTime(total) {
+      const s = Math.max(0, Math.round(total));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = String(s % 60).padStart(2, "0");
+      return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
     }
 
-    function loadState() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (!saved) return;
-        if (MODES.includes(saved.mode)) state.mode = saved.mode;
-        if (Number.isFinite(saved.secPerKm)) state.secPerKm = clamp(saved.secPerKm, SEC_MIN, SEC_MAX);
-        if (Number.isFinite(saved.distance)) state.distance = clamp(saved.distance, 50, 50000);
-      } catch (_) {}
+    function distanceLabel(m, inKm = false) {
+      if (m === HALF_MARATHON) return "Halbmarathon";
+      if (m === MARATHON) return "Marathon";
+      if ((m < 5000 && !inKm) || m % 100) return `${String(m).replace(".", ",")} m`;
+      return `${comma(m / 1000, m % 1000 ? 1 : 0)} km`;
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (_) {}
-    }
-
-    function formatMMSS(totalSeconds) {
-      const s = Math.max(0, Math.round(totalSeconds));
-      const hours = Math.floor(s / 3600);
-      const mins = Math.floor((s % 3600) / 60);
-      const secs = s % 60;
-      if (hours > 0) {
-        return `${hours}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-      }
-      return `${mins}:${String(secs).padStart(2, "0")}`;
-    }
-
-    function formatKm(meters) {
-      return `${(meters / 1000).toFixed(meters % 1000 === 0 ? 0 : 1).replace(".", ",")} km`;
-    }
-
-    function distanceLabel(meters) {
-      if (meters === HALF_MARATHON) return "Halbmarathon";
-      if (meters === MARATHON) return "Marathon";
-      if (meters === 1500) return "1500 m";
-      return meters >= 1000 && meters % 100 === 0 ? formatKm(meters) : `${String(meters).replace(".", ",")} m`;
-    }
-
-    // Akzeptiert "4:05", "1:45:00" oder nur Minuten "4". Komma und Punkt gelten
-    // als Doppelpunkt, weil die iPhone-Zifferntastatur keinen Doppelpunkt hat.
-    function parseTime(str) {
-      const cleaned = String(str || "").trim().replace(/[.,]/g, ":");
-      if (!/^\d{1,3}(:\d{1,2}){0,2}$/.test(cleaned)) return null;
-      const parts = cleaned.split(":").map(Number);
-      if (parts.slice(1).some((p) => p >= 60)) return null;
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      return parts[0] * 60 + (parts[1] || 0);
-    }
-
-    const targetTime = (meters = state.distance) => (state.secPerKm / 1000) * meters;
-
-    function splitDistances(distance) {
-      let list;
-      if (distance <= 1000) {
-        list = [...SHORT_SPLITS];
-      } else {
-        // Längere Strecken: km-Splits (über 10 km in 5-km-Schritten)
-        const step = distance > 10000 ? 5000 : 1000;
-        list = [];
-        for (let d = step; d < distance; d += step) list.push(d);
-      }
-      if (!list.includes(distance)) list.push(distance);
-      return list.sort((a, b) => a - b);
-    }
-
-    // Knöpfe nur einmal anlegen: Würden sie beim Verlassen eines Eingabefelds
-    // neu gebaut, ginge der Tipp auf eine Distanz verloren.
-    CHIP_DISTANCES.forEach((d) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "chip";
-      btn.dataset.distance = d;
-      btn.textContent = d === HALF_MARATHON ? "Halb" : distanceLabel(d);
-      btn.setAttribute("aria-label", distanceLabel(d));
-      btn.addEventListener("click", () => {
-        state.distance = d;
-        update();
-      });
-      $("distanceChips").appendChild(btn);
-    });
-
-    function renderChips() {
-      document.querySelectorAll(".chip").forEach((btn) => {
-        const active = Number(btn.dataset.distance) === state.distance;
-        btn.classList.toggle("active", active);
-        btn.setAttribute("aria-pressed", String(active));
-      });
-    }
-
-    function renderSplits() {
-      const grid = $("splitsGrid");
-      grid.innerHTML = "";
-      splitDistances(state.distance).forEach((dist, i, all) => {
-        const item = document.createElement("div");
-        item.className = "split-item" + (dist === state.distance ? " target" : "") +
-          (dist === state.distance && i === all.length - 1 ? " finish" : "");
-        const label = document.createElement("span");
-        label.textContent = distanceLabel(dist);
-        const value = document.createElement("strong");
-        value.textContent = formatMMSS(targetTime(dist));
-        item.append(label, value);
-        grid.appendChild(item);
-      });
-    }
-
-    PERSONAL_BESTS.forEach((pb) => {
-      const row = document.createElement("button");
-      row.type = "button";
-      row.className = "row pb-row";
-      row.innerHTML = `<span>${pb.name}<small>${pb.place}</small></span>` +
-        `<span><strong>${pb.time.replace(/^0:/, "")}</strong><small>${formatMMSS((pb.sec / pb.meters) * 1000)} /km</small></span>`;
-      row.addEventListener("click", () => {
-        state.distance = pb.meters;
-        state.secPerKm = (pb.sec / pb.meters) * 1000;
-        update();
-        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
-      });
-      $("pbList").appendChild(row);
-    });
-
-    // Vergleich der Zielzeit mit der Bestzeit (Hindernis zählt nicht als flache Strecke)
-    function renderPbNote() {
-      const pb = PERSONAL_BESTS.find((p) => p.meters === state.distance && !p.steeple);
-      const note = $("pbNote");
-      note.classList.toggle("hidden", !pb);
-      if (!pb) return;
-      const best = pb.time.replace(/^0:/, "");
-      const diff = targetTime() - pb.sec;
-      const abs = Math.abs(diff);
-      const gap = abs < 59.95 ? `${abs.toFixed(1).replace(".", ",")} Sekunden` : `${formatMMSS(abs)} Minuten`;
-      note.classList.toggle("faster", diff <= -0.05);
-      if (abs < 0.05) note.textContent = `Genau deine Bestzeit: ${best}.`;
-      else if (diff < 0) note.textContent = `${gap} schneller als deine Bestzeit (${best}). Auf dem Papier schon mal stark.`;
-      else note.textContent = `${gap} über deiner Bestzeit (${best}).`;
-    }
-
-    function renderRaceTimes() {
-      const group = $("raceTimes");
-      group.innerHTML = "";
-      RACES.forEach((dist) => {
-        const row = document.createElement("div");
-        row.className = "row race-row";
-        const label = document.createElement("span");
-        label.className = "row-label";
-        label.textContent = distanceLabel(dist);
-        const value = document.createElement("strong");
-        value.textContent = formatMMSS(targetTime(dist));
-        row.append(label, value);
-        group.appendChild(row);
-      });
-    }
-
-    function setIfNotFocused(el, value) {
-      if (document.activeElement !== el) el.value = value;
-    }
-
-    const targetInputs = [$("targetH"), $("targetM"), $("targetS")];
-    const targetRange = () => [SEC_MIN, SEC_MAX].map((pace) => (pace / 1000) * state.distance);
-
-    function renderTargetFields() {
-      setTargetError(false);
-      // Während der Eingabe nichts überschreiben, erst beim Verlassen aufräumen
-      if (targetInputs.includes(document.activeElement)) return;
-      const total = Math.round(targetTime());
-      $("targetH").value = Math.floor(total / 3600);
-      $("targetM").value = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
-      $("targetS").value = String(total % 60).padStart(2, "0");
-    }
-
-    function setTargetError(show) {
-      const [min, max] = targetRange();
-      $("targetCaption").classList.toggle("error", show);
-      $("targetCaption").textContent = show
-        ? `Für ${distanceLabel(state.distance)} sind ${formatMMSS(Math.ceil(min))} bis ${formatMMSS(Math.floor(max))} möglich`
-        : `Zeit für ${distanceLabel(state.distance)}`;
+    // Bahnstrecken in Runden, Straße in Kilometern
+    function splitDistances(d) {
+      const step = d <= 400 ? 100 : d <= 1000 ? 200 : d <= 3000 ? 400 : d <= 10000 ? 1000 : 5000;
+      const list = [];
+      for (let m = step; m < d; m += step) list.push(m);
+      return list;
     }
 
     // ---------- Sprüche: passend zu Tempo und Distanz, Antippen zeigt den nächsten ----------
@@ -1166,7 +839,6 @@
     };
     let quipPace = null;
     let quipDistance = null;
-
     const paceQuips = () => PACE_QUIPS.find(([limit]) => state.secPerKm < limit)[1];
 
     function showQuip(list) {
@@ -1175,7 +847,7 @@
       $("quip").textContent = pool[Math.floor(Math.random() * pool.length)];
     }
 
-    // Nur wechseln, wenn sich Tempobereich oder Distanz ändert, nicht bei jeder Eingabe
+    // Nur wechseln, wenn sich Tempobereich oder Distanz ändert
     function renderQuip() {
       const pace = paceQuips();
       const distance = DISTANCE_QUIPS[state.distance];
@@ -1189,143 +861,330 @@
       showQuip([...paceQuips(), ...(DISTANCE_QUIPS[state.distance] || [])]);
     });
 
-    function update() {
-      const paceStr = formatMMSS(state.secPerKm);
-      const kmh = (3600 / state.secPerKm).toFixed(1).replace(".", ",");
+    // ---------- Einstellrad ----------
+    const PX_PER_SEC = 8;
+    const dial = $("dial");
+    let dialSetTo = null; // zuletzt vom Programm gesetzte Position, deren Scroll-Ereignis ignoriert wird
+    let dialRest = null;
 
-      $("outPace").innerHTML = `${paceStr}<small>/km</small>`;
-      $("outSec").textContent = Math.round(state.secPerKm);
-      $("outKmh").textContent = `${kmh} km/h`;
-      $("outLap").textContent = formatMMSS(targetTime(400));
-      $("navPace").textContent = `${paceStr} /km`;
+    $("dialScale").style.width = `${(SEC_MAX - SEC_MIN) * PX_PER_SEC + 2}px`;
+    for (let s = SEC_MIN; s <= SEC_MAX; s += 10) {
+      const mark = document.createElement("span");
+      mark.style.left = `${(s - SEC_MIN) * PX_PER_SEC}px`;
+      mark.textContent = formatTime(s);
+      $("dialScale").appendChild(mark);
+    }
 
-      // Felder, in denen gerade getippt wird, nicht überschreiben
-      setIfNotFocused($("secInput"), Math.round(state.secPerKm));
-      setIfNotFocused($("paceInput"), paceStr);
-      setIfNotFocused($("distanceInput"), state.distance);
-      renderTargetFields();
-      $("secSlider").value = Math.round(state.secPerKm);
-      $("secSlider").style.setProperty("--fill", `${((state.secPerKm - SEC_MIN) / (SEC_MAX - SEC_MIN)) * 100}%`);
+    function setDial() {
+      dial.scrollLeft = (state.secPerKm - SEC_MIN) * PX_PER_SEC;
+      dialSetTo = dial.scrollLeft;
+    }
 
-      $("inputHeader").textContent = MODE_TITLES[state.mode];
-      $("segmented").classList.toggle("second", state.mode === "sec");
-      $("segmented").classList.toggle("third", state.mode === "target");
-      document.querySelectorAll(".seg").forEach((btn) => {
-        const active = btn.dataset.mode === state.mode;
-        btn.classList.toggle("active", active);
+    dial.addEventListener("scroll", () => {
+      if (dialSetTo !== null && Math.abs(dial.scrollLeft - dialSetTo) < 1.5) return;
+      dialSetTo = null;
+      cancelAnimationFrame(glideFrame);
+      state.secPerKm = clamp(Math.round(dial.scrollLeft / PX_PER_SEC) + SEC_MIN, SEC_MIN, SEC_MAX);
+      document.body.classList.remove("live");
+      render();
+      clearTimeout(dialRest);
+      dialRest = setTimeout(() => { setDial(); save(); }, 160); // auf volle Sekunde einrasten
+    }, { passive: true });
+
+    // Mit der Maus ziehen (Touch scrollt von selbst)
+    let drag = null;
+    dial.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse") return;
+      drag = { x: e.clientX, left: dial.scrollLeft };
+      dial.setPointerCapture(e.pointerId);
+    });
+    dial.addEventListener("pointermove", (e) => {
+      if (drag) dial.scrollLeft = drag.left - (e.clientX - drag.x);
+    });
+    ["pointerup", "pointercancel"].forEach((t) => dial.addEventListener(t, () => { drag = null; }));
+
+    dial.addEventListener("keydown", (e) => {
+      const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      setPace(Math.round(state.secPerKm) + step);
+    });
+
+    // ---------- Distanzleiste ----------
+    [...DISTANCES, null].forEach((d) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = d ? distanceLabel(d) : "Eigene";
+      if (d) btn.dataset.distance = d;
+      btn.addEventListener("click", () => {
+        if (!d) return openPad("distance");
+        state.distance = d;
+        update();
+      });
+      $("strip").appendChild(btn);
+    });
+
+    let stripShown = null;
+    function renderStrip() {
+      if (stripShown === state.distance) return;
+      const first = stripShown === null;
+      stripShown = state.distance;
+      const own = !DISTANCES.includes(state.distance);
+      const strip = $("strip");
+      [...strip.children].forEach((btn) => {
+        const active = btn.dataset.distance ? Number(btn.dataset.distance) === state.distance : own;
         btn.setAttribute("aria-pressed", String(active));
+        if (!btn.dataset.distance) btn.textContent = own ? distanceLabel(state.distance) : "Eigene";
+        if (active) {
+          strip.scrollTo({
+            left: btn.offsetLeft - (strip.clientWidth - btn.offsetWidth) / 2,
+            behavior: first || calm.matches ? "auto" : "smooth"
+          });
+        }
       });
-      MODES.forEach((mode) => $(`${mode}InputBox`).classList.toggle("hidden", mode !== state.mode));
+    }
 
-      renderChips();
-      renderSplits();
-      renderRaceTimes();
-      renderPbNote();
+    // ---------- Auswertung ----------
+    // Reichen die Zeiten bis 5 km, stehen alle in Kilometern
+    function usesKm(distances) {
+      return distances.some((d) => d >= 4000) && distances.every((d) => d % 1000 === 0 || d > 20000);
+    }
+
+    function fillTimes(el, distances) {
+      const inKm = usesKm(distances);
+      el.replaceChildren(...distances.map((d) => {
+        const div = document.createElement("div");
+        const dt = document.createElement("dt");
+        const dd = document.createElement("dd");
+        dt.textContent = distanceLabel(d, inKm);
+        dd.className = "num";
+        dd.textContent = formatTime(timeFor(d));
+        div.append(dt, dd);
+        return div;
+      }));
+    }
+
+    // Vergleich mit der Bestzeit (Hindernis zählt nicht als flache Strecke)
+    function renderDuel() {
+      const pb = PERSONAL_BESTS.find((p) => p.meters === state.distance && !p.steeple);
+      $("duelBox").classList.toggle("hidden", !pb);
+      if (!pb) return;
+      const mine = timeFor(state.distance);
+      const diff = mine - pb.sec;
+      const abs = Math.abs(diff);
+      // So viele Meter fehlen dem Langsameren, wenn der Schnellere im Ziel ist
+      const meters = state.distance * (1 - Math.min(mine, pb.sec) / Math.max(mine, pb.sec));
+      const same = abs < 0.05;
+      const gap = abs < 59.95 ? `${comma(abs, 1)} Sekunden` : `${formatTime(abs)} Minuten`;
+      $("duelTitle").textContent = same ? "Genau Bestzeit" : `${gap} ${diff < 0 ? "schneller" : "langsamer"}`;
+      const m = Math.max(1, Math.round(meters));
+      const metersText = `${m} Meter`;
+      $("duelSub").textContent = same
+        ? `${pb.shown} aus ${pb.place}. Da geht noch was.`
+        : diff < 0
+          ? `Im Ziel ${metersText} vor deiner Bestzeit von ${pb.shown}. Auf dem Papier schon mal stark.`
+          : `Im Ziel ${metersText} hinter deiner Bestzeit von ${pb.shown}.`;
+      const behind = 1 - Math.min(meters, 100) / 100;
+      $("laneMe").style.setProperty("--at", !same && diff > 0 ? behind : 1);
+      $("lanePb").style.setProperty("--at", !same && diff < 0 ? behind : 1);
+    }
+
+    PERSONAL_BESTS.forEach((pb) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "best";
+      btn.innerHTML = `<span><b>${pb.name}</b><small>${pb.place}</small></span><span class="num">${pb.shown}</span>`;
+      btn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+        state.distance = pb.meters;
+        glideTo((pb.sec / pb.meters) * 1000);
+      });
+      pb.button = btn;
+      $("bests").appendChild(btn);
+    });
+
+    // ---------- Anzeige ----------
+    function render() {
+      const pace = formatTime(state.secPerKm);
+      const goal = formatTime(timeFor(state.distance));
+      $("outPace").textContent = pace;
+      $("outPace").classList.toggle("long", pace.length > 4);
+      // 7:00 und langsamer steht gerade, 2:30 und schneller liegt voll im Wind
+      const lean = clamp((420 - state.secPerKm) / 270, 0, 1) * -15;
+      $("outPace").style.setProperty("--lean", `${lean.toFixed(2)}deg`);
+      $("paceBtn").setAttribute("aria-label", `Pace ${pace} Minuten pro Kilometer, ändern`);
+      $("goalLabel").textContent = `Zeit für ${distanceLabel(state.distance)}`;
+      $("outGoal").textContent = goal;
+      $("outGoal").classList.toggle("long", goal.length > 5);
+      $("outLap").textContent = formatTime(timeFor(400));
+      $("outKmh").textContent = comma(3600 / state.secPerKm, 1);
+      $("outSec").textContent = Math.round(state.secPerKm);
+      $("barPace").textContent = `${pace} /km`;
+      $("barGoal").textContent = `${distanceLabel(state.distance)} in ${goal}`;
+      dial.setAttribute("aria-valuenow", Math.round(state.secPerKm));
+      dial.setAttribute("aria-valuetext", `${pace} Minuten pro Kilometer`);
+
+      renderStrip();
+      renderDuel();
+      fillTimes($("splits"), splitDistances(state.distance));
+      fillTimes($("others"), [5000, 10000, HALF_MARATHON, MARATHON].filter((d) => d !== state.distance));
+      PERSONAL_BESTS.forEach((pb) => {
+        const active = pb.meters === state.distance && Math.abs(timeFor(pb.meters) - pb.sec) < 0.05;
+        pb.button.setAttribute("aria-pressed", String(active));
+      });
       renderQuip();
-      saveState();
     }
 
-    // Bindet ein Eingabefeld: während des Tippens nur gültige Werte übernehmen
-    // (ohne das Feld zu verändern), beim Verlassen auf den gültigen Wert zurücksetzen.
-    function bindField(el, parse, isValid, apply) {
-      el.addEventListener("input", () => {
-        const val = parse(el.value);
-        const ok = val !== null && Number.isFinite(val) && isValid(val);
-        el.classList.toggle("invalid", !ok && el.value.trim() !== "");
-        if (ok) {
-          apply(val);
-          update();
-        }
-      });
-      el.addEventListener("blur", () => {
-        el.classList.remove("invalid");
-        update();
-      });
-      el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") el.blur();
-      });
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     }
 
-    const parseNumber = (s) => (String(s).trim() === "" ? null : Number(s));
+    function update() {
+      render();
+      setDial();
+      save();
+    }
 
-    loadState();
+    let glideFrame = 0;
+    function setPace(sec) {
+      cancelAnimationFrame(glideFrame);
+      document.body.classList.remove("live");
+      state.secPerKm = clamp(sec, SEC_MIN, SEC_MAX);
+      update();
+    }
 
-    document.querySelectorAll(".seg").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.mode = btn.dataset.mode;
-        update();
-      });
+    // Rad dreht sich sichtbar zum neuen Wert
+    function glideTo(sec) {
+      const from = state.secPerKm;
+      const to = clamp(sec, SEC_MIN, SEC_MAX);
+      if (calm.matches || Math.abs(to - from) < 0.5) return setPace(to);
+      cancelAnimationFrame(glideFrame);
+      document.body.classList.add("live");
+      const start = performance.now();
+      const step = (now) => {
+        const t = clamp((now - start) / 700, 0, 1);
+        if (t === 1) return setPace(to);
+        state.secPerKm = from + (to - from) * (1 - Math.pow(1 - t, 4));
+        render();
+        setDial();
+        glideFrame = requestAnimationFrame(step);
+      };
+      glideFrame = requestAnimationFrame(step);
+    }
+
+    // ---------- Ziffernfeld: Ziffern rücken von rechts nach, Doppelpunkt kommt von selbst ----------
+    const asClock = (digits) => {
+      const d = digits.padStart(3, "0");
+      const parts = [d.slice(0, -4), d.slice(-4, -2), d.slice(-2)].filter(Boolean);
+      return parts.join(":");
+    };
+    const clockSec = (digits) => {
+      const d = digits.padStart(6, "0");
+      return Number(d.slice(0, 2)) * 3600 + Number(d.slice(2, 4)) * 60 + Number(d.slice(4));
+    };
+    const clockField = (title, meters) => ({
+      title, max: 6, show: asClock,
+      current: () => formatTime(timeFor(meters())),
+      read: (digits) => (clockSec(digits) / meters()) * 1000,
+      range: () => `${formatTime(Math.ceil((SEC_MIN * meters()) / 1000))} bis ${formatTime(Math.floor((SEC_MAX * meters()) / 1000))}`
     });
-
-    bindField($("secInput"), parseNumber,
-      (v) => v >= SEC_MIN && v <= SEC_MAX,
-      (v) => { state.secPerKm = Math.round(v); });
-
-    bindField($("paceInput"), parseTime,
-      (v) => v >= SEC_MIN && v <= SEC_MAX,
-      (v) => { state.secPerKm = v; });
-
-    bindField($("distanceInput"), parseNumber,
-      (v) => v >= 50 && v <= 50000,
-      (v) => { state.distance = v; });
-
-    function applyTarget(sec) {
-      const [min, max] = targetRange();
-      if (sec < min || sec > max) {
-        setTargetError(true);
-        return;
+    const FIELDS = {
+      pace: { ...clockField(() => "Pace pro Kilometer", () => 1000), max: 4 },
+      goal: clockField(() => `Zeit für ${distanceLabel(state.distance)}`, () => state.distance),
+      lap: { ...clockField(() => "Zeit für eine 400-m-Runde", () => 400), max: 3 },
+      kmh: {
+        title: () => "Tempo in km/h", max: 3,
+        show: (d) => comma(Number(d) / 10, 1),
+        current: () => comma(3600 / state.secPerKm, 1),
+        read: (d) => 3600 / (Number(d) / 10),
+        range: () => "3,0 bis 40,0"
+      },
+      sec: {
+        title: () => "Sekunden pro Kilometer", max: 4,
+        show: (d) => d, current: () => String(Math.round(state.secPerKm)),
+        read: Number, range: () => `${SEC_MIN} bis ${SEC_MAX}`
+      },
+      distance: {
+        title: () => "Eigene Strecke in Metern", max: 5,
+        show: (d) => d, current: () => String(state.distance).replace(".", ","),
+        read: Number, range: () => "50 bis 50000", limits: [50, 50000]
       }
-      state.secPerKm = (sec / state.distance) * 1000;
-      update();
+    };
+    let field = null;
+    let digits = "";
+
+    function padResult() {
+      const value = field.read(digits);
+      const [min, max] = field.limits || [SEC_MIN, SEC_MAX];
+      return Number.isFinite(value) && value >= min - 1e-9 && value <= max + 1e-9 ? value : null;
     }
 
-    targetInputs.forEach((el, i) => {
-      // Beim Antippen alles markieren, damit man direkt lostippen kann
-      el.addEventListener("focus", () => setTimeout(() => {
-        if (document.activeElement === el) el.setSelectionRange(0, el.value.length);
-      }, 0));
-      el.addEventListener("input", () => {
-        const digits = el.value.replace(/\D/g, "");
-        // Dritte Ziffer: neu anfangen, falls das Markieren nicht geklappt hat
-        el.value = digits.length > 2 ? digits.slice(2, 4) : digits;
-        const [h, m, s] = targetInputs.map((input) => Number(input.value));
-        applyTarget(h * 3600 + m * 60 + s);
-        const full = i === 0 ? 1 : 2;
-        if (i < 2 && el.value.length >= full) targetInputs[i + 1].focus();
-      });
-      el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") el.blur();
-        if (e.key === "Backspace" && el.value === "" && i > 0) {
-          e.preventDefault();
-          targetInputs[i - 1].focus();
-        }
-      });
-    });
+    function renderPad() {
+      const empty = digits === "";
+      const ok = empty || padResult() !== null;
+      $("padValue").textContent = empty ? field.current() : field.show(digits);
+      $("padValue").classList.toggle("ghost", empty);
+      $("padHint").textContent = ok ? (empty ? "Einfach lostippen" : "") : `Möglich ist ${field.range()}`;
+      $("padHint").classList.toggle("error", !ok);
+      $("padDone").disabled = empty || !ok;
+    }
 
-    $("targetFields").addEventListener("focusout", (e) => {
-      if (!targetInputs.includes(e.relatedTarget)) setTimeout(update, 0);
-    });
+    function openPad(name) {
+      setPace(state.secPerKm); // laufende Bewegung beenden
+      field = FIELDS[name];
+      digits = "";
+      $("padTitle").textContent = field.title();
+      renderPad();
+      $("pad").showModal();
+    }
 
-    document.querySelectorAll("[data-target-delta]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const [min, max] = targetRange();
-        applyTarget(clamp(Math.round(targetTime()) + Number(btn.dataset.targetDelta), min, max));
-      });
-    });
+    function press(key) {
+      if (key === "back") digits = digits.slice(0, -1);
+      else if ((digits + key).length <= field.max) digits = (digits + key).replace(/^0+/, "");
+      renderPad();
+    }
 
-    $("secSlider").addEventListener("input", (e) => {
-      state.secPerKm = Number(e.target.value);
-      update();
-    });
-
-    document.querySelectorAll("[data-delta]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const delta = Number(btn.getAttribute("data-delta"));
-        state.secPerKm = clamp(Math.round(state.secPerKm) + delta, SEC_MIN, SEC_MAX);
+    function submitPad() {
+      const value = digits === "" ? null : padResult();
+      if (value === null) return;
+      const isDistance = field === FIELDS.distance;
+      $("pad").close();
+      if (isDistance) {
+        state.distance = value;
         update();
-      });
+      } else {
+        glideTo(value);
+      }
+    }
+
+    ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0", "back"].forEach((key) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      if (key === "back") {
+        btn.setAttribute("aria-label", "Letzte Ziffer löschen");
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7 6-7zM12 9.500l5 5M17 9.500l-5 5" /></svg>';
+      } else {
+        btn.textContent = key;
+      }
+      btn.addEventListener("click", () => press(key));
+      $("keys").appendChild(btn);
     });
 
+    document.querySelectorAll("[data-edit]").forEach((btn) => {
+      btn.addEventListener("click", () => openPad(btn.dataset.edit));
+    });
+    $("padDone").addEventListener("click", submitPad);
+    $("padCancel").addEventListener("click", () => $("pad").close());
+    $("pad").addEventListener("click", (e) => { if (e.target === $("pad")) $("pad").close(); });
+    $("pad").addEventListener("keydown", (e) => {
+      if (/^\d$/.test(e.key)) press(e.key);
+      else if (e.key === "Backspace") press("back");
+      else if (e.key === "Enter" && digits !== "") submitPad();
+      else return;
+      e.preventDefault();
+    });
+
+    // ---------- Kopieren ----------
     async function copyText(text) {
       if (navigator.clipboard && window.isSecureContext) {
         try {
@@ -1333,7 +1192,6 @@
           return true;
         } catch (_) {}
       }
-      // Fallback für http:// oder file://
       const ta = document.createElement("textarea");
       ta.value = text;
       ta.setAttribute("readonly", "");
@@ -1347,23 +1205,26 @@
       return ok;
     }
 
+    let toastTimer = null;
     $("copyBtn").addEventListener("click", async () => {
-      const text = [
-        `Pace: ${formatMMSS(state.secPerKm)} /km (${Math.round(state.secPerKm)} s/km)`,
-        `${distanceLabel(state.distance)}: ${formatMMSS(targetTime())}`,
-        "Zwischenzeiten:",
-        ...splitDistances(state.distance).map((d) => `${distanceLabel(d)}: ${formatMMSS(targetTime(d))}`)
-      ].join("\n");
-      const btn = $("copyBtn");
-      btn.textContent = (await copyText(text)) ? "Kopiert! Jetzt nur noch laufen." : "Kopieren nicht möglich";
-      setTimeout(() => { btn.textContent = COPY_LABEL; }, 2200);
+      const ok = await copyText([
+        `${distanceLabel(state.distance)} in ${formatTime(timeFor(state.distance))}`,
+        `Pace: ${formatTime(state.secPerKm)} /km`,
+        "",
+        "Zwischenzeiten",
+        ...splitDistances(state.distance).map((d, _, all) => `${distanceLabel(d, usesKm(all))}: ${formatTime(timeFor(d))}`)
+      ].join("\n"));
+      $("toast").textContent = ok ? "Kopiert! Jetzt nur noch laufen." : "Kopieren nicht möglich";
+      $("toast").classList.add("on");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toast").classList.remove("on"), 2200);
     });
 
-    // ---------- Navigationsleiste: Pace bleibt beim Scrollen sichtbar ----------
+    // ---------- Leiste beim Scrollen ----------
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(([entry]) => {
-        $("navbar").classList.toggle("scrolled", !entry.isIntersecting);
-      }, { rootMargin: "-44px 0px 0px 0px" }).observe($("outPace"));
+        $("bar").classList.toggle("on", !entry.isIntersecting);
+      }).observe($("outGoal"));
     }
 
     // ---------- Installierbare App (PWA) ----------
