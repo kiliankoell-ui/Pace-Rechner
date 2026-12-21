@@ -9,8 +9,8 @@ Läuft als installierbare Web-App (PWA), auch offline.
 
 Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 
-- Pace einstellen: Rad ziehen, Sprungtasten ±1, ±5, ±10 Sekunden, direkte Eingabe
-- Zielzeit einstellen: Sprungtasten (bis 3000 m ±1, ±5, ±10 Sekunden, darüber ±0:10, ±1:00, ±5:00), direkte Eingabe
+- Pace einstellen: Rad ziehen, Sprungtasten ±1, ±5, ±10 Sekunden (Halten läuft weiter), direkte Eingabe
+- Zielzeit einstellen: Sprungtasten (bis 3000 m ±1, ±5, ±10 Sekunden, darüber ±0:10, ±1:00, ±5:00; Halten läuft weiter), direkte Eingabe
 - Direkte Eingabe auch für 400-m-Runde, km/h und Sekunden pro km
 - Distanzen von 400 m bis Marathon und eigene Strecke
 - Zwischenzeiten: bis 1000 m alle 100 m, bis 3000 m Runden und volle Kilometer, danach Kilometer
