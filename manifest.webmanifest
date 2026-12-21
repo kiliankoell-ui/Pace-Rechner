@@ -1,0 +1,17 @@
+{
+  "name": "Pace- & Intervall-Rechner · Eintracht Hildesheim",
+  "short_name": "Pace-Rechner",
+  "description": "Pace, Zwischenzeiten und Intervall-Timer für die Laufgruppe von Eintracht Hildesheim.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06120e",
+  "theme_color": "#006150",
+  "icons": [
+    { "src": "assets/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

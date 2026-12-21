@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#006150" />
   <link rel="icon" type="image/png" href="assets/logo-192.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Pace-Rechner" />
@@ -386,6 +388,177 @@
       background: var(--accent-strong);
     }
 
+    .install-btn {
+      width: 100%;
+      border: 1px solid var(--accent-border);
+      background: transparent;
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 12px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    /* ---------- Intervall-Timer ---------- */
+    .timer-plan {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip.toggle[aria-pressed="false"] {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .timer-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+      background: var(--surface);
+      color: #ffffff;
+      text-align: center;
+      transition: background 0.4s ease;
+    }
+
+    .timer-overlay.phase-work {
+      background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
+    }
+
+    .timer-overlay.phase-rest {
+      background: linear-gradient(180deg, #123328 0%, var(--bg) 100%);
+    }
+
+    .timer-overlay.phase-done {
+      background: radial-gradient(circle at center, var(--brand-dark) 0%, var(--bg) 75%);
+    }
+
+    .timer-overlay.hidden {
+      display: none;
+    }
+
+    .t-top {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .t-top img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    .t-main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .t-phase {
+      font-size: clamp(1.4rem, 7vw, 2.2rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .phase-work .t-phase {
+      color: #ffffff;
+    }
+
+    .t-time {
+      font-size: clamp(5rem, 30vw, 11rem);
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
+
+    .t-paused .t-time {
+      opacity: 0.45;
+    }
+
+    .t-info {
+      font-size: 1.05rem;
+      font-weight: 600;
+      opacity: 0.9;
+      font-variant-numeric: tabular-nums;
+      min-height: 1.4em;
+    }
+
+    .t-progress {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .t-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .phase-work .t-bar {
+      background: #ffffff;
+    }
+
+    .t-total {
+      font-size: 0.9rem;
+      opacity: 0.8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .t-controls {
+      width: 100%;
+      max-width: 560px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .t-btn {
+      height: 60px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .t-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+      font-size: 1.15rem;
+    }
+
+    .t-btn:active {
+      transform: scale(0.97);
+    }
+
     .hidden {
       display: none;
     }
@@ -483,8 +656,42 @@
       <div class="splits-grid" id="splitsGrid"></div>
     </section>
 
+    <section class="card">
+      <h2 class="card-title">Intervall-Timer</h2>
+      <p class="timer-plan" id="timerPlan">5 × 1000 m in 4:00 · Pause 2:00</p>
+      <div class="chips" role="group" aria-label="Signale">
+        <button type="button" class="chip toggle" data-pref="sound" aria-pressed="true">Ton</button>
+        <button type="button" class="chip toggle" data-pref="vibrate" aria-pressed="true" id="prefVibrate">Vibration</button>
+        <button type="button" class="chip toggle" data-pref="voice" aria-pressed="false" id="prefVoice">Sprachansage</button>
+      </div>
+      <button type="button" class="copy-btn" id="timerStart">Timer starten</button>
+      <p class="hint" id="timerHint">Startet mit 5 Sekunden Countdown. Der Bildschirm bleibt während des Timers an.</p>
+    </section>
+
     <button type="button" class="copy-btn" id="copyBtn">Letzte Werte kopieren</button>
+    <button type="button" class="install-btn hidden" id="installBtn">Als App installieren</button>
+    <p class="hint hidden" id="iosInstallHint">Als App nutzen: in Safari auf „Teilen“ tippen und dann „Zum Home-Bildschirm“.</p>
   </main>
+
+  <div class="timer-overlay hidden" id="timerOverlay" role="dialog" aria-modal="true" aria-label="Intervall-Timer">
+    <div class="t-top">
+      <img src="assets/logo-192.png" width="40" height="40" alt="" />
+      <span id="tRep"></span>
+      <span id="tClock" aria-hidden="true"></span>
+    </div>
+    <div class="t-main" aria-live="polite">
+      <div class="t-phase" id="tPhase">Bereit</div>
+      <div class="t-time" id="tTime">0:05</div>
+      <div class="t-info" id="tInfo"></div>
+      <div class="t-progress"><div class="t-bar" id="tBar"></div></div>
+      <div class="t-total" id="tTotal"></div>
+    </div>
+    <div class="t-controls">
+      <button type="button" class="t-btn primary" id="tPause">Pause</button>
+      <button type="button" class="t-btn" id="tSkip">Weiter ›</button>
+      <button type="button" class="t-btn" id="tStop">Ende</button>
+    </div>
+  </div>
 
   <script>
     const STORAGE_KEY = "pace_rechner_state_v1";
@@ -644,6 +851,7 @@
 
       renderChips();
       renderSplits();
+      renderTimerPlan();
       saveState();
     }
 
@@ -747,6 +955,349 @@
       btn.textContent = (await copyText(text)) ? "Kopiert!" : "Kopieren nicht möglich";
       setTimeout(() => { btn.textContent = COPY_LABEL; }, 1400);
     });
+
+    // ---------- Intervall-Timer ----------
+    const TIMER_PREFS_KEY = "pace_rechner_timer_v1";
+    const COUNTDOWN_SEC = 5;
+    const timerPrefs = { sound: true, vibrate: true, voice: false };
+    const canVibrate = typeof navigator.vibrate === "function";
+    const canSpeak = "speechSynthesis" in window;
+    let timer = null;
+    let audioCtx = null;
+    let wakeLock = null;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(TIMER_PREFS_KEY) || "null");
+      if (saved) Object.keys(timerPrefs).forEach((k) => {
+        if (typeof saved[k] === "boolean") timerPrefs[k] = saved[k];
+      });
+    } catch (_) {}
+
+    function renderTimerPlan() {
+      const work = (state.secPerKm / 1000) * state.intervalMeters;
+      const rests = Math.max(0, state.repeats - 1) * state.restSec;
+      $("timerPlan").textContent =
+        `${state.repeats} × ${state.intervalMeters} m in ${formatMMSS(work)} · ` +
+        `Pause ${formatMMSS(state.restSec)} · ca. ${formatMMSS(work * state.repeats + rests)}`;
+    }
+
+    function renderPrefs() {
+      document.querySelectorAll(".chip.toggle").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(timerPrefs[btn.dataset.pref]));
+      });
+    }
+
+    document.querySelectorAll(".chip.toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.pref;
+        timerPrefs[key] = !timerPrefs[key];
+        try { localStorage.setItem(TIMER_PREFS_KEY, JSON.stringify(timerPrefs)); } catch (_) {}
+        renderPrefs();
+        if (key === "sound" && timerPrefs.sound) { ensureAudio(); beep(880, 0.12); }
+        if (key === "vibrate" && timerPrefs.vibrate) buzz(80);
+        if (key === "voice" && timerPrefs.voice) say("Sprachansage an");
+      });
+    });
+
+    if (!canVibrate) $("prefVibrate").classList.add("hidden");
+    if (!canSpeak) $("prefVoice").classList.add("hidden");
+    if (!("wakeLock" in navigator)) {
+      $("timerHint").textContent =
+        "Startet mit 5 Sekunden Countdown. Dein Browser kann den Bildschirm nicht wach halten – stell ggf. die automatische Sperre aus.";
+    }
+
+    // Signale
+    function ensureAudio() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx && AC) audioCtx = new AC();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    }
+
+    function beep(freq, dur, delay = 0) {
+      if (!timerPrefs.sound || !audioCtx) return;
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.5, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.05);
+    }
+
+    function buzz(pattern) {
+      if (timerPrefs.vibrate && canVibrate) navigator.vibrate(pattern);
+    }
+
+    function say(text) {
+      if (!timerPrefs.voice || !canSpeak) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "de-DE";
+      speechSynthesis.speak(u);
+    }
+
+    function spokenDuration(sec) {
+      const s = Math.round(sec);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      const parts = [];
+      if (m) parts.push(m === 1 ? "eine Minute" : `${m} Minuten`);
+      if (r) parts.push(`${r} Sekunden`);
+      return parts.join(" ") || "0 Sekunden";
+    }
+
+    // Bildschirm wach halten
+    async function requestWakeLock() {
+      if (!("wakeLock" in navigator) || wakeLock) return;
+      try {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      } catch (_) {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) wakeLock.release().catch(() => {});
+      wakeLock = null;
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && timer && timer.running) {
+        requestWakeLock();
+        tick();
+      }
+    });
+
+    // Ablauf
+    function buildPhases(plan) {
+      const phases = [{ type: "ready", dur: COUNTDOWN_SEC }];
+      for (let i = 1; i <= plan.reps; i++) {
+        phases.push({ type: "work", dur: plan.workSec, rep: i });
+        if (i < plan.reps && plan.restSec > 0) phases.push({ type: "rest", dur: plan.restSec, rep: i });
+      }
+      return phases;
+    }
+
+    function startTimer() {
+      ensureAudio();
+      const plan = {
+        reps: state.repeats,
+        meters: state.intervalMeters,
+        workSec: (state.secPerKm / 1000) * state.intervalMeters,
+        restSec: state.restSec,
+        pace: formatMMSS(state.secPerKm)
+      };
+      timer = {
+        plan,
+        phases: buildPhases(plan),
+        index: 0,
+        phaseEnd: 0,
+        pausedLeft: 0,
+        running: true,
+        finished: false,
+        lastWhole: null,
+        startedAt: Date.now(),
+        pausedAt: 0,
+        pausedTotal: 0,
+        interval: setInterval(tick, 100)
+      };
+      enterPhase(0, Date.now(), false);
+      requestWakeLock();
+      $("timerOverlay").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      tick();
+    }
+
+    function enterPhase(i, startAt, silent) {
+      timer.index = i;
+      const ph = timer.phases[i];
+      timer.phaseEnd = startAt + ph.dur * 1000;
+      timer.lastWhole = null;
+      if (silent) return;
+      const { plan } = timer;
+      if (ph.type === "ready") {
+        say(`Bereit machen. ${plan.reps} mal ${plan.meters} Meter.`);
+      } else if (ph.type === "work") {
+        beep(1046, 0.6);
+        buzz(500);
+        say(`Los! Intervall ${ph.rep} von ${plan.reps}.`);
+      } else if (ph.type === "rest") {
+        beep(523, 0.35);
+        beep(523, 0.35, 0.45);
+        buzz([200, 120, 200]);
+        say(`Trabpause, ${spokenDuration(ph.dur)}.`);
+      }
+    }
+
+    function tick() {
+      if (!timer || !timer.running) return;
+      const now = Date.now();
+      // Auch nach längerer Zeit im Hintergrund korrekt weiterzählen
+      while (now >= timer.phaseEnd) {
+        const next = timer.index + 1;
+        if (next >= timer.phases.length) {
+          finishTimer();
+          return;
+        }
+        const late = now - timer.phaseEnd > 1500;
+        enterPhase(next, timer.phaseEnd, late);
+      }
+      const left = (timer.phaseEnd - now) / 1000;
+      const whole = Math.ceil(left);
+      if (whole !== timer.lastWhole) {
+        if (timer.lastWhole !== null && whole >= 1 && whole <= 3) {
+          beep(784, 0.12);
+          buzz(60);
+        }
+        timer.lastWhole = whole;
+      }
+      renderTimer(left);
+    }
+
+    function remainingTotal(left) {
+      let total = left;
+      for (let i = timer.index + 1; i < timer.phases.length; i++) total += timer.phases[i].dur;
+      return total;
+    }
+
+    function renderTimer(left) {
+      const ph = timer.phases[timer.index];
+      const { plan } = timer;
+      const overlay = $("timerOverlay");
+      overlay.className = `timer-overlay phase-${ph.type}` + (timer.running ? "" : " t-paused");
+      const elapsed = Math.max(0, ph.dur - left);
+
+      const phaseNames = { ready: "Bereit", work: "Belastung", rest: "Trabpause" };
+      $("tPhase").textContent = timer.running ? phaseNames[ph.type] : "Pausiert";
+      $("tTime").textContent = formatMMSS(Math.ceil(left - 1e-6));
+      $("tBar").style.width = `${Math.min(100, (elapsed / ph.dur) * 100)}%`;
+
+      if (ph.type === "work") {
+        $("tRep").textContent = `Intervall ${ph.rep} / ${plan.reps}`;
+        const meters = Math.min(plan.meters, Math.round(((elapsed / ph.dur) * plan.meters) / 10) * 10);
+        $("tInfo").textContent = `≈ ${meters} m von ${plan.meters} m · Ziel ${formatMMSS(plan.workSec)}`;
+      } else if (ph.type === "rest") {
+        $("tRep").textContent = `Als Nächstes: ${ph.rep + 1} / ${plan.reps}`;
+        $("tInfo").textContent = `Gleich: ${plan.meters} m in ${formatMMSS(plan.workSec)} (${plan.pace} /km)`;
+      } else {
+        $("tRep").textContent = `Gleich: 1 / ${plan.reps}`;
+        $("tInfo").textContent = `${plan.reps} × ${plan.meters} m in ${formatMMSS(plan.workSec)} (${plan.pace} /km)`;
+      }
+      $("tTotal").textContent = `Gesamt noch ${formatMMSS(remainingTotal(left))}`;
+      $("tPause").textContent = timer.running ? "Pause" : "Fortsetzen";
+    }
+
+    function pauseTimer() {
+      if (!timer || !timer.running) return;
+      timer.pausedLeft = Math.max(0, timer.phaseEnd - Date.now());
+      timer.pausedAt = Date.now();
+      timer.running = false;
+      releaseWakeLock();
+      if (canSpeak) speechSynthesis.cancel();
+      renderTimer(timer.pausedLeft / 1000);
+    }
+
+    function resumeTimer() {
+      if (!timer || timer.running || timer.finished) return;
+      ensureAudio();
+      timer.phaseEnd = Date.now() + timer.pausedLeft;
+      timer.pausedTotal += Date.now() - timer.pausedAt;
+      timer.running = true;
+      timer.lastWhole = Math.ceil(timer.pausedLeft / 1000);
+      requestWakeLock();
+      tick();
+    }
+
+    function skipPhase() {
+      if (!timer || timer.finished) return;
+      const next = timer.index + 1;
+      if (next >= timer.phases.length) {
+        finishTimer();
+        return;
+      }
+      enterPhase(next, Date.now(), !timer.running);
+      if (timer.running) {
+        tick();
+      } else {
+        timer.pausedLeft = timer.phases[next].dur * 1000;
+        renderTimer(timer.phases[next].dur);
+      }
+    }
+
+    function finishTimer() {
+      if (!timer.running && timer.pausedAt) timer.pausedTotal += Date.now() - timer.pausedAt;
+      const activeMs = Date.now() - timer.startedAt - timer.pausedTotal - COUNTDOWN_SEC * 1000;
+      clearInterval(timer.interval);
+      timer.running = false;
+      timer.finished = true;
+      releaseWakeLock();
+      [0, 0.18, 0.36].forEach((d, i) => beep([784, 988, 1318][i], 0.25, d));
+      buzz([300, 100, 300, 100, 600]);
+      say("Geschafft! Starkes Training.");
+      const { plan } = timer;
+      $("timerOverlay").className = "timer-overlay phase-done";
+      $("tPhase").textContent = "Geschafft!";
+      $("tTime").textContent = formatMMSS(Math.max(0, activeMs) / 1000);
+      $("tRep").textContent = `${plan.reps} / ${plan.reps}`;
+      $("tInfo").textContent = `${plan.reps} × ${plan.meters} m in ${formatMMSS(plan.workSec)} erledigt`;
+      $("tBar").style.width = "100%";
+      $("tTotal").textContent = "Trainingsdauer (ohne Countdown und Pausen-Taste)";
+      $("tPause").textContent = "Schließen";
+    }
+
+    function closeTimer() {
+      if (timer) clearInterval(timer.interval);
+      timer = null;
+      releaseWakeLock();
+      if (canSpeak) speechSynthesis.cancel();
+      $("timerOverlay").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    $("timerStart").addEventListener("click", startTimer);
+    $("tPause").addEventListener("click", () => {
+      if (!timer) return;
+      if (timer.finished) closeTimer();
+      else if (timer.running) pauseTimer();
+      else resumeTimer();
+    });
+    $("tSkip").addEventListener("click", skipPhase);
+    $("tStop").addEventListener("click", () => {
+      if (!timer) return;
+      if (timer.finished || confirm("Training wirklich beenden?")) closeTimer();
+    });
+
+    renderPrefs();
+
+    // ---------- Installierbare App (PWA) ----------
+    let installPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      installPrompt = e;
+      $("installBtn").classList.remove("hidden");
+    });
+    $("installBtn").addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice.catch(() => {});
+      installPrompt = null;
+      $("installBtn").classList.add("hidden");
+    });
+    window.addEventListener("appinstalled", () => $("installBtn").classList.add("hidden"));
+
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isIOS && !isStandalone) $("iosInstallHint").classList.remove("hidden");
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
 
     update();
   </script>
