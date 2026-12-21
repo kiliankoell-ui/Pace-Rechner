@@ -259,6 +259,60 @@
       font-weight: 600;
     }
 
+    /* Sprungtasten: links langsam zurück, rechts nach vorn */
+    .steps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .steps div {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      overflow: hidden;
+      border-radius: 22px;
+      background: rgba(0, 0, 0, 0.17);
+    }
+
+    .steps button {
+      min-height: 44px;
+      font-size: min(17px, 4.5vw);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-align: center;
+    }
+
+    .steps button:active {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .steps button:focus-visible {
+      outline-offset: -3px;
+    }
+
+    .goal-steps {
+      grid-column: 1 / -1;
+      margin-top: -8px;
+      padding: 0 12px 12px;
+      border-radius: 0 0 16px 16px;
+      background: #ffffff;
+      color: #00702f;
+    }
+
+    .goal-steps div {
+      background: #e3efe8;
+    }
+
+    .goal-steps.long button {
+      font-size: min(17px, 4.2vw);
+      font-stretch: 76%;
+    }
+
+    .goal-steps button:active {
+      background: #bfdccb;
+    }
+
     /* Distanz: wie die Modusleiste der Kamera */
     .strip {
       display: flex;
@@ -318,6 +372,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 12px 16px;
+      border-radius: 16px 16px 0 0;
       background: #ffffff;
       color: #000000;
     }
@@ -458,6 +513,10 @@
       font-weight: 700;
       line-height: 1.15;
       letter-spacing: -0.03em;
+    }
+
+    .splits .finish dd {
+      color: var(--accent);
     }
 
     .bests {
@@ -708,10 +767,13 @@
       </div>
     </div>
 
+    <div class="steps num" id="paceSteps" role="group" aria-label="Pace in Sekunden anpassen"></div>
+
     <div class="strip" id="strip" role="group" aria-label="Distanz"></div>
 
     <div class="values">
       <button type="button" class="value goal" data-edit="goal"><span id="goalLabel"></span><span class="num" id="outGoal"></span></button>
+      <div class="steps goal-steps num" id="goalSteps" role="group" aria-label="Zielzeit anpassen"></div>
       <button type="button" class="value" data-edit="lap"><span>400-m-Runde</span><span class="num" id="outLap"></span></button>
       <button type="button" class="value" data-edit="kmh"><span>km/h</span><span class="num" id="outKmh"></span></button>
       <button type="button" class="value" data-edit="sec"><span>Sek. pro km</span><span class="num" id="outSec"></span></button>
@@ -810,12 +872,15 @@
       return `${comma(m / 1000, m % 1000 ? 1 : 0)} km`;
     }
 
-    // Bahnstrecken in Runden, Straße in Kilometern
+    // Bis 1000 m alle 100 m, auf der Bahn Runden und volle Kilometer, danach Kilometer.
+    // Die gewählte Distanz ist immer dabei.
     function splitDistances(d) {
-      const step = d <= 400 ? 100 : d <= 1000 ? 200 : d <= 3000 ? 400 : d <= 10000 ? 1000 : 5000;
-      const list = [];
-      for (let m = step; m < d; m += step) list.push(m);
-      return list;
+      const steps = d <= 1000 ? [100] : d <= 3000 ? [400, 1000] : d <= 10000 ? [1000] : [5000];
+      const list = new Set([d]);
+      steps.forEach((step) => {
+        for (let m = step; d <= 1000 ? m <= 1000 : m < d; m += step) list.add(m);
+      });
+      return [...list].sort((x, y) => x - y);
     }
 
     // ---------- Sprüche: passend zu Tempo und Distanz, Antippen zeigt den nächsten ----------
@@ -947,10 +1012,10 @@
     // ---------- Auswertung ----------
     // Reichen die Zeiten bis 5 km, stehen alle in Kilometern
     function usesKm(distances) {
-      return distances.some((d) => d >= 4000) && distances.every((d) => d % 1000 === 0 || d > 20000);
+      return distances.some((d) => d >= 4000);
     }
 
-    function fillTimes(el, distances) {
+    function fillTimes(el, distances, finish) {
       const inKm = usesKm(distances);
       el.replaceChildren(...distances.map((d) => {
         const div = document.createElement("div");
@@ -959,6 +1024,7 @@
         dt.textContent = distanceLabel(d, inKm);
         dd.className = "num";
         dd.textContent = formatTime(timeFor(d));
+        div.classList.toggle("finish", d === finish);
         div.append(dt, dd);
         return div;
       }));
@@ -993,7 +1059,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "best";
-      btn.innerHTML = `<span><b>${pb.name}</b><small>${pb.place}</small></span><span class="num">${pb.shown}</span>`;
+      btn.innerHTML = `<span><b>${pb.name}</b><small>${pb.place}, ${formatTime((pb.sec / pb.meters) * 1000)} /km</small></span><span class="num">${pb.shown}</span>`;
       btn.addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
         state.distance = pb.meters;
@@ -1026,8 +1092,9 @@
 
       renderStrip();
       renderDuel();
-      fillTimes($("splits"), splitDistances(state.distance));
-      fillTimes($("others"), [5000, 10000, HALF_MARATHON, MARATHON].filter((d) => d !== state.distance));
+      fillTimes($("splits"), splitDistances(state.distance), state.distance);
+      fillTimes($("others"), [5000, 10000, HALF_MARATHON, MARATHON]);
+      renderGoalSteps();
       PERSONAL_BESTS.forEach((pb) => {
         const active = pb.meters === state.distance && Math.abs(timeFor(pb.meters) - pb.sec) < 0.05;
         pb.button.setAttribute("aria-pressed", String(active));
@@ -1051,6 +1118,50 @@
       document.body.classList.remove("live");
       state.secPerKm = clamp(sec, SEC_MIN, SEC_MAX);
       update();
+    }
+
+    // ---------- Sprungtasten ----------
+    function buildSteps(el, onStep) {
+      [[-3, -2, -1], [1, 2, 3]].forEach((side) => {
+        const half = document.createElement("div");
+        side.forEach((n) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.n = n;
+          btn.addEventListener("click", () => onStep(n));
+          half.appendChild(btn);
+        });
+        el.appendChild(half);
+      });
+    }
+
+    function labelSteps(el, sizes, format) {
+      el.querySelectorAll("button").forEach((btn) => {
+        const n = Number(btn.dataset.n);
+        const size = sizes[Math.abs(n) - 1];
+        btn.textContent = (n < 0 ? "\u2212" : "+") + format(size);
+        const [count, unit] = size >= 60 ? [size / 60, "Minute"] : [size, "Sekunde"];
+        btn.setAttribute("aria-label", `${count} ${unit}${count > 1 ? "n" : ""} ${n < 0 ? "weniger" : "mehr"}`);
+      });
+    }
+
+    const PACE_STEPS = [1, 5, 10];
+    // Auf der Bahn zählen Sekunden, auf langen Strecken Minuten
+    const goalSteps = () => (state.distance <= 3000 ? [1, 5, 10] : [10, 60, 300]);
+
+    buildSteps($("paceSteps"), (n) => {
+      setPace(Math.round(state.secPerKm) + Math.sign(n) * PACE_STEPS[Math.abs(n) - 1]);
+    });
+    labelSteps($("paceSteps"), PACE_STEPS, String);
+
+    buildSteps($("goalSteps"), (n) => {
+      const goal = Math.round(timeFor(state.distance)) + Math.sign(n) * goalSteps()[Math.abs(n) - 1];
+      setPace((goal / state.distance) * 1000);
+    });
+
+    function renderGoalSteps() {
+      $("goalSteps").classList.toggle("long", state.distance > 3000);
+      labelSteps($("goalSteps"), goalSteps(), state.distance <= 3000 ? String : formatTime);
     }
 
     // Rad dreht sich sichtbar zum neuen Wert
