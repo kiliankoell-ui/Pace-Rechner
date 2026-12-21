@@ -958,8 +958,15 @@
     </section>
 
     <section class="section">
-      <h2 class="section-header">Intervall-Planer</h2>
+      <h2 class="section-header">Zwischenzeiten</h2>
       <div class="chips" id="distanceChips"></div>
+      <div class="group">
+        <div class="splits-grid" id="splitsGrid"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-header">Intervall-Planer</h2>
       <div class="group">
         <div class="row">
           <label for="intervalMeters">Strecke</label>
@@ -982,13 +989,6 @@
         </div>
       </div>
       <p class="section-footer">Belastung = nur die Intervallstrecke. Die Dauer enthält die Trabpausen zwischen den Wiederholungen.</p>
-    </section>
-
-    <section class="section">
-      <h2 class="section-header">Zwischenzeiten</h2>
-      <div class="group">
-        <div class="splits-grid" id="splitsGrid"></div>
-      </div>
     </section>
 
     <section class="section">
@@ -1019,6 +1019,7 @@
           <span class="switch"><input type="checkbox" role="switch" id="prefVoice" data-pref="voice" /><span class="track"></span></span>
         </div>
       </div>
+      <p class="section-footer hidden" id="voiceHint" role="status">Keine Sprachausgabe möglich. Prüfe Lautstärke und Stummschalter und ob in den Geräte-Einstellungen eine deutsche Stimme installiert ist.</p>
       <p class="section-footer" id="timerHint">Startet mit 5 Sekunden Countdown. Der Bildschirm bleibt während des Timers an.</p>
       <button type="button" class="btn btn-filled" id="timerStart" style="margin-top: 14px;">Timer starten</button>
     </section>
@@ -1362,7 +1363,10 @@
         renderPrefs();
         if (key === "sound" && timerPrefs.sound) { ensureAudio(); beep(880, 0.12); }
         if (key === "vibrate" && timerPrefs.vibrate) buzz(80);
-        if (key === "voice" && timerPrefs.voice) say("Sprachansage an");
+        if (key === "voice") {
+          if (timerPrefs.voice) say("Sprachansage an");
+          else stopSpeech();
+        }
       });
     });
 
@@ -1399,11 +1403,48 @@
       if (timerPrefs.vibrate && canVibrate) navigator.vibrate(pattern);
     }
 
+    let utterance = null; // Referenz halten, sonst kann der Browser die Ansage vorzeitig verwerfen
+    let speakTimeout = null;
+    let speechCheck = null;
+
+    function stopSpeech() {
+      clearTimeout(speakTimeout);
+      clearTimeout(speechCheck);
+      utterance = null;
+      if (canSpeak) speechSynthesis.cancel();
+    }
+
     function say(text) {
       if (!timerPrefs.voice || !canSpeak) return;
-      speechSynthesis.cancel();
+      // Safari und Chrome (Android) verschlucken speak() direkt nach cancel():
+      // nur abbrechen, wenn noch etwas läuft, und dann kurz warten.
+      // Sonst sofort sprechen, denn iOS verlangt die erste Ansage direkt im Tipp.
+      const busy = speechSynthesis.speaking || speechSynthesis.pending;
+      clearTimeout(speakTimeout);
+      if (busy) {
+        stopSpeech();
+        speakTimeout = setTimeout(() => speakNow(text), 150);
+      } else {
+        speakNow(text);
+      }
+    }
+
+    function speakNow(text) {
       const u = new SpeechSynthesisUtterance(text);
+      const showHint = (show) => {
+        if (utterance !== u) return;
+        clearTimeout(speechCheck);
+        $("voiceHint").classList.toggle("hidden", !show);
+      };
       u.lang = "de-DE";
+      u.onstart = () => showHint(false);
+      u.onerror = (e) => {
+        if (e.error !== "canceled" && e.error !== "interrupted") showHint(true);
+      };
+      clearTimeout(speechCheck);
+      utterance = u;
+      speechCheck = setTimeout(() => showHint(true), 4000);
+      speechSynthesis.resume(); // nach App-Wechsel kann die Ausgabe pausiert sein
       speechSynthesis.speak(u);
     }
 
@@ -1570,7 +1611,7 @@
       timer.pausedAt = Date.now();
       timer.running = false;
       releaseWakeLock();
-      if (canSpeak) speechSynthesis.cancel();
+      stopSpeech();
       renderTimer(timer.pausedLeft / 1000);
     }
 
@@ -1626,7 +1667,7 @@
       if (timer) clearInterval(timer.interval);
       timer = null;
       releaseWakeLock();
-      if (canSpeak) speechSynthesis.cancel();
+      stopSpeech();
       $("timerOverlay").classList.add("hidden");
       document.body.style.overflow = "";
     }
