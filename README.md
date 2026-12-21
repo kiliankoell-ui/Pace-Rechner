@@ -1,6 +1,6 @@
 # Pace-Rechner · Eintracht Hildesheim
 
-Pace-, Zwischenzeiten- und Intervall-Rechner mit Intervall-Timer für die Laufgruppe von Eintracht Hildesheim.
+Rechner für Pace, Zielzeiten und Zwischenzeiten für die Laufgruppe von Eintracht Hildesheim.
 Läuft als installierbare Web-App (PWA), auch offline.
 
 **App öffnen:** https://kiliankoell-ui.github.io/Pace-Rechner/

@@ -12,8 +12,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Pace-Rechner" />
-  <title>Pace- &amp; Intervall-Rechner · Eintracht Hildesheim Edition</title>
-  <meta name="claude:search" content="Pace-Rechner und Intervall-Timer für Läufer im Apple-Look mit Vereinsgrün. Man rechnet Sekunden pro Kilometer in Pace und km/h um, plant Intervalle mit Wiederholungen und Trabpause und sieht Zwischenzeiten. Ein Vollbild-Timer im Stil der iOS-Uhr führt mit Ring, Ton und Sprachansage durchs Training." />
+  <title>Pace-Rechner · Eintracht Hildesheim Edition</title>
+  <meta name="claude:search" content="Pace-Rechner für Läufer im Apple-Look mit Vereinsgrün. Rechnet Sekunden pro Kilometer, Pace, km/h und Zielzeit ineinander um und zeigt Zwischenzeiten sowie Zielzeiten für 5 km, 10 km, Halbmarathon und Marathon." />
   <style>
     /* Apple-Look (iOS) mit Vereinsgrün von Eintracht Hildesheim als Akzentfarbe */
     :root {
@@ -28,11 +28,8 @@
       --tertiary: rgba(60, 60, 67, 0.3);
       --tint: #00984a;            /* Logo-Grün */
       --tint-soft: rgba(0, 152, 74, 0.12);
-      --lime: #a2c617;            /* Hellgrün der Vereinsseite */
-      --brand-dark: #006150;      /* Dunkelgrün der Vereinsseite */
       --on-tint: #ffffff;
       --red: #ff3b30;
-      --orange: #ff9500;
       --bar: rgba(249, 249, 249, 0.78);
       --radius: 12px;
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif;
@@ -53,7 +50,6 @@
         --tint-soft: rgba(47, 191, 113, 0.18);
         --on-tint: #000000;
         --red: #ff453a;
-        --orange: #ff9f0a;
         --bar: rgba(22, 22, 24, 0.78);
       }
     }
@@ -71,7 +67,6 @@
         --tint-soft: rgba(47, 191, 113, 0.18);
         --on-tint: #000000;
         --red: #ff453a;
-        --orange: #ff9f0a;
         --bar: rgba(22, 22, 24, 0.78);
           }
 
@@ -189,7 +184,7 @@
     .segmented {
       position: relative;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       padding: 2px;
       border-radius: 9px;
       background: var(--fill);
@@ -202,7 +197,7 @@
       top: 2px;
       bottom: 2px;
       left: 2px;
-      width: calc(50% - 2px);
+      width: calc((100% - 4px) / 3);
       border-radius: 7px;
       background: var(--cell);
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
@@ -221,6 +216,10 @@
 
     .segmented.second::before {
       transform: translateX(100%);
+    }
+
+    .segmented.third::before {
+      transform: translateX(200%);
     }
 
     .seg {
@@ -539,19 +538,10 @@
       font-weight: 600;
     }
 
-    /* ---------- Zusammenfassung & Splits ---------- */
-    .summary {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-    }
-
-    .summary .stat .value {
-      font-size: clamp(17px, 5vw, 22px);
-    }
-
+    /* ---------- Zwischenzeiten ---------- */
     .splits-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .split-item {
@@ -585,6 +575,7 @@
     }
 
     .split-item span {
+      white-space: nowrap;
       color: var(--secondary);
     }
 
@@ -598,83 +589,9 @@
       font-weight: 700;
     }
 
-    /* ---------- iOS-Schalter ---------- */
-    .switch {
-      position: relative;
-      width: 51px;
-      height: 31px;
-      flex-shrink: 0;
-    }
-
-    .switch input {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      opacity: 0;
-      cursor: pointer;
-      z-index: 1;
-    }
-
-    .switch .track {
-      position: absolute;
-      inset: 0;
-      border-radius: 999px;
-      background: var(--fill-strong);
-      transition: background 0.25s ease;
-    }
-
-    .switch .track::after {
-      content: "";
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 27px;
-      height: 27px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 3px 1px rgba(0, 0, 0, 0.06);
-      transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
-    }
-
-    .switch input:checked + .track {
-      background: var(--tint);
-    }
-
-    .switch input:checked + .track::after {
-      transform: translateX(20px);
-    }
-
-    .switch input:focus-visible + .track {
-      outline: 2px solid var(--tint);
-      outline-offset: 2px;
-    }
-
-    .row-icon {
-      width: 29px;
-      height: 29px;
-      border-radius: 7px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      color: #ffffff;
-    }
-
-    .row-icon svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .row-icon.green { background: #34c759; }
-    .row-icon.orange { background: #ff9500; }
-    .row-icon.blue { background: #007aff; }
-
-    .row-main {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex: 1;
+    .race-row strong {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
 
     /* ---------- Buttons ---------- */
@@ -694,11 +611,6 @@
       opacity: 0.7;
     }
 
-    .btn-filled {
-      background: var(--tint);
-      color: var(--on-tint);
-    }
-
     .btn-tinted {
       background: var(--tint-soft);
       color: var(--tint);
@@ -712,177 +624,6 @@
 
     .btn + .btn {
       margin-top: 10px;
-    }
-
-    .timer-plan {
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* ---------- Timer (Vollbild, wie die Uhr-App) ---------- */
-    .timer-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: max(16px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
-      background: #000000;
-      color: #ffffff;
-      text-align: center;
-      --ring: #ffffff;
-      --phase: rgba(235, 235, 245, 0.6);
-    }
-
-    .timer-overlay.phase-work { --ring: #2fbf71; --phase: #2fbf71; }
-    .timer-overlay.phase-rest { --ring: #a2c617; --phase: #a2c617; }
-    .timer-overlay.phase-done { --ring: #2fbf71; --phase: #2fbf71; }
-    .timer-overlay.t-paused { --ring: #ff9f0a; --phase: #ff9f0a; }
-
-    .timer-overlay.hidden {
-      display: none;
-    }
-
-    .t-top {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 15px;
-      font-weight: 600;
-      color: rgba(235, 235, 245, 0.6);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .t-top img {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: #ffffff;
-    }
-
-    .t-main {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-      width: 100%;
-    }
-
-    .t-ring {
-      position: relative;
-      width: min(82vw, 52vh, 380px);
-      aspect-ratio: 1;
-    }
-
-    .t-ring svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      transform: rotate(-90deg);
-    }
-
-    .t-ring circle {
-      fill: none;
-      stroke-width: 9;
-    }
-
-    .t-ring .ring-bg {
-      stroke: rgba(118, 118, 128, 0.3);
-    }
-
-    .t-ring .ring-fg {
-      stroke: var(--ring);
-      stroke-linecap: round;
-      transition: stroke 0.3s ease;
-    }
-
-    .t-ring-content {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-
-    .t-phase {
-      font-size: 20px;
-      font-weight: 600;
-      color: var(--phase);
-    }
-
-    .t-time {
-      font-size: clamp(64px, 21vw, 104px);
-      font-weight: 200;
-      line-height: 1;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .t-total {
-      font-size: 15px;
-      color: rgba(235, 235, 245, 0.6);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .t-info {
-      font-size: 17px;
-      color: rgba(235, 235, 245, 0.85);
-      font-variant-numeric: tabular-nums;
-      min-height: 1.3em;
-      padding: 0 8px;
-    }
-
-    .t-controls {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .t-btn {
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      border: 0;
-      background: rgba(118, 118, 128, 0.3);
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 500;
-      cursor: pointer;
-      box-shadow: 0 0 0 2px #000000, 0 0 0 4px rgba(118, 118, 128, 0.3);
-    }
-
-    .t-btn:active {
-      opacity: 0.7;
-    }
-
-    .t-btn.primary {
-      background: rgba(255, 159, 10, 0.22);
-      color: #ff9f0a;
-      box-shadow: 0 0 0 2px #000000, 0 0 0 4px rgba(255, 159, 10, 0.22);
-    }
-
-    .t-paused .t-btn.primary,
-    .phase-done .t-btn.primary {
-      background: rgba(48, 209, 88, 0.22);
-      color: #30d158;
-      box-shadow: 0 0 0 2px #000000, 0 0 0 4px rgba(48, 209, 88, 0.22);
-    }
-
-    .t-btn.danger {
-      color: #ff453a;
-    }
-
-    .phase-done .t-btn:not(.primary) {
-      visibility: hidden;
     }
 
     .hidden {
@@ -908,9 +649,10 @@
       <img class="club-logo" src="assets/logo-192.png" width="44" height="44" alt="Logo Eintracht Hildesheim" />
     </header>
 
-    <nav class="segmented" id="segmented" aria-label="Umrechnungsrichtung">
-      <button type="button" class="seg active" id="tabSecToPace">Sek./km → Pace</button>
-      <button type="button" class="seg" id="tabPaceToSec">Pace → Sek./km</button>
+    <nav class="segmented" id="segmented" aria-label="Eingabe wählen">
+      <button type="button" class="seg" data-mode="pace">Pace</button>
+      <button type="button" class="seg" data-mode="sec">Sek./km</button>
+      <button type="button" class="seg" data-mode="target">Zielzeit</button>
     </nav>
 
     <section class="section">
@@ -933,9 +675,20 @@
     </section>
 
     <section class="section">
-      <h2 class="section-header" id="inputHeader">Intensität</h2>
+      <h2 class="section-header">Distanz</h2>
+      <div class="chips" id="distanceChips"></div>
       <div class="group">
-        <div id="secInputBox" class="block">
+        <div class="row">
+          <label for="distanceInput">Strecke</label>
+          <span class="row-value"><input type="number" inputmode="decimal" id="distanceInput" min="50" max="50000" step="any" value="5000" /> m</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-header" id="inputHeader">Pace</h2>
+      <div class="group">
+        <div id="secInputBox" class="block hidden">
           <input type="number" inputmode="numeric" class="big-input" id="secInput" min="90" max="1200" step="1" value="240" aria-label="Sekunden pro Kilometer" />
           <div class="big-caption">Sekunden pro Kilometer</div>
           <div class="stepper" aria-label="Sekunden anpassen">
@@ -950,128 +703,55 @@
           <div class="range-labels"><span>1:30 /km</span><span>20:00 /km</span></div>
         </div>
 
-        <div id="paceInputBox" class="block hidden">
+        <div id="paceInputBox" class="block">
           <input type="text" inputmode="decimal" class="big-input" id="paceInput" value="4:00" placeholder="4:00" autocomplete="off" aria-label="Pace in Minuten und Sekunden pro Kilometer" />
-          <div class="big-caption">Pace in mm:ss pro km (z. B. 4:00 oder 4)</div>
+          <div class="big-caption">Minuten pro Kilometer (z. B. 4:30 oder 4,30)</div>
+        </div>
+
+        <div id="targetInputBox" class="block hidden">
+          <input type="text" inputmode="decimal" class="big-input" id="targetInput" value="20:00" placeholder="20:00" autocomplete="off" aria-label="Zielzeit" />
+          <div class="big-caption" id="targetCaption"></div>
         </div>
       </div>
     </section>
 
     <section class="section">
       <h2 class="section-header">Zwischenzeiten</h2>
-      <div class="chips" id="distanceChips"></div>
       <div class="group">
         <div class="splits-grid" id="splitsGrid"></div>
       </div>
     </section>
 
     <section class="section">
-      <h2 class="section-header">Intervall-Planer</h2>
-      <div class="group">
-        <div class="row">
-          <label for="intervalMeters">Strecke</label>
-          <span class="row-value"><input type="number" inputmode="numeric" id="intervalMeters" min="50" max="50000" step="50" value="1000" /> m</span>
-        </div>
-        <div class="row">
-          <label for="repeatsInput">Wiederholungen</label>
-          <span class="row-value"><input type="number" inputmode="numeric" id="repeatsInput" min="1" max="100" step="1" value="5" /> ×</span>
-        </div>
-        <div class="row">
-          <label for="restInput">Trabpause</label>
-          <span class="row-value"><input type="text" inputmode="decimal" id="restInput" value="2:00" placeholder="2:00" autocomplete="off" /> min</span>
-        </div>
-      </div>
-      <div class="group" style="margin-top: 12px;">
-        <div class="summary">
-          <div class="stat primary"><span class="label">Zielzeit</span><strong class="value" id="outTargetTime">4:00</strong></div>
-          <div class="stat"><span class="label">Belastung</span><strong class="value" id="outTotalDist">5,0 km</strong></div>
-          <div class="stat"><span class="label">Dauer ca.</span><strong class="value" id="outTotalTime">28:00</strong></div>
-        </div>
-      </div>
-      <p class="section-footer">Belastung = nur die Intervallstrecke. Die Dauer enthält die Trabpausen zwischen den Wiederholungen.</p>
+      <h2 class="section-header">Zielzeiten bei dieser Pace</h2>
+      <div class="group" id="raceTimes"></div>
+      <p class="section-footer">Bei gleichmäßigem Tempo über die ganze Strecke.</p>
     </section>
 
     <section class="section">
-      <h2 class="section-header">Intervall-Timer</h2>
-      <div class="group">
-        <div class="row">
-          <span class="row-label timer-plan" id="timerPlan">5 × 1000 m in 4:00 · Pause 2:00</span>
-        </div>
-        <div class="row">
-          <span class="row-main">
-            <span class="row-icon green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 5V4L8 9H4zm12.5 3A4.5 4.5 0 0 0 14 8v8a4.47 4.47 0 0 0 2.5-4z"/></svg></span>
-            <label for="prefSound">Ton</label>
-          </span>
-          <span class="switch"><input type="checkbox" role="switch" id="prefSound" data-pref="sound" /><span class="track"></span></span>
-        </div>
-        <div class="row" id="prefVibrateRow">
-          <span class="row-main">
-            <span class="row-icon orange" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 3v12h8V6H8zM2 8h2v8H2V8zm18 0h2v8h-2V8z"/></svg></span>
-            <label for="prefVibrate">Vibration</label>
-          </span>
-          <span class="switch"><input type="checkbox" role="switch" id="prefVibrate" data-pref="vibrate" /><span class="track"></span></span>
-        </div>
-        <div class="row" id="prefVoiceRow">
-          <span class="row-main">
-            <span class="row-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></span>
-            <label for="prefVoice">Sprachansage</label>
-          </span>
-          <span class="switch"><input type="checkbox" role="switch" id="prefVoice" data-pref="voice" /><span class="track"></span></span>
-        </div>
-      </div>
-      <p class="section-footer hidden" id="voiceHint" role="status">Keine Sprachausgabe möglich. Prüfe Lautstärke und Stummschalter und ob in den Geräte-Einstellungen eine deutsche Stimme installiert ist.</p>
-      <p class="section-footer" id="timerHint">Startet mit 5 Sekunden Countdown. Der Bildschirm bleibt während des Timers an.</p>
-      <button type="button" class="btn btn-filled" id="timerStart" style="margin-top: 14px;">Timer starten</button>
-    </section>
-
-    <section class="section">
-      <button type="button" class="btn btn-tinted" id="copyBtn">Letzte Werte kopieren</button>
+      <button type="button" class="btn btn-tinted" id="copyBtn">Werte kopieren</button>
       <button type="button" class="btn btn-plain hidden" id="installBtn">Als App installieren</button>
       <p class="section-footer hidden" id="iosInstallHint">Als App nutzen: in Safari auf „Teilen“ tippen und dann „Zum Home-Bildschirm“.</p>
     </section>
   </main>
 
-  <div class="timer-overlay hidden" id="timerOverlay" role="dialog" aria-modal="true" aria-label="Intervall-Timer">
-    <div class="t-top">
-      <img src="assets/logo-192.png" width="32" height="32" alt="" />
-      <span id="tRep"></span>
-      <span style="width: 32px;"></span>
-    </div>
-    <div class="t-main" aria-live="polite">
-      <div class="t-ring">
-        <svg viewBox="0 0 200 200" aria-hidden="true">
-          <circle class="ring-bg" cx="100" cy="100" r="94" />
-          <circle class="ring-fg" id="tRing" cx="100" cy="100" r="94" />
-        </svg>
-        <div class="t-ring-content">
-          <div class="t-phase" id="tPhase">Bereit</div>
-          <div class="t-time" id="tTime">0:05</div>
-          <div class="t-total" id="tTotal"></div>
-        </div>
-      </div>
-      <div class="t-info" id="tInfo"></div>
-    </div>
-    <div class="t-controls">
-      <button type="button" class="t-btn danger" id="tStop">Ende</button>
-      <button type="button" class="t-btn" id="tSkip">Nächste</button>
-      <button type="button" class="t-btn primary" id="tPause">Pause</button>
-    </div>
-  </div>
-
   <script>
     const STORAGE_KEY = "pace_rechner_state_v1";
     const SEC_MIN = 90;
     const SEC_MAX = 1200;
-    const CHIP_DISTANCES = [200, 400, 800, 1000, 2000, 3000, 5000, 10000];
+    const HALF_MARATHON = 21097.5;
+    const MARATHON = 42195;
+    const CHIP_DISTANCES = [400, 800, 1000, 3000, 5000, 10000, HALF_MARATHON, MARATHON];
+    const RACES = [5000, 10000, HALF_MARATHON, MARATHON];
+    const MODES = ["pace", "sec", "target"];
+    const MODE_TITLES = { pace: "Pace", sec: "Sekunden pro Kilometer", target: "Zielzeit" };
     const SHORT_SPLITS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
-    const COPY_LABEL = "Letzte Werte kopieren";
+    const COPY_LABEL = "Werte kopieren";
 
     const state = {
-      mode: "secToPace",
+      mode: "pace",
       secPerKm: 240,
-      intervalMeters: 1000,
-      repeats: 5,
-      restSec: 120
+      distance: 5000
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1084,11 +764,9 @@
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (!saved) return;
-        if (saved.mode === "paceToSec" || saved.mode === "secToPace") state.mode = saved.mode;
-        if (Number.isFinite(saved.secPerKm)) state.secPerKm = clamp(Math.round(saved.secPerKm), SEC_MIN, SEC_MAX);
-        if (Number.isFinite(saved.intervalMeters)) state.intervalMeters = clamp(Math.round(saved.intervalMeters), 50, 50000);
-        if (Number.isFinite(saved.repeats)) state.repeats = clamp(Math.round(saved.repeats), 1, 100);
-        if (Number.isFinite(saved.restSec)) state.restSec = clamp(Math.round(saved.restSec), 0, 3600);
+        if (MODES.includes(saved.mode)) state.mode = saved.mode;
+        if (Number.isFinite(saved.secPerKm)) state.secPerKm = clamp(saved.secPerKm, SEC_MIN, SEC_MAX);
+        if (Number.isFinite(saved.distance)) state.distance = clamp(saved.distance, 50, 50000);
       } catch (_) {}
     }
 
@@ -1113,68 +791,90 @@
       return `${(meters / 1000).toFixed(meters % 1000 === 0 ? 0 : 1).replace(".", ",")} km`;
     }
 
-    // Akzeptiert "4:05", "4:5" (= 4:05) oder nur Minuten "4".
-    // Sekunden müssen ganzzahlig und < 60 sein.
-    function parseMMSS(str) {
-      const cleaned = String(str || "").trim();
-      let m;
-      if ((m = /^(\d{1,3})$/.exec(cleaned))) {
-        return Number(m[1]) * 60;
-      }
-      if ((m = /^(\d{1,3}):(\d{1,2})$/.exec(cleaned))) {
-        const mins = Number(m[1]);
-        const secs = Number(m[2]);
-        if (secs >= 60) return null;
-        return mins * 60 + secs;
-      }
-      return null;
+    function distanceLabel(meters) {
+      if (meters === HALF_MARATHON) return "Halbmarathon";
+      if (meters === MARATHON) return "Marathon";
+      return meters >= 1000 && meters % 100 === 0 ? formatKm(meters) : `${String(meters).replace(".", ",")} m`;
     }
 
-    function splitDistances(interval) {
+    // Akzeptiert "4:05", "1:45:00" oder nur Minuten "4". Komma und Punkt gelten
+    // als Doppelpunkt, weil die iPhone-Zifferntastatur keinen Doppelpunkt hat.
+    function parseTime(str) {
+      const cleaned = String(str || "").trim().replace(/[.,]/g, ":");
+      if (!/^\d{1,3}(:\d{1,2}){0,2}$/.test(cleaned)) return null;
+      const parts = cleaned.split(":").map(Number);
+      if (parts.slice(1).some((p) => p >= 60)) return null;
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return parts[0] * 60 + (parts[1] || 0);
+    }
+
+    const targetTime = (meters = state.distance) => (state.secPerKm / 1000) * meters;
+
+    function splitDistances(distance) {
       let list;
-      if (interval <= 1000) {
+      if (distance <= 1000) {
         list = [...SHORT_SPLITS];
       } else {
-        // Lange Intervalle: km-Splits (ab 10 km in 5-km-Schritten)
-        const step = interval > 10000 ? 5000 : 1000;
+        // Längere Strecken: km-Splits (über 10 km in 5-km-Schritten)
+        const step = distance > 10000 ? 5000 : 1000;
         list = [];
-        for (let d = step; d < interval; d += step) list.push(d);
+        for (let d = step; d < distance; d += step) list.push(d);
       }
-      if (!list.includes(interval)) list.push(interval);
+      if (!list.includes(distance)) list.push(distance);
       return list.sort((a, b) => a - b);
     }
 
+    // Knöpfe nur einmal anlegen: Würden sie beim Verlassen eines Eingabefelds
+    // neu gebaut, ginge der Tipp auf eine Distanz verloren.
+    CHIP_DISTANCES.forEach((d) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.dataset.distance = d;
+      btn.textContent = distanceLabel(d);
+      btn.addEventListener("click", () => {
+        state.distance = d;
+        update();
+      });
+      $("distanceChips").appendChild(btn);
+    });
+
     function renderChips() {
-      const container = $("distanceChips");
-      container.innerHTML = "";
-      CHIP_DISTANCES.forEach((d) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip" + (state.intervalMeters === d ? " active" : "");
-        btn.textContent = d >= 1000 ? formatKm(d) : `${d} m`;
-        btn.addEventListener("click", () => {
-          state.intervalMeters = d;
-          $("intervalMeters").value = d;
-          $("intervalMeters").classList.remove("invalid");
-          update();
-        });
-        container.appendChild(btn);
+      document.querySelectorAll(".chip").forEach((btn) => {
+        const active = Number(btn.dataset.distance) === state.distance;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", String(active));
       });
     }
 
     function renderSplits() {
       const grid = $("splitsGrid");
       grid.innerHTML = "";
-      splitDistances(state.intervalMeters).forEach((dist) => {
-        const timeSec = (state.secPerKm / 1000) * dist;
+      splitDistances(state.distance).forEach((dist) => {
         const item = document.createElement("div");
-        item.className = "split-item" + (dist === state.intervalMeters ? " target" : "");
+        item.className = "split-item" + (dist === state.distance ? " target" : "");
         const label = document.createElement("span");
-        label.textContent = dist >= 1000 && dist % 1000 === 0 ? formatKm(dist) : `${dist} m`;
+        label.textContent = dist > 20000 ? formatKm(dist) : distanceLabel(dist); // kurz, damit es in die Spalte passt
         const value = document.createElement("strong");
-        value.textContent = formatMMSS(timeSec);
+        value.textContent = formatMMSS(targetTime(dist));
         item.append(label, value);
         grid.appendChild(item);
+      });
+    }
+
+    function renderRaceTimes() {
+      const group = $("raceTimes");
+      group.innerHTML = "";
+      RACES.forEach((dist) => {
+        const row = document.createElement("div");
+        row.className = "row race-row";
+        const label = document.createElement("span");
+        label.className = "row-label";
+        label.textContent = distanceLabel(dist);
+        const value = document.createElement("strong");
+        value.textContent = formatMMSS(targetTime(dist));
+        row.append(label, value);
+        group.appendChild(row);
       });
     }
 
@@ -1193,33 +893,25 @@
       // Felder, in denen gerade getippt wird, nicht überschreiben
       setIfNotFocused($("secInput"), Math.round(state.secPerKm));
       setIfNotFocused($("paceInput"), paceStr);
-      setIfNotFocused($("intervalMeters"), state.intervalMeters);
-      setIfNotFocused($("repeatsInput"), state.repeats);
-      setIfNotFocused($("restInput"), formatMMSS(state.restSec));
+      setIfNotFocused($("distanceInput"), state.distance);
+      setIfNotFocused($("targetInput"), formatMMSS(targetTime()));
       $("secSlider").value = Math.round(state.secPerKm);
       $("secSlider").style.setProperty("--fill", `${((state.secPerKm - SEC_MIN) / (SEC_MAX - SEC_MIN)) * 100}%`);
-      $("segmented").classList.toggle("second", state.mode === "paceToSec");
-      $("inputHeader").textContent = state.mode === "secToPace" ? "Intensität" : "Pace";
+      $("targetCaption").textContent = `Zeit für ${distanceLabel(state.distance)} (z. B. 45:00 oder 1:45:00)`;
 
-      $("tabSecToPace").classList.toggle("active", state.mode === "secToPace");
-      $("tabPaceToSec").classList.toggle("active", state.mode === "paceToSec");
-      $("tabSecToPace").setAttribute("aria-pressed", String(state.mode === "secToPace"));
-      $("tabPaceToSec").setAttribute("aria-pressed", String(state.mode === "paceToSec"));
-      $("secInputBox").classList.toggle("hidden", state.mode !== "secToPace");
-      $("paceInputBox").classList.toggle("hidden", state.mode !== "paceToSec");
-
-      const targetSec = (state.secPerKm / 1000) * state.intervalMeters;
-      const totalMeters = state.intervalMeters * state.repeats;
-      const totalRests = Math.max(0, state.repeats - 1) * state.restSec;
-      const totalTime = targetSec * state.repeats + totalRests;
-
-      $("outTargetTime").textContent = formatMMSS(targetSec);
-      $("outTotalDist").textContent = `${(totalMeters / 1000).toFixed(1).replace(".", ",")} km`;
-      $("outTotalTime").textContent = formatMMSS(totalTime);
+      $("inputHeader").textContent = MODE_TITLES[state.mode];
+      $("segmented").classList.toggle("second", state.mode === "sec");
+      $("segmented").classList.toggle("third", state.mode === "target");
+      document.querySelectorAll(".seg").forEach((btn) => {
+        const active = btn.dataset.mode === state.mode;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      MODES.forEach((mode) => $(`${mode}InputBox`).classList.toggle("hidden", mode !== state.mode));
 
       renderChips();
       renderSplits();
-      renderTimerPlan();
+      renderRaceTimes();
       saveState();
     }
 
@@ -1248,35 +940,29 @@
 
     loadState();
 
-    $("tabSecToPace").addEventListener("click", () => {
-      state.mode = "secToPace";
-      update();
-    });
-
-    $("tabPaceToSec").addEventListener("click", () => {
-      state.mode = "paceToSec";
-      update();
+    document.querySelectorAll(".seg").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        update();
+      });
     });
 
     bindField($("secInput"), parseNumber,
       (v) => v >= SEC_MIN && v <= SEC_MAX,
       (v) => { state.secPerKm = Math.round(v); });
 
-    bindField($("paceInput"), parseMMSS,
+    bindField($("paceInput"), parseTime,
       (v) => v >= SEC_MIN && v <= SEC_MAX,
       (v) => { state.secPerKm = v; });
 
-    bindField($("intervalMeters"), parseNumber,
+    bindField($("distanceInput"), parseNumber,
       (v) => v >= 50 && v <= 50000,
-      (v) => { state.intervalMeters = Math.round(v); });
+      (v) => { state.distance = v; });
 
-    bindField($("repeatsInput"), parseNumber,
-      (v) => v >= 1 && v <= 100,
-      (v) => { state.repeats = Math.round(v); });
-
-    bindField($("restInput"), parseMMSS,
-      (v) => v >= 0 && v <= 3600,
-      (v) => { state.restSec = v; });
+    const paceFromTarget = (sec) => (sec / state.distance) * 1000;
+    bindField($("targetInput"), parseTime,
+      (v) => paceFromTarget(v) >= SEC_MIN && paceFromTarget(v) <= SEC_MAX,
+      (v) => { state.secPerKm = paceFromTarget(v); });
 
     $("secSlider").addEventListener("input", (e) => {
       state.secPerKm = Number(e.target.value);
@@ -1286,7 +972,7 @@
     document.querySelectorAll(".step-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const delta = Number(btn.getAttribute("data-delta"));
-        state.secPerKm = clamp(state.secPerKm + delta, SEC_MIN, SEC_MAX);
+        state.secPerKm = clamp(Math.round(state.secPerKm) + delta, SEC_MIN, SEC_MAX);
         update();
       });
     });
@@ -1313,391 +999,16 @@
     }
 
     $("copyBtn").addEventListener("click", async () => {
-      const targetSec = (state.secPerKm / 1000) * state.intervalMeters;
       const text = [
         `Pace: ${formatMMSS(state.secPerKm)} /km (${Math.round(state.secPerKm)} s/km)`,
-        `Intervall: ${state.repeats} × ${state.intervalMeters} m (Zielzeit: ${formatMMSS(targetSec)})`,
-        `Pause: ${formatMMSS(state.restSec)}`
+        `${distanceLabel(state.distance)}: ${formatMMSS(targetTime())}`,
+        "Zwischenzeiten:",
+        ...splitDistances(state.distance).map((d) => `${distanceLabel(d)}: ${formatMMSS(targetTime(d))}`)
       ].join("\n");
       const btn = $("copyBtn");
       btn.textContent = (await copyText(text)) ? "Kopiert!" : "Kopieren nicht möglich";
       setTimeout(() => { btn.textContent = COPY_LABEL; }, 1400);
     });
-
-    // ---------- Intervall-Timer ----------
-    const TIMER_PREFS_KEY = "pace_rechner_timer_v1";
-    const COUNTDOWN_SEC = 5;
-    const timerPrefs = { sound: true, vibrate: true, voice: false };
-    const canVibrate = typeof navigator.vibrate === "function";
-    const canSpeak = "speechSynthesis" in window;
-    let timer = null;
-    let audioCtx = null;
-    let wakeLock = null;
-
-    try {
-      const saved = JSON.parse(localStorage.getItem(TIMER_PREFS_KEY) || "null");
-      if (saved) Object.keys(timerPrefs).forEach((k) => {
-        if (typeof saved[k] === "boolean") timerPrefs[k] = saved[k];
-      });
-    } catch (_) {}
-
-    function renderTimerPlan() {
-      const work = (state.secPerKm / 1000) * state.intervalMeters;
-      const rests = Math.max(0, state.repeats - 1) * state.restSec;
-      $("timerPlan").textContent =
-        `${state.repeats} × ${state.intervalMeters} m in ${formatMMSS(work)} · ` +
-        `Pause ${formatMMSS(state.restSec)} · ca. ${formatMMSS(work * state.repeats + rests)}`;
-    }
-
-    function renderPrefs() {
-      document.querySelectorAll(".switch input[data-pref]").forEach((input) => {
-        input.checked = timerPrefs[input.dataset.pref];
-      });
-    }
-
-    document.querySelectorAll(".switch input[data-pref]").forEach((input) => {
-      input.addEventListener("change", () => {
-        const key = input.dataset.pref;
-        timerPrefs[key] = input.checked;
-        try { localStorage.setItem(TIMER_PREFS_KEY, JSON.stringify(timerPrefs)); } catch (_) {}
-        renderPrefs();
-        if (key === "sound" && timerPrefs.sound) { ensureAudio(); beep(880, 0.12); }
-        if (key === "vibrate" && timerPrefs.vibrate) buzz(80);
-        if (key === "voice") {
-          if (timerPrefs.voice) say("Sprachansage an");
-          else stopSpeech();
-        }
-      });
-    });
-
-    if (!canVibrate) $("prefVibrateRow").classList.add("hidden");
-    if (!canSpeak) $("prefVoiceRow").classList.add("hidden");
-    if (!("wakeLock" in navigator)) {
-      $("timerHint").textContent =
-        "Startet mit 5 Sekunden Countdown. Dein Browser kann den Bildschirm nicht wach halten – stell ggf. die automatische Sperre aus.";
-    }
-
-    // Signale
-    function ensureAudio() {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtx && AC) audioCtx = new AC();
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-    }
-
-    function beep(freq, dur, delay = 0) {
-      if (!timerPrefs.sound || !audioCtx) return;
-      const t = audioCtx.currentTime + delay;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.5, t + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + dur + 0.05);
-    }
-
-    function buzz(pattern) {
-      if (timerPrefs.vibrate && canVibrate) navigator.vibrate(pattern);
-    }
-
-    let utterance = null; // Referenz halten, sonst kann der Browser die Ansage vorzeitig verwerfen
-    let speakTimeout = null;
-    let speechCheck = null;
-
-    function stopSpeech() {
-      clearTimeout(speakTimeout);
-      clearTimeout(speechCheck);
-      utterance = null;
-      if (canSpeak) speechSynthesis.cancel();
-    }
-
-    function say(text) {
-      if (!timerPrefs.voice || !canSpeak) return;
-      // Safari und Chrome (Android) verschlucken speak() direkt nach cancel():
-      // nur abbrechen, wenn noch etwas läuft, und dann kurz warten.
-      // Sonst sofort sprechen, denn iOS verlangt die erste Ansage direkt im Tipp.
-      const busy = speechSynthesis.speaking || speechSynthesis.pending;
-      clearTimeout(speakTimeout);
-      if (busy) {
-        stopSpeech();
-        speakTimeout = setTimeout(() => speakNow(text), 150);
-      } else {
-        speakNow(text);
-      }
-    }
-
-    function speakNow(text) {
-      const u = new SpeechSynthesisUtterance(text);
-      const showHint = (show) => {
-        if (utterance !== u) return;
-        clearTimeout(speechCheck);
-        $("voiceHint").classList.toggle("hidden", !show);
-      };
-      u.lang = "de-DE";
-      u.onstart = () => showHint(false);
-      u.onerror = (e) => {
-        if (e.error !== "canceled" && e.error !== "interrupted") showHint(true);
-      };
-      clearTimeout(speechCheck);
-      utterance = u;
-      speechCheck = setTimeout(() => showHint(true), 4000);
-      speechSynthesis.resume(); // nach App-Wechsel kann die Ausgabe pausiert sein
-      speechSynthesis.speak(u);
-    }
-
-    function spokenDuration(sec) {
-      const s = Math.round(sec);
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      const parts = [];
-      if (m) parts.push(m === 1 ? "eine Minute" : `${m} Minuten`);
-      if (r) parts.push(`${r} Sekunden`);
-      return parts.join(" ") || "0 Sekunden";
-    }
-
-    // Bildschirm wach halten
-    async function requestWakeLock() {
-      if (!("wakeLock" in navigator) || wakeLock) return;
-      try {
-        wakeLock = await navigator.wakeLock.request("screen");
-        wakeLock.addEventListener("release", () => { wakeLock = null; });
-      } catch (_) {}
-    }
-
-    function releaseWakeLock() {
-      if (wakeLock) wakeLock.release().catch(() => {});
-      wakeLock = null;
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && timer && timer.running) {
-        requestWakeLock();
-        tick();
-      }
-    });
-
-    // Ablauf
-    function buildPhases(plan) {
-      const phases = [{ type: "ready", dur: COUNTDOWN_SEC }];
-      for (let i = 1; i <= plan.reps; i++) {
-        phases.push({ type: "work", dur: plan.workSec, rep: i });
-        if (i < plan.reps && plan.restSec > 0) phases.push({ type: "rest", dur: plan.restSec, rep: i });
-      }
-      return phases;
-    }
-
-    function startTimer() {
-      ensureAudio();
-      const plan = {
-        reps: state.repeats,
-        meters: state.intervalMeters,
-        workSec: (state.secPerKm / 1000) * state.intervalMeters,
-        restSec: state.restSec,
-        pace: formatMMSS(state.secPerKm)
-      };
-      timer = {
-        plan,
-        phases: buildPhases(plan),
-        index: 0,
-        phaseEnd: 0,
-        pausedLeft: 0,
-        running: true,
-        finished: false,
-        lastWhole: null,
-        startedAt: Date.now(),
-        pausedAt: 0,
-        pausedTotal: 0,
-        interval: setInterval(tick, 100)
-      };
-      enterPhase(0, Date.now(), false);
-      requestWakeLock();
-      $("timerOverlay").classList.remove("hidden");
-      document.body.style.overflow = "hidden";
-      tick();
-    }
-
-    function enterPhase(i, startAt, silent) {
-      timer.index = i;
-      const ph = timer.phases[i];
-      timer.phaseEnd = startAt + ph.dur * 1000;
-      timer.lastWhole = null;
-      if (silent) return;
-      const { plan } = timer;
-      if (ph.type === "ready") {
-        say(`Bereit machen. ${plan.reps} mal ${plan.meters} Meter.`);
-      } else if (ph.type === "work") {
-        beep(1046, 0.6);
-        buzz(500);
-        say(`Los! Intervall ${ph.rep} von ${plan.reps}.`);
-      } else if (ph.type === "rest") {
-        beep(523, 0.35);
-        beep(523, 0.35, 0.45);
-        buzz([200, 120, 200]);
-        say(`Trabpause, ${spokenDuration(ph.dur)}.`);
-      }
-    }
-
-    function tick() {
-      if (!timer || !timer.running) return;
-      const now = Date.now();
-      // Auch nach längerer Zeit im Hintergrund korrekt weiterzählen
-      while (now >= timer.phaseEnd) {
-        const next = timer.index + 1;
-        if (next >= timer.phases.length) {
-          finishTimer();
-          return;
-        }
-        const late = now - timer.phaseEnd > 1500;
-        enterPhase(next, timer.phaseEnd, late);
-      }
-      const left = (timer.phaseEnd - now) / 1000;
-      const whole = Math.ceil(left);
-      if (whole !== timer.lastWhole) {
-        if (timer.lastWhole !== null && whole >= 1 && whole <= 3) {
-          beep(784, 0.12);
-          buzz(60);
-        }
-        timer.lastWhole = whole;
-      }
-      renderTimer(left);
-    }
-
-    const RING_LEN = 2 * Math.PI * 94;
-    function setRing(frac) {
-      const ring = $("tRing");
-      ring.style.strokeDasharray = RING_LEN;
-      ring.style.strokeDashoffset = RING_LEN * (1 - Math.min(1, Math.max(0, frac)));
-    }
-
-    function remainingTotal(left) {
-      let total = left;
-      for (let i = timer.index + 1; i < timer.phases.length; i++) total += timer.phases[i].dur;
-      return total;
-    }
-
-    function renderTimer(left) {
-      const ph = timer.phases[timer.index];
-      const { plan } = timer;
-      const overlay = $("timerOverlay");
-      overlay.className = `timer-overlay phase-${ph.type}` + (timer.running ? "" : " t-paused");
-      const elapsed = Math.max(0, ph.dur - left);
-
-      const phaseNames = { ready: "Bereit", work: "Belastung", rest: "Trabpause" };
-      $("tPhase").textContent = timer.running ? phaseNames[ph.type] : "Pausiert";
-      $("tTime").textContent = formatMMSS(Math.ceil(left - 1e-6));
-      setRing(elapsed / ph.dur);
-
-      if (ph.type === "work") {
-        $("tRep").textContent = `Intervall ${ph.rep} / ${plan.reps}`;
-        const meters = Math.min(plan.meters, Math.round(((elapsed / ph.dur) * plan.meters) / 10) * 10);
-        $("tInfo").textContent = `≈ ${meters} m von ${plan.meters} m · Ziel ${formatMMSS(plan.workSec)}`;
-      } else if (ph.type === "rest") {
-        $("tRep").textContent = `Als Nächstes: ${ph.rep + 1} / ${plan.reps}`;
-        $("tInfo").textContent = `Gleich: ${plan.meters} m in ${formatMMSS(plan.workSec)} (${plan.pace} /km)`;
-      } else {
-        $("tRep").textContent = `Gleich: 1 / ${plan.reps}`;
-        $("tInfo").textContent = `${plan.reps} × ${plan.meters} m in ${formatMMSS(plan.workSec)} (${plan.pace} /km)`;
-      }
-      $("tTotal").textContent = `noch ${formatMMSS(remainingTotal(left))} gesamt`;
-      $("tPause").textContent = timer.running ? "Pause" : "Start";
-    }
-
-    function pauseTimer() {
-      if (!timer || !timer.running) return;
-      timer.pausedLeft = Math.max(0, timer.phaseEnd - Date.now());
-      timer.pausedAt = Date.now();
-      timer.running = false;
-      releaseWakeLock();
-      stopSpeech();
-      renderTimer(timer.pausedLeft / 1000);
-    }
-
-    function resumeTimer() {
-      if (!timer || timer.running || timer.finished) return;
-      ensureAudio();
-      timer.phaseEnd = Date.now() + timer.pausedLeft;
-      timer.pausedTotal += Date.now() - timer.pausedAt;
-      timer.running = true;
-      timer.lastWhole = Math.ceil(timer.pausedLeft / 1000);
-      requestWakeLock();
-      tick();
-    }
-
-    function skipPhase() {
-      if (!timer || timer.finished) return;
-      const next = timer.index + 1;
-      if (next >= timer.phases.length) {
-        finishTimer();
-        return;
-      }
-      enterPhase(next, Date.now(), !timer.running);
-      if (timer.running) {
-        tick();
-      } else {
-        timer.pausedLeft = timer.phases[next].dur * 1000;
-        renderTimer(timer.phases[next].dur);
-      }
-    }
-
-    function finishTimer() {
-      if (!timer.running && timer.pausedAt) timer.pausedTotal += Date.now() - timer.pausedAt;
-      const activeMs = Date.now() - timer.startedAt - timer.pausedTotal - COUNTDOWN_SEC * 1000;
-      clearInterval(timer.interval);
-      timer.running = false;
-      timer.finished = true;
-      releaseWakeLock();
-      [0, 0.18, 0.36].forEach((d, i) => beep([784, 988, 1318][i], 0.25, d));
-      buzz([300, 100, 300, 100, 600]);
-      say("Geschafft! Starkes Training.");
-      const { plan } = timer;
-      $("timerOverlay").className = "timer-overlay phase-done";
-      $("tPhase").textContent = "Geschafft!";
-      $("tTime").textContent = formatMMSS(Math.max(0, activeMs) / 1000);
-      $("tRep").textContent = `${plan.reps} / ${plan.reps}`;
-      $("tInfo").textContent = `${plan.reps} × ${plan.meters} m in ${formatMMSS(plan.workSec)} erledigt`;
-      setRing(1);
-      $("tTotal").textContent = "Trainingsdauer";
-      $("tPause").textContent = "Fertig";
-    }
-
-    function closeTimer() {
-      if (timer) clearInterval(timer.interval);
-      timer = null;
-      releaseWakeLock();
-      stopSpeech();
-      $("timerOverlay").classList.add("hidden");
-      document.body.style.overflow = "";
-    }
-
-    $("timerStart").addEventListener("click", startTimer);
-    $("tPause").addEventListener("click", () => {
-      if (!timer) return;
-      if (timer.finished) closeTimer();
-      else if (timer.running) pauseTimer();
-      else resumeTimer();
-    });
-    $("tSkip").addEventListener("click", skipPhase);
-    let stopArmed = null;
-    $("tStop").addEventListener("click", () => {
-      if (!timer) return;
-      if (timer.finished || stopArmed) {
-        clearTimeout(stopArmed);
-        stopArmed = null;
-        $("tStop").textContent = "Ende";
-        closeTimer();
-        return;
-      }
-      $("tStop").textContent = "Sicher?";
-      stopArmed = setTimeout(() => {
-        stopArmed = null;
-        $("tStop").textContent = "Ende";
-      }, 3000);
-    });
-
-    renderPrefs();
 
     // ---------- Navigationsleiste: kleiner Titel beim Scrollen ----------
     if ("IntersectionObserver" in window) {
