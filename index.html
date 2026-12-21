@@ -167,7 +167,6 @@
       letter-spacing: -0.055em;
       transform: skewX(var(--lean, 0deg));
       transform-origin: 0 100%;
-      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
     }
 
     .pace-num.long {
@@ -281,10 +280,62 @@
       font-weight: 700;
       letter-spacing: -0.02em;
       text-align: center;
+      -webkit-touch-callout: none;
     }
 
     .steps button:active {
       background: rgba(255, 255, 255, 0.26);
+    }
+
+    /* Tasten geben beim Drücken nach und federn zurück */
+    .steps button,
+    .keys button,
+    .value,
+    .icon-btn {
+      transition: transform 0.4s cubic-bezier(0.3, 2.2, 0.5, 1), background 0.15s ease;
+    }
+
+    .steps button:active,
+    .keys button:active,
+    .icon-btn:active {
+      transform: scale(0.86);
+      transition-duration: 0.08s;
+    }
+
+    .value:not(.goal):active {
+      transform: scale(0.95);
+      transition-duration: 0.08s;
+    }
+
+    /* Kopieren: Symbol wird zum Haken */
+    #copyBtn svg {
+      grid-area: 1 / 1;
+      transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
+    }
+
+    #copyBtn .check {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+
+    #copyBtn .check path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+    }
+
+    #copyBtn.ok .check {
+      opacity: 1;
+      transform: none;
+    }
+
+    #copyBtn.ok .check path {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.35s ease 0.1s;
+    }
+
+    #copyBtn.ok svg:first-child {
+      opacity: 0;
+      transform: scale(0.5);
     }
 
     .steps button:focus-visible {
@@ -315,6 +366,7 @@
 
     /* Distanz: wie die Modusleiste der Kamera */
     .strip {
+      position: relative;
       display: flex;
       gap: 4px;
       margin: 10px calc(var(--pad) * -1) 12px;
@@ -328,14 +380,25 @@
       min-height: 44px;
       padding: 0 15px;
       border-radius: 22px;
+      position: relative;
       font-size: 16px;
       font-weight: 600;
-      transition: background 0.2s ease, color 0.2s ease;
+      transition: color 0.2s ease;
     }
 
     .strip button[aria-pressed="true"] {
-      background: #ffffff;
       color: #00702f;
+      transition-delay: 0.15s;
+    }
+
+    /* Weiße Pille, gleitet zur gewählten Distanz */
+    .pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 44px;
+      border-radius: 22px;
+      background: #ffffff;
     }
 
     .values {
@@ -348,7 +411,6 @@
       padding: 11px 12px 12px;
       border-radius: 16px;
       background: rgba(0, 0, 0, 0.17);
-      transition: background 0.15s ease;
     }
 
     .value span {
@@ -486,8 +548,7 @@
       background: var(--accent);
     }
 
-    .live .lane i,
-    .live .pace-num {
+    .live .lane i {
       transition: none;
     }
 
@@ -587,16 +648,18 @@
       color: var(--ink);
     }
 
-    dialog[open] {
-      animation: rise 0.32s cubic-bezier(0.2, 0.9, 0.25, 1);
-    }
-
     dialog::backdrop {
       background: rgba(0, 0, 0, 0.45);
+      animation: dim 0.3s ease;
     }
 
-    @keyframes rise {
-      from { transform: translateY(100%); }
+    dialog.closing::backdrop {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    @keyframes dim {
+      from { opacity: 0; }
     }
 
     .pad-head {
@@ -734,7 +797,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       *,
-      dialog[open] {
+      dialog::backdrop {
         transition: none !important;
         animation: none !important;
       }
@@ -750,6 +813,7 @@
       <h1>Pauls Pace-Rechner</h1>
       <button type="button" class="icon-btn" id="copyBtn" aria-label="Werte kopieren">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="3" /><path d="M15.500 5.500v-.5a2 2 0 0 0-2-2H5.500a2 2 0 0 0-2 2V13.500a2 2 0 0 0 2 2h.5" /></svg>
+        <svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.700 4.700L19 7.500" /></svg>
       </button>
     </div>
 
@@ -769,7 +833,7 @@
 
     <div class="steps num" id="paceSteps" role="group" aria-label="Pace in Sekunden anpassen"></div>
 
-    <div class="strip" id="strip" role="group" aria-label="Distanz"></div>
+    <div class="strip" id="strip" role="group" aria-label="Distanz"><i class="pill" id="pill"></i></div>
 
     <div class="values">
       <button type="button" class="value goal" data-edit="goal"><span id="goalLabel"></span><span class="num" id="outGoal"></span></button>
@@ -982,7 +1046,7 @@
       btn.textContent = d ? distanceLabel(d) : "Eigene";
       if (d) btn.dataset.distance = d;
       btn.addEventListener("click", () => {
-        if (!d) return openPad("distance");
+        if (!d) return openPad("distance", btn);
         state.distance = d;
         update();
       });
@@ -996,7 +1060,7 @@
       stripShown = state.distance;
       const own = !DISTANCES.includes(state.distance);
       const strip = $("strip");
-      [...strip.children].forEach((btn) => {
+      strip.querySelectorAll("button").forEach((btn) => {
         const active = btn.dataset.distance ? Number(btn.dataset.distance) === state.distance : own;
         btn.setAttribute("aria-pressed", String(active));
         if (!btn.dataset.distance) btn.textContent = own ? distanceLabel(state.distance) : "Eigene";
@@ -1005,9 +1069,36 @@
             left: btn.offsetLeft - (strip.clientWidth - btn.offsetWidth) / 2,
             behavior: first || calm.matches ? "auto" : "smooth"
           });
+          movePill(btn, !first && !calm.matches);
         }
       });
     }
+
+    // Unterwegs streckt sich die Pille und wird flacher, am Ziel federt sie zurück
+    function movePill(btn, animate) {
+      const pill = $("pill");
+      const from = pill.getBoundingClientRect();
+      const x0 = from.left - $("strip").getBoundingClientRect().left + $("strip").scrollLeft;
+      const x1 = btn.offsetLeft;
+      const w1 = btn.offsetWidth;
+      pill.getAnimations().forEach((a) => a.cancel());
+      pill.style.width = `${w1}px`;
+      pill.style.transform = `translateX(${x1}px)`;
+      if (!animate) return;
+      const at = (x, w, sy) => ({ transform: `translateX(${x}px) scaleY(${sy})`, width: `${w}px` });
+      const stretch = Math.min(60, Math.abs(x1 - x0) / 3);
+      const mid = (x0 + x1) / 2 - stretch / 2;
+      const over = Math.sign(x1 - x0) * 4;
+      pill.animate([
+        { ...at(x0, from.width, 1), easing: "ease-in" },
+        { ...at(mid, (from.width + w1) / 2 + stretch, 0.78), offset: 0.4, easing: "ease-out" },
+        { ...at(x1 + over, w1, 1.04), offset: 0.78 },
+        at(x1, w1, 1)
+      ], { duration: 420 });
+    }
+
+    const settlePill = () => movePill($("strip").querySelector('[aria-pressed="true"]'), false);
+    window.addEventListener("resize", settlePill);
 
     // ---------- Auswertung ----------
     // Reichen die Zeiten bis 5 km, stehen alle in Kilometern
@@ -1069,6 +1160,35 @@
       $("bests").appendChild(btn);
     });
 
+    // ---------- Schwung: Je schneller sich die Pace ändert, desto stärker kippt die Zahl ----------
+    let restLean = 0;
+    let tilt = 0;
+    let tiltSpeed = 0;
+    let tiltSec = null;
+    let tiltTime = 0;
+    let tiltFrame = 0;
+
+    function showLean() {
+      $("outPace").style.setProperty("--lean", `${clamp(restLean + tilt, -24, 12).toFixed(2)}deg`);
+    }
+
+    function tiltStep(now) {
+      const dt = clamp((now - tiltTime) / 16.7, 0.25, 2.5);
+      tiltTime = now;
+      const pull = clamp(((state.secPerKm - tiltSec) / dt) * 4, -16, 16);
+      tiltSec = state.secPerKm;
+      tiltSpeed = (tiltSpeed + (pull - tilt) * 0.16 * dt) * Math.pow(0.78, dt);
+      tilt += tiltSpeed * dt;
+      if (pull === 0 && Math.abs(tilt) < 0.05 && Math.abs(tiltSpeed) < 0.05) {
+        tilt = 0;
+        tiltSpeed = 0;
+        tiltFrame = 0;
+      } else {
+        tiltFrame = requestAnimationFrame(tiltStep);
+      }
+      showLean();
+    }
+
     // ---------- Anzeige ----------
     function render() {
       const pace = formatTime(state.secPerKm);
@@ -1076,8 +1196,13 @@
       $("outPace").textContent = pace;
       $("outPace").classList.toggle("long", pace.length > 4);
       // 7:00 und langsamer steht gerade, 2:30 und schneller liegt voll im Wind
-      const lean = clamp((420 - state.secPerKm) / 270, 0, 1) * -15;
-      $("outPace").style.setProperty("--lean", `${lean.toFixed(2)}deg`);
+      restLean = clamp((420 - state.secPerKm) / 270, 0, 1) * -15;
+      showLean();
+      if (tiltSec !== null && tiltSec !== state.secPerKm && !tiltFrame && !calm.matches) {
+        tiltTime = performance.now();
+        tiltFrame = requestAnimationFrame(tiltStep);
+      }
+      if (tiltSec === null) tiltSec = state.secPerKm;
       $("paceBtn").setAttribute("aria-label", `Pace ${pace} Minuten pro Kilometer, ändern`);
       $("goalLabel").textContent = `Zeit für ${distanceLabel(state.distance)}`;
       $("outGoal").textContent = goal;
@@ -1121,6 +1246,31 @@
     }
 
     // ---------- Sprungtasten ----------
+    // Tippen springt einmal, Halten läuft weiter und wird schneller
+    function holdable(btn, action) {
+      let timer = null;
+      let held = false;
+      const stop = () => { clearTimeout(timer); timer = null; };
+      const repeat = (wait) => {
+        held = true;
+        action();
+        timer = setTimeout(() => repeat(Math.max(50, wait * 0.9)), wait);
+      };
+      btn.addEventListener("pointerdown", (e) => {
+        if (e.button) return;
+        stop();
+        held = false;
+        timer = setTimeout(() => repeat(170), 420);
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((t) => btn.addEventListener(t, stop));
+      window.addEventListener("blur", stop);
+      btn.addEventListener("contextmenu", (e) => e.preventDefault());
+      btn.addEventListener("click", (e) => {
+        if (!held || e.detail === 0) action(); // detail 0: Tastatur
+        held = false;
+      });
+    }
+
     function buildSteps(el, onStep) {
       [[-3, -2, -1], [1, 2, 3]].forEach((side) => {
         const half = document.createElement("div");
@@ -1128,7 +1278,7 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.dataset.n = n;
-          btn.addEventListener("click", () => onStep(n));
+          holdable(btn, () => onStep(n));
           half.appendChild(btn);
         });
         el.appendChild(half);
@@ -1240,16 +1390,49 @@
       $("padDone").disabled = empty || !ok;
     }
 
-    function openPad(name) {
+    // Das Feld wächst aus dem angetippten Wert heraus und kehrt dorthin zurück
+    let padOrigin = null;
+    let padMotion = null;
+    function padFrames() {
+      const a = padOrigin.getBoundingClientRect();
+      const b = $("pad").getBoundingClientRect();
+      return [
+        { transformOrigin: "0 0", transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, opacity: 0 },
+        { opacity: 1, offset: 0.35 },
+        { transformOrigin: "0 0", transform: "none", opacity: 1 }
+      ];
+    }
+
+    function closePad() {
+      const pad = $("pad");
+      if (!pad.open || pad.classList.contains("closing")) return;
+      if (calm.matches) return pad.close();
+      if (padMotion) padMotion.cancel();
+      pad.classList.add("closing");
+      padMotion = pad.animate(padFrames(), { duration: 220, direction: "reverse", easing: "ease-in", fill: "forwards" });
+      padMotion.onfinish = () => pad.close();
+    }
+
+    $("pad").addEventListener("close", () => {
+      $("pad").classList.remove("closing");
+      if (padMotion) padMotion.cancel();
+      padMotion = null;
+    });
+
+    function openPad(name, origin) {
+      if ($("pad").open) return;
       setPace(state.secPerKm); // laufende Bewegung beenden
       field = FIELDS[name];
       digits = "";
       $("padTitle").textContent = field.title();
       renderPad();
       $("pad").showModal();
+      padOrigin = origin;
+      if (!calm.matches) padMotion = $("pad").animate(padFrames(), { duration: 360, easing: "cubic-bezier(0.2, 0.9, 0.25, 1)" });
     }
 
     function press(key) {
+      if ($("pad").classList.contains("closing")) return;
       if (key === "back") digits = digits.slice(0, -1);
       else if ((digits + key).length <= field.max) digits = (digits + key).replace(/^0+/, "");
       renderPad();
@@ -1257,9 +1440,9 @@
 
     function submitPad() {
       const value = digits === "" ? null : padResult();
-      if (value === null) return;
+      if (value === null || $("pad").classList.contains("closing")) return;
       const isDistance = field === FIELDS.distance;
-      $("pad").close();
+      closePad();
       if (isDistance) {
         state.distance = value;
         update();
@@ -1282,11 +1465,12 @@
     });
 
     document.querySelectorAll("[data-edit]").forEach((btn) => {
-      btn.addEventListener("click", () => openPad(btn.dataset.edit));
+      btn.addEventListener("click", () => openPad(btn.dataset.edit, btn));
     });
     $("padDone").addEventListener("click", submitPad);
-    $("padCancel").addEventListener("click", () => $("pad").close());
-    $("pad").addEventListener("click", (e) => { if (e.target === $("pad")) $("pad").close(); });
+    $("padCancel").addEventListener("click", closePad);
+    $("pad").addEventListener("cancel", (e) => { e.preventDefault(); closePad(); });
+    $("pad").addEventListener("click", (e) => { if (e.target === $("pad")) closePad(); });
     $("pad").addEventListener("keydown", (e) => {
       if (/^\d$/.test(e.key)) press(e.key);
       else if (e.key === "Backspace") press("back");
@@ -1327,8 +1511,12 @@
       ].join("\n"));
       $("toast").textContent = ok ? "Kopiert! Jetzt nur noch laufen." : "Kopieren nicht möglich";
       $("toast").classList.add("on");
+      $("copyBtn").classList.toggle("ok", ok);
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => $("toast").classList.remove("on"), 2200);
+      toastTimer = setTimeout(() => {
+        $("toast").classList.remove("on");
+        $("copyBtn").classList.remove("ok");
+      }, 2200);
     });
 
     // ---------- Leiste beim Scrollen ----------
