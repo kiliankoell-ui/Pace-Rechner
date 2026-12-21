@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#006150" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#00382e" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/png" href="assets/logo-192.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Pace-Rechner" />
   <title>Pace-Rechner · Eintracht Hildesheim Edition</title>
   <meta name="claude:search" content="Pace-Rechner für Läufer im Apple-Look mit Vereinsgrün. Rechnet Sekunden pro Kilometer, Pace, km/h und Zielzeit ineinander um und zeigt Zwischenzeiten sowie Zielzeiten für 5 km, 10 km, Halbmarathon und Marathon." />
@@ -25,13 +25,14 @@
       --separator: rgba(60, 60, 67, 0.18);
       --label: #000000;
       --secondary: rgba(60, 60, 67, 0.6);
-      --tertiary: rgba(60, 60, 67, 0.3);
       --tint: #00984a;            /* Logo-Grün */
       --tint-soft: rgba(0, 152, 74, 0.12);
+      --tint-text: #007a3b;       /* dunkler, damit kleine Schrift lesbar bleibt */
       --on-tint: #ffffff;
       --red: #ff3b30;
-      --bar: rgba(249, 249, 249, 0.78);
-      --radius: 12px;
+      --track: #006150;           /* Dunkelgrün der Vereinsseite: Laufbahn im Kopf */
+      --lane: #a2c617;            /* Hellgrün der Vereinsseite */
+      --radius: 16px;
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif;
       --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     }
@@ -45,12 +46,12 @@
         --separator: rgba(84, 84, 88, 0.65);
         --label: #ffffff;
         --secondary: rgba(235, 235, 245, 0.6);
-        --tertiary: rgba(235, 235, 245, 0.3);
         --tint: #2fbf71;
         --tint-soft: rgba(47, 191, 113, 0.18);
+        --tint-text: #2fbf71;
         --on-tint: #000000;
         --red: #ff453a;
-        --bar: rgba(22, 22, 24, 0.78);
+        --track: #00382e;
       }
     }
 
@@ -62,12 +63,12 @@
         --separator: rgba(84, 84, 88, 0.65);
         --label: #ffffff;
         --secondary: rgba(235, 235, 245, 0.6);
-        --tertiary: rgba(235, 235, 245, 0.3);
         --tint: #2fbf71;
         --tint-soft: rgba(47, 191, 113, 0.18);
+        --tint-text: #2fbf71;
         --on-tint: #000000;
         --red: #ff453a;
-        --bar: rgba(22, 22, 24, 0.78);
+        --track: #00382e;
           }
 
     :root[data-theme="light"] {
@@ -80,6 +81,7 @@
     }
 
     html {
+      background: var(--track);
       -webkit-text-size-adjust: 100%;
     }
 
@@ -118,9 +120,11 @@
       justify-content: center;
       font-size: 17px;
       font-weight: 600;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
       background: transparent;
-      border-bottom: 0.5px solid transparent;
-      transition: background 0.2s ease, border-color 0.2s ease;
+      transition: background 0.2s ease;
     }
 
     .navbar span {
@@ -129,45 +133,70 @@
     }
 
     .navbar.scrolled {
-      background: var(--bar);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      backdrop-filter: saturate(180%) blur(20px);
-      border-bottom-color: var(--separator);
+      background: var(--track);
     }
 
     .navbar.scrolled span {
       opacity: 1;
     }
 
-    .app {
-      max-width: 600px;
+    /* ---------- Kopf: Laufbahn mit dem Ergebnis ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: calc(14px + env(safe-area-inset-top)) 20px 22px;
+      background: var(--track);
+      color: #ffffff;
+      border-radius: 0 0 28px 28px;
+    }
+
+    .hero-inner {
+      position: relative;
+      max-width: 560px;
       margin: 0 auto;
-      padding: calc(44px + env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
     }
 
-    .large-title {
+    .lanes {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: 390px;
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.13);
+      stroke-width: 1.5;
+      -webkit-mask-image: linear-gradient(to right, transparent 25%, #000 70%);
+      mask-image: linear-gradient(to right, transparent 25%, #000 70%);
+    }
+
+    .lanes .runner {
+      fill: var(--lane);
+      stroke: none;
+    }
+
+    .lanes .own-lane {
+      stroke: var(--lane);
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+
+    .brand {
       display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
+      align-items: center;
       gap: 12px;
-      padding: 4px 4px 14px;
     }
 
-    .eyebrow {
+    .brand h1 {
       margin: 0;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      color: var(--tint);
-    }
-
-    .large-title h1 {
-      margin: 0;
-      font-size: 34px;
+      font-size: 20px;
       line-height: 1.2;
       font-weight: 700;
-      letter-spacing: 0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.78);
     }
 
     .club-logo {
@@ -176,8 +205,85 @@
       flex-shrink: 0;
       border-radius: 50%;
       background: #ffffff;
-      box-shadow: 0 0 0 0.5px var(--separator), 0 2px 8px rgba(0, 0, 0, 0.12);
-      margin-bottom: 4px;
+    }
+
+    .hero-pace {
+      margin: 26px 0 10px;
+      font-family: var(--font-rounded);
+      font-size: clamp(84px, 27vw, 120px);
+      line-height: 0.95;
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hero-pace small {
+      margin-left: 8px;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .quip {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 46px;
+      margin-bottom: 12px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #ffffff;
+      font-size: 17px;
+      line-height: 1.3;
+      font-weight: 600;
+      text-align: left;
+      text-wrap: balance;
+      cursor: pointer;
+    }
+
+    .quip:active {
+      opacity: 0.7;
+    }
+
+    .quip:focus-visible {
+      outline-color: var(--lane);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0;
+    }
+
+    .hero-stats div {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+
+    .hero-stats dt {
+      white-space: nowrap;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .hero-stats dd {
+      margin: 0;
+      font-family: var(--font-rounded);
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .app {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px 16px max(32px, env(safe-area-inset-bottom));
     }
 
     /* ---------- Segment-Schalter ---------- */
@@ -186,9 +292,9 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       padding: 2px;
-      border-radius: 9px;
+      border-radius: 12px;
       background: var(--fill);
-      margin-bottom: 22px;
+      margin-bottom: 26px;
     }
 
     .segmented::before {
@@ -198,9 +304,9 @@
       bottom: 2px;
       left: 2px;
       width: calc((100% - 4px) / 3);
-      border-radius: 7px;
+      border-radius: 10px;
       background: var(--cell);
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
       transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
     }
 
@@ -228,8 +334,9 @@
       border: 0;
       background: transparent;
       color: var(--label);
+      min-height: 40px;
       padding: 7px 6px;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 500;
       cursor: pointer;
     }
@@ -240,16 +347,14 @@
 
     /* ---------- Gruppierte Listen ---------- */
     .section {
-      margin-bottom: 30px;
+      margin-bottom: 32px;
     }
 
     .section-header {
-      margin: 0 16px 7px;
-      font-size: 13px;
-      font-weight: 400;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-      color: var(--secondary);
+      margin: 0 4px 10px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
     }
 
     .section-footer {
@@ -288,6 +393,7 @@
 
     .row label,
     .row .row-label {
+      white-space: nowrap;
       flex: 1;
       color: var(--label);
     }
@@ -331,56 +437,6 @@
     .block {
       position: relative;
       padding: 14px 16px;
-    }
-
-    /* ---------- Kennzahlen ---------- */
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-    }
-
-    .stat {
-      position: relative;
-      padding: 14px 8px 12px;
-      text-align: center;
-    }
-
-    .stat + .stat::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 14px;
-      bottom: 14px;
-      width: 0.5px;
-      background: var(--separator);
-    }
-
-    .stat .label {
-      display: block;
-      font-size: 13px;
-      color: var(--secondary);
-    }
-
-    .stat .value {
-      display: block;
-      margin-top: 2px;
-      font-family: var(--font-rounded);
-      font-size: clamp(19px, 5.6vw, 26px);
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .stat .value small {
-      font-size: 0.6em;
-      font-weight: 600;
-      color: var(--secondary);
-      margin-left: 2px;
-    }
-
-    .stat.primary .value {
-      color: var(--tint);
     }
 
     /* ---------- Eingabe Sekunden/Pace ---------- */
@@ -469,9 +525,9 @@
     }
 
     .step-btn {
-      height: 36px;
+      height: 44px;
       border: 0;
-      border-radius: 8px;
+      border-radius: 10px;
       background: var(--fill);
       color: var(--label);
       font-size: 15px;
@@ -483,7 +539,7 @@
 
     .step-btn.plus {
       background: var(--tint-soft);
-      color: var(--tint);
+      color: var(--tint-text);
     }
 
     .step-btn:active {
@@ -554,26 +610,19 @@
 
     /* ---------- Distanz-Auswahl ---------- */
     .chips {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      overflow-x: auto;
-      padding: 2px 16px 10px;
-      margin: 0 -16px;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .chips::-webkit-scrollbar {
-      display: none;
+      padding: 12px 12px 10px;
     }
 
     .chip {
-      flex-shrink: 0;
+      min-height: 44px;
       border: 0;
-      background: var(--cell);
+      background: var(--fill);
       color: var(--label);
-      border-radius: 999px;
-      padding: 7px 14px;
+      border-radius: 10px;
+      padding: 0 4px;
       font-size: 15px;
       font-weight: 500;
       cursor: pointer;
@@ -581,7 +630,7 @@
     }
 
     .chip.active {
-      background: var(--tint);
+      background: var(--tint-text);
       color: var(--on-tint);
       font-weight: 600;
     }
@@ -631,10 +680,29 @@
       font-weight: 600;
     }
 
+    .split-item.target {
+      background: var(--tint-soft);
+    }
+
     .split-item.target span,
     .split-item.target strong {
-      color: var(--tint);
+      color: var(--tint-text);
       font-weight: 700;
+    }
+
+    .split-item.finish {
+      grid-column: 1 / -1;
+      min-height: 56px;
+    }
+
+    .split-item.finish::before,
+    .split-item.finish::after {
+      display: none;
+    }
+
+    .split-item.finish strong {
+      font-family: var(--font-rounded);
+      font-size: 24px;
     }
 
     .race-row strong {
@@ -661,7 +729,7 @@
 
     .btn-tinted {
       background: var(--tint-soft);
-      color: var(--tint);
+      color: var(--tint-text);
     }
 
     .btn-plain {
@@ -672,6 +740,12 @@
 
     .btn + .btn {
       margin-top: 10px;
+    }
+
+    button:focus-visible,
+    .slider:focus-visible {
+      outline: 3px solid var(--tint);
+      outline-offset: 2px;
     }
 
     .hidden {
@@ -686,17 +760,38 @@
   </style>
 </head>
 <body>
-  <div class="navbar" id="navbar" aria-hidden="true"><span>Pace-Rechner</span></div>
+  <div class="navbar" id="navbar" aria-hidden="true"><span id="navPace"></span></div>
+
+  <header class="hero">
+    <svg class="lanes" viewBox="0 0 390 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <g transform="translate(34 -18)">
+        <path d="M60 -10H230a160 160 0 0 1 0 320H60" />
+        <path d="M60 14H230a136 136 0 0 1 0 272H60" />
+        <path class="own-lane" d="M286 53A112 112 0 0 1 338 179" />
+        <circle class="runner" cx="338" cy="179" r="7" />
+        <path d="M60 62H230a88 88 0 0 1 0 176H60" />
+        <path d="M60 86H230a64 64 0 0 1 0 128H60" />
+      </g>
+    </svg>
+    <div class="hero-inner">
+      <div class="brand">
+        <img class="club-logo" src="assets/logo-192.png" width="44" height="44" alt="" />
+        <div>
+          <h1>Pace-Rechner</h1>
+          <p>Eintracht Hildesheim</p>
+        </div>
+      </div>
+      <div class="hero-pace" id="outPace"></div>
+      <button type="button" class="quip" id="quip" title="Nächster Spruch"></button>
+      <dl class="hero-stats">
+        <div><dt>Tempo</dt><dd id="outKmh"></dd></div>
+        <div><dt>400-m-Runde</dt><dd id="outLap"></dd></div>
+        <div><dt>Sek. pro km</dt><dd id="outSec"></dd></div>
+      </dl>
+    </div>
+  </header>
 
   <main class="app">
-    <header class="large-title" id="largeTitle">
-      <div>
-        <p class="eyebrow">Eintracht Hildesheim</p>
-        <h1>Pace-Rechner</h1>
-      </div>
-      <img class="club-logo" src="assets/logo-192.png" width="44" height="44" alt="Logo Eintracht Hildesheim" />
-    </header>
-
     <nav class="segmented" id="segmented" aria-label="Eingabe wählen">
       <button type="button" class="seg" data-mode="pace">Pace</button>
       <button type="button" class="seg" data-mode="sec">Sek./km</button>
@@ -704,30 +799,11 @@
     </nav>
 
     <section class="section">
-      <div class="group">
-        <div class="stats">
-          <div class="stat primary">
-            <span class="label">Pace</span>
-            <span class="value" id="outPace">4:00</span>
-          </div>
-          <div class="stat">
-            <span class="label">Sek./km</span>
-            <span class="value" id="outSec">240</span>
-          </div>
-          <div class="stat">
-            <span class="label">Tempo</span>
-            <span class="value" id="outKmh">15,0</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
       <h2 class="section-header">Distanz</h2>
-      <div class="chips" id="distanceChips"></div>
       <div class="group">
+        <div class="chips" id="distanceChips"></div>
         <div class="row">
-          <label for="distanceInput">Strecke</label>
+          <label for="distanceInput">Eigene Strecke</label>
           <span class="row-value"><input type="number" inputmode="decimal" id="distanceInput" min="50" max="50000" step="any" value="5000" /> m</span>
         </div>
       </div>
@@ -893,7 +969,8 @@
       btn.type = "button";
       btn.className = "chip";
       btn.dataset.distance = d;
-      btn.textContent = distanceLabel(d);
+      btn.textContent = d === HALF_MARATHON ? "Halb" : distanceLabel(d);
+      btn.setAttribute("aria-label", distanceLabel(d));
       btn.addEventListener("click", () => {
         state.distance = d;
         update();
@@ -912,11 +989,12 @@
     function renderSplits() {
       const grid = $("splitsGrid");
       grid.innerHTML = "";
-      splitDistances(state.distance).forEach((dist) => {
+      splitDistances(state.distance).forEach((dist, i, all) => {
         const item = document.createElement("div");
-        item.className = "split-item" + (dist === state.distance ? " target" : "");
+        item.className = "split-item" + (dist === state.distance ? " target" : "") +
+          (dist === state.distance && i === all.length - 1 ? " finish" : "");
         const label = document.createElement("span");
-        label.textContent = dist > 20000 ? formatKm(dist) : distanceLabel(dist); // kurz, damit es in die Spalte passt
+        label.textContent = distanceLabel(dist);
         const value = document.createElement("strong");
         value.textContent = formatMMSS(targetTime(dist));
         item.append(label, value);
@@ -965,13 +1043,59 @@
         : `Zeit für ${distanceLabel(state.distance)}`;
     }
 
+    // ---------- Sprüche: passend zu Tempo und Distanz, Antippen zeigt den nächsten ----------
+    const PACE_QUIPS = [ // [bis Sek./km, Sprüche]
+      [180, ["Bitte lächeln, da vorne steht ein Blitzer.", "Bei dem Tempo weht die Vereinsfahne von allein.", "Bist du sicher, dass das kein Fahrrad ist?"]],
+      [240, ["Wer jetzt noch redet, hat Reserven.", "Das tut nur bis zum Ziel weh.", "Die Bahn gehört dir. Zumindest die innere."]],
+      [300, ["Schnell genug zum Angeben.", "Der Muskelkater lässt schon mal grüßen.", "Locker sieht anders aus, stark genau so."]],
+      [360, ["Läuft bei dir. Wortwörtlich.", "Schnaufen zählt auch als Unterhaltung.", "Heute Tempo, morgen Treppen rückwärts."]],
+      [450, ["Zwei Kilometer, drei Geschichten.", "Wer plaudern kann, macht es richtig.", "Heute Grundlage, danach Kuchen."]],
+      [Infinity, ["Schneller als das Sofa bist du auf jeden Fall.", "Jeder Kilometer zählt gleich viel.", "Genießertempo. Mit Aussicht."]]
+    ];
+    const DISTANCE_QUIPS = {
+      400: ["Eine Runde, keine Ausreden."],
+      800: ["Zwei Runden. Die zweite ist die ehrliche."],
+      1000: ["Zweieinhalb Runden. Die halbe tut weh."],
+      3000: ["Siebeneinhalb Runden. Verzählen gilt nicht."],
+      5000: ["Zu kurz zum Trödeln, zu lang zum Sprinten."],
+      10000: ["25 Runden. Am besten nicht mitzählen."],
+      [HALF_MARATHON]: ["Halber Marathon, ganzer Stolz.", "Knapp 53 Stadionrunden. Nimm lieber die Straße."],
+      [MARATHON]: ["Ab Kilometer 30 läuft der Kopf.", "Geh es ruhig an. Es wird noch lang genug."]
+    };
+    let quipPace = null;
+    let quipDistance = null;
+
+    const paceQuips = () => PACE_QUIPS.find(([limit]) => state.secPerKm < limit)[1];
+
+    function showQuip(list) {
+      const others = list.filter((q) => q !== $("quip").textContent);
+      const pool = others.length ? others : list;
+      $("quip").textContent = pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    // Nur wechseln, wenn sich Tempobereich oder Distanz ändert, nicht bei jeder Eingabe
+    function renderQuip() {
+      const pace = paceQuips();
+      const distance = DISTANCE_QUIPS[state.distance];
+      if (distance && quipDistance !== null && quipDistance !== state.distance) showQuip(distance);
+      else if (pace !== quipPace) showQuip(pace);
+      quipPace = pace;
+      quipDistance = state.distance;
+    }
+
+    $("quip").addEventListener("click", () => {
+      showQuip([...paceQuips(), ...(DISTANCE_QUIPS[state.distance] || [])]);
+    });
+
     function update() {
       const paceStr = formatMMSS(state.secPerKm);
       const kmh = (3600 / state.secPerKm).toFixed(1).replace(".", ",");
 
       $("outPace").innerHTML = `${paceStr}<small>/km</small>`;
-      $("outSec").innerHTML = `${Math.round(state.secPerKm)}<small>s</small>`;
-      $("outKmh").innerHTML = `${kmh}<small>km/h</small>`;
+      $("outSec").textContent = Math.round(state.secPerKm);
+      $("outKmh").textContent = `${kmh} km/h`;
+      $("outLap").textContent = formatMMSS(targetTime(400));
+      $("navPace").textContent = `${paceStr} /km`;
 
       // Felder, in denen gerade getippt wird, nicht überschreiben
       setIfNotFocused($("secInput"), Math.round(state.secPerKm));
@@ -994,6 +1118,7 @@
       renderChips();
       renderSplits();
       renderRaceTimes();
+      renderQuip();
       saveState();
     }
 
@@ -1127,15 +1252,15 @@
         ...splitDistances(state.distance).map((d) => `${distanceLabel(d)}: ${formatMMSS(targetTime(d))}`)
       ].join("\n");
       const btn = $("copyBtn");
-      btn.textContent = (await copyText(text)) ? "Kopiert!" : "Kopieren nicht möglich";
-      setTimeout(() => { btn.textContent = COPY_LABEL; }, 1400);
+      btn.textContent = (await copyText(text)) ? "Kopiert! Jetzt nur noch laufen." : "Kopieren nicht möglich";
+      setTimeout(() => { btn.textContent = COPY_LABEL; }, 2200);
     });
 
-    // ---------- Navigationsleiste: kleiner Titel beim Scrollen ----------
+    // ---------- Navigationsleiste: Pace bleibt beim Scrollen sichtbar ----------
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(([entry]) => {
         $("navbar").classList.toggle("scrolled", !entry.isIntersecting);
-      }, { rootMargin: "-44px 0px 0px 0px" }).observe(document.querySelector("#largeTitle h1"));
+      }, { rootMargin: "-44px 0px 0px 0px" }).observe($("outPace"));
     }
 
     // ---------- Installierbare App (PWA) ----------
