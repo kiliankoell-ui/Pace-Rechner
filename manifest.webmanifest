@@ -1,7 +1,7 @@
 {
-  "name": "Pace- & Intervall-Rechner · Eintracht Hildesheim",
+  "name": "Pace-Rechner · Eintracht Hildesheim",
   "short_name": "Pace-Rechner",
-  "description": "Pace, Zwischenzeiten und Intervall-Timer für die Laufgruppe von Eintracht Hildesheim.",
+  "description": "Pace, Zielzeiten und Zwischenzeiten für die Laufgruppe von Eintracht Hildesheim.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
