@@ -406,6 +406,54 @@
       color: var(--tint);
     }
 
+    /* Zielzeit: getrennte Felder für Stunden, Minuten, Sekunden */
+    .time-fields {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .time-field {
+      width: 88px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--secondary);
+    }
+
+    .time-field .big-input {
+      margin-bottom: 6px;
+      padding: 6px 0;
+      border-radius: 10px;
+      background: var(--fill);
+      font-size: 44px;
+    }
+
+    .time-field .big-input:focus {
+      background: var(--tint-soft);
+    }
+
+    .time-colon {
+      font-family: var(--font-rounded);
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 56px;
+      color: var(--secondary);
+    }
+
+    .time-fields + .stepper {
+      margin-bottom: 12px;
+    }
+
+    .time-fields + .stepper .step-btn {
+      padding: 0;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .big-caption.error {
+      color: var(--red);
+    }
+
     .big-caption {
       text-align: center;
       font-size: 13px;
@@ -709,8 +757,22 @@
         </div>
 
         <div id="targetInputBox" class="block hidden">
-          <input type="text" inputmode="decimal" class="big-input" id="targetInput" value="20:00" placeholder="20:00" autocomplete="off" aria-label="Zielzeit" />
-          <div class="big-caption" id="targetCaption"></div>
+          <div class="time-fields" id="targetFields" role="group" aria-label="Zielzeit">
+            <label class="time-field"><input type="text" inputmode="numeric" class="big-input" id="targetH" autocomplete="off" />Std.</label>
+            <span class="time-colon" aria-hidden="true">:</span>
+            <label class="time-field"><input type="text" inputmode="numeric" class="big-input" id="targetM" autocomplete="off" />Min.</label>
+            <span class="time-colon" aria-hidden="true">:</span>
+            <label class="time-field"><input type="text" inputmode="numeric" class="big-input" id="targetS" autocomplete="off" />Sek.</label>
+          </div>
+          <div class="stepper" aria-label="Zielzeit anpassen">
+            <button type="button" class="step-btn" data-target-delta="-300" aria-label="5 Minuten weniger">−5:00</button>
+            <button type="button" class="step-btn" data-target-delta="-60" aria-label="1 Minute weniger">−1:00</button>
+            <button type="button" class="step-btn" data-target-delta="-10" aria-label="10 Sekunden weniger">−0:10</button>
+            <button type="button" class="step-btn plus" data-target-delta="10" aria-label="10 Sekunden mehr">+0:10</button>
+            <button type="button" class="step-btn plus" data-target-delta="60" aria-label="1 Minute mehr">+1:00</button>
+            <button type="button" class="step-btn plus" data-target-delta="300" aria-label="5 Minuten mehr">+5:00</button>
+          </div>
+          <div class="big-caption" id="targetCaption" role="status"></div>
         </div>
       </div>
     </section>
@@ -882,6 +944,27 @@
       if (document.activeElement !== el) el.value = value;
     }
 
+    const targetInputs = [$("targetH"), $("targetM"), $("targetS")];
+    const targetRange = () => [SEC_MIN, SEC_MAX].map((pace) => (pace / 1000) * state.distance);
+
+    function renderTargetFields() {
+      setTargetError(false);
+      // Während der Eingabe nichts überschreiben, erst beim Verlassen aufräumen
+      if (targetInputs.includes(document.activeElement)) return;
+      const total = Math.round(targetTime());
+      $("targetH").value = Math.floor(total / 3600);
+      $("targetM").value = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
+      $("targetS").value = String(total % 60).padStart(2, "0");
+    }
+
+    function setTargetError(show) {
+      const [min, max] = targetRange();
+      $("targetCaption").classList.toggle("error", show);
+      $("targetCaption").textContent = show
+        ? `Für ${distanceLabel(state.distance)} sind ${formatMMSS(Math.ceil(min))} bis ${formatMMSS(Math.floor(max))} möglich`
+        : `Zeit für ${distanceLabel(state.distance)}`;
+    }
+
     function update() {
       const paceStr = formatMMSS(state.secPerKm);
       const kmh = (3600 / state.secPerKm).toFixed(1).replace(".", ",");
@@ -894,10 +977,9 @@
       setIfNotFocused($("secInput"), Math.round(state.secPerKm));
       setIfNotFocused($("paceInput"), paceStr);
       setIfNotFocused($("distanceInput"), state.distance);
-      setIfNotFocused($("targetInput"), formatMMSS(targetTime()));
+      renderTargetFields();
       $("secSlider").value = Math.round(state.secPerKm);
       $("secSlider").style.setProperty("--fill", `${((state.secPerKm - SEC_MIN) / (SEC_MAX - SEC_MIN)) * 100}%`);
-      $("targetCaption").textContent = `Zeit für ${distanceLabel(state.distance)} (z. B. 45:00 oder 1:45:00)`;
 
       $("inputHeader").textContent = MODE_TITLES[state.mode];
       $("segmented").classList.toggle("second", state.mode === "sec");
@@ -959,17 +1041,56 @@
       (v) => v >= 50 && v <= 50000,
       (v) => { state.distance = v; });
 
-    const paceFromTarget = (sec) => (sec / state.distance) * 1000;
-    bindField($("targetInput"), parseTime,
-      (v) => paceFromTarget(v) >= SEC_MIN && paceFromTarget(v) <= SEC_MAX,
-      (v) => { state.secPerKm = paceFromTarget(v); });
+    function applyTarget(sec) {
+      const [min, max] = targetRange();
+      if (sec < min || sec > max) {
+        setTargetError(true);
+        return;
+      }
+      state.secPerKm = (sec / state.distance) * 1000;
+      update();
+    }
+
+    targetInputs.forEach((el, i) => {
+      // Beim Antippen alles markieren, damit man direkt lostippen kann
+      el.addEventListener("focus", () => setTimeout(() => {
+        if (document.activeElement === el) el.setSelectionRange(0, el.value.length);
+      }, 0));
+      el.addEventListener("input", () => {
+        const digits = el.value.replace(/\D/g, "");
+        // Dritte Ziffer: neu anfangen, falls das Markieren nicht geklappt hat
+        el.value = digits.length > 2 ? digits.slice(2, 4) : digits;
+        const [h, m, s] = targetInputs.map((input) => Number(input.value));
+        applyTarget(h * 3600 + m * 60 + s);
+        const full = i === 0 ? 1 : 2;
+        if (i < 2 && el.value.length >= full) targetInputs[i + 1].focus();
+      });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") el.blur();
+        if (e.key === "Backspace" && el.value === "" && i > 0) {
+          e.preventDefault();
+          targetInputs[i - 1].focus();
+        }
+      });
+    });
+
+    $("targetFields").addEventListener("focusout", (e) => {
+      if (!targetInputs.includes(e.relatedTarget)) setTimeout(update, 0);
+    });
+
+    document.querySelectorAll("[data-target-delta]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [min, max] = targetRange();
+        applyTarget(clamp(Math.round(targetTime()) + Number(btn.dataset.targetDelta), min, max));
+      });
+    });
 
     $("secSlider").addEventListener("input", (e) => {
       state.secPerKm = Number(e.target.value);
       update();
     });
 
-    document.querySelectorAll(".step-btn").forEach((btn) => {
+    document.querySelectorAll("[data-delta]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const delta = Number(btn.getAttribute("data-delta"));
         state.secPerKm = clamp(Math.round(state.secPerKm) + delta, SEC_MIN, SEC_MAX);
