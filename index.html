@@ -3,31 +3,58 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#006150" />
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/png" href="assets/logo-192.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Pace-Rechner" />
   <title>Pace- &amp; Intervall-Rechner · Eintracht Hildesheim Edition</title>
   <style>
+    /* Apple-Look (iOS) mit Vereinsgrün von Eintracht Hildesheim als Akzentfarbe */
     :root {
-      /* Eintracht Hildesheim: Grün-Weiß (Farben von eihi.de und aus dem Vereinslogo) */
-      --bg: #06120e;
-      --surface: #0d1f19;
-      --surface-2: #142a22;
-      --border: #234238;
-      --text: #ffffff;
-      --muted: #9fb5ac;
-      --brand: #00984a;         /* Logo-Grün */
-      --brand-dark: #006150;    /* Dunkelgrün der Vereinsseite */
-      --accent: #a2c617;        /* Hellgrün der Vereinsseite */
-      --accent-strong: #8fb012;
-      --accent-soft: rgba(162, 198, 23, 0.16);
-      --accent-border: rgba(162, 198, 23, 0.55);
-      --on-accent: #06120e;
+      color-scheme: light dark;
+      --bg: #f2f2f7;
+      --cell: #ffffff;
+      --fill: rgba(120, 120, 128, 0.12);
+      --fill-strong: rgba(120, 120, 128, 0.2);
+      --separator: rgba(60, 60, 67, 0.18);
+      --label: #000000;
+      --secondary: rgba(60, 60, 67, 0.6);
+      --tertiary: rgba(60, 60, 67, 0.3);
+      --tint: #00984a;            /* Logo-Grün */
+      --tint-soft: rgba(0, 152, 74, 0.12);
+      --lime: #a2c617;            /* Hellgrün der Vereinsseite */
+      --brand-dark: #006150;      /* Dunkelgrün der Vereinsseite */
+      --on-tint: #ffffff;
+      --red: #ff3b30;
+      --orange: #ff9500;
+      --bar: rgba(249, 249, 249, 0.78);
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif;
+      --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --cell: #1c1c1e;
+        --fill: rgba(118, 118, 128, 0.24);
+        --fill-strong: rgba(118, 118, 128, 0.36);
+        --separator: rgba(84, 84, 88, 0.65);
+        --label: #ffffff;
+        --secondary: rgba(235, 235, 245, 0.6);
+        --tertiary: rgba(235, 235, 245, 0.3);
+        --tint: #2fbf71;
+        --tint-soft: rgba(47, 191, 113, 0.18);
+        --on-tint: #000000;
+        --red: #ff453a;
+        --orange: #ff9f0a;
+        --bar: rgba(22, 22, 24, 0.78);
+      }
     }
 
     * {
@@ -35,384 +62,637 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at top, #0f3a2c 0%, var(--bg) 55%);
-      color: var(--text);
+      font-family: var(--font);
+      font-size: 17px;
+      line-height: 1.29;
+      letter-spacing: -0.01em;
+      background: var(--bg);
+      color: var(--label);
       min-height: 100dvh;
-      padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* ---------- Navigationsleiste ---------- */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      height: calc(44px + env(safe-area-inset-top));
+      padding-top: env(safe-area-inset-top);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 600;
+      background: transparent;
+      border-bottom: 0.5px solid transparent;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .navbar span {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .navbar.scrolled {
+      background: var(--bar);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-bottom-color: var(--separator);
+    }
+
+    .navbar.scrolled span {
+      opacity: 1;
     }
 
     .app {
-      max-width: 560px;
+      max-width: 600px;
       margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      padding: calc(44px + env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
     }
 
-    .header {
+    .large-title {
       display: flex;
+      align-items: flex-end;
       justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 2px;
-    }
-
-    .header h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-    }
-
-    .header p {
-      margin: 2px 0 0;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
       gap: 12px;
+      padding: 4px 4px 14px;
+    }
+
+    .eyebrow {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--tint);
+    }
+
+    .large-title h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: 0.01em;
     }
 
     .club-logo {
-      width: 52px;
-      height: 52px;
+      width: 44px;
+      height: 44px;
       flex-shrink: 0;
       border-radius: 50%;
       background: #ffffff;
-      box-shadow: 0 0 0 2px var(--brand), 0 4px 14px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 0 0 0.5px var(--separator), 0 2px 8px rgba(0, 0, 0, 0.12);
+      margin-bottom: 4px;
     }
 
-    .header .club-name {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0 0 1px;
-    }
-
-    .tabs {
+    /* ---------- Segment-Schalter ---------- */
+    .segmented {
+      position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--surface);
-      padding: 4px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
+      padding: 2px;
+      border-radius: 9px;
+      background: var(--fill);
+      margin-bottom: 22px;
     }
 
-    .tab {
-      border: 1px solid transparent;
+    .segmented::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 2px;
+      width: calc(50% - 2px);
+      border-radius: 7px;
+      background: var(--cell);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+      transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .segmented::before {
+        background: #636366;
+      }
+    }
+
+    .segmented.second::before {
+      transform: translateX(100%);
+    }
+
+    .seg {
+      position: relative;
+      z-index: 1;
+      border: 0;
       background: transparent;
-      color: var(--muted);
-      padding: 10px 8px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
+      color: var(--label);
+      padding: 7px 6px;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
     }
 
-    .tab.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: var(--accent-border);
+    .seg.active {
+      font-weight: 600;
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    /* ---------- Gruppierte Listen ---------- */
+    .section {
+      margin-bottom: 30px;
     }
 
-    .card-title {
-      font-size: 0.82rem;
+    .section-header {
+      margin: 0 16px 7px;
+      font-size: 13px;
+      font-weight: 400;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      font-weight: 700;
-      margin: 0;
+      letter-spacing: 0.02em;
+      color: var(--secondary);
     }
 
-    .hero-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    .section-footer {
+      margin: 7px 16px 0;
+      font-size: 13px;
+      color: var(--secondary);
     }
 
-    .stat {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-      text-align: center;
+    .group {
+      background: var(--cell);
+      border-radius: var(--radius);
+      overflow: hidden;
     }
 
-    .stat .label {
-      font-size: 0.72rem;
-      color: var(--muted);
-      display: block;
-    }
-
-    .stat .value {
-      font-size: clamp(0.95rem, 4.2vw, 1.15rem);
-      white-space: nowrap;
-      font-weight: 800;
-      color: var(--accent);
-      margin-top: 3px;
-      display: block;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Eingabe + 6 Stepper-Buttons */
-    .sec-input-wrap {
+    .row {
+      position: relative;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      padding: 6px 16px;
     }
 
-    .num-input, .text-input {
-      width: 100%;
-      min-width: 120px;
-      height: 54px;
-      padding: 0 12px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: #ffffff;
-      font-size: 1.45rem;
-      font-weight: 800;
-      text-align: center;
+    .row + .row::before,
+    .group > .block + .row::before,
+    .group > .row + .block::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 0;
+      height: 0.5px;
+      background: var(--separator);
+    }
+
+    .row label,
+    .row .row-label {
+      flex: 1;
+      color: var(--label);
+    }
+
+    .row-value {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--secondary);
+    }
+
+    .row input[type="text"],
+    .row input[type="number"] {
+      width: 110px;
+      border: 0;
+      background: transparent;
+      color: var(--secondary);
+      font-size: 17px;
+      text-align: right;
       font-variant-numeric: tabular-nums;
+      padding: 6px 0;
       -moz-appearance: textfield;
     }
 
-    .num-input:focus, .text-input:focus {
+    .row input:focus {
       outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-soft);
+      color: var(--tint);
     }
 
-    .num-input::-webkit-inner-spin-button,
-    .num-input::-webkit-outer-spin-button {
+    .row input.invalid,
+    .big-input.invalid {
+      color: var(--red) !important;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
       margin: 0;
     }
 
-    .step-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
+    .block {
+      position: relative;
+      padding: 14px 16px;
     }
 
-    .step-btn {
-      height: 44px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: #ffffff;
-      font-size: 0.9rem;
-      font-weight: 800;
-      cursor: pointer;
+    /* ---------- Kennzahlen ---------- */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .stat {
+      position: relative;
+      padding: 14px 8px 12px;
+      text-align: center;
+    }
+
+    .stat + .stat::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 0.5px;
+      background: var(--separator);
+    }
+
+    .stat .label {
+      display: block;
+      font-size: 13px;
+      color: var(--secondary);
+    }
+
+    .stat .value {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-rounded);
+      font-size: clamp(19px, 5.6vw, 26px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
 
-    .step-btn.minus {
-      color: #e4e4e7;
+    .stat .value small {
+      font-size: 0.6em;
+      font-weight: 600;
+      color: var(--secondary);
+      margin-left: 2px;
+    }
+
+    .stat.primary .value {
+      color: var(--tint);
+    }
+
+    /* ---------- Eingabe Sekunden/Pace ---------- */
+    .big-input {
+      display: block;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--label);
+      text-align: center;
+      font-family: var(--font-rounded);
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      padding: 2px 0;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+    }
+
+    .big-input:focus {
+      outline: none;
+      color: var(--tint);
+    }
+
+    .big-caption {
+      text-align: center;
+      font-size: 13px;
+      color: var(--secondary);
+      margin-top: -2px;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .step-btn {
+      height: 36px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--fill);
+      color: var(--label);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.15s ease;
     }
 
     .step-btn.plus {
-      background: rgba(162, 198, 23, 0.12);
-      border-color: rgba(162, 198, 23, 0.35);
-      color: var(--accent);
+      background: var(--tint-soft);
+      color: var(--tint);
     }
 
     .step-btn:active {
-      transform: scale(0.95);
-      background: var(--accent);
-      color: var(--on-accent);
+      background: var(--fill-strong);
     }
 
-    input[type="range"] {
+    /* iOS-Slider */
+    .slider {
+      -webkit-appearance: none;
+      appearance: none;
       width: 100%;
-      accent-color: var(--accent);
+      height: 28px;
+      margin: 14px 0 0;
+      background: transparent;
       cursor: pointer;
-      margin-top: 2px;
+      --fill: 50%;
+    }
+
+    .slider::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to right, var(--tint) var(--fill), var(--fill-strong) var(--fill));
+    }
+
+    .slider::-moz-range-track {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--fill-strong);
+    }
+
+    .slider::-moz-range-progress {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--tint);
+    }
+
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      margin-top: -12px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 0;
+      box-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+    }
+
+    .slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 0;
+      box-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12);
+    }
+
+    .slider:focus {
+      outline: none;
     }
 
     .range-labels {
       display: flex;
       justify-content: space-between;
-      font-size: 0.72rem;
-      color: var(--muted);
+      font-size: 12px;
+      color: var(--secondary);
       font-variant-numeric: tabular-nums;
-      margin-top: -4px;
     }
 
+    /* ---------- Distanz-Auswahl ---------- */
     .chips {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 16px 10px;
+      margin: 0 -16px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .chips::-webkit-scrollbar {
+      display: none;
     }
 
     .chip {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: #f4f4f5;
+      flex-shrink: 0;
+      border: 0;
+      background: var(--cell);
+      color: var(--label);
       border-radius: 999px;
-      padding: 7px 11px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      padding: 7px 14px;
+      font-size: 15px;
+      font-weight: 500;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--on-accent);
-      font-weight: 800;
+      background: var(--tint);
+      color: var(--on-tint);
+      font-weight: 600;
     }
 
-    .two-col-inputs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .field input {
-      width: 100%;
-      height: 44px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: #ffffff;
-      padding: 0 10px;
-      font-size: 1rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .field input:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .field input.invalid {
-      border-color: #f87171;
-    }
-
-    .summary-strip {
+    /* ---------- Zusammenfassung & Splits ---------- */
+    .summary {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-      font-size: 0.82rem;
     }
 
-    .summary-strip span {
-      color: var(--muted);
-    }
-
-    .summary-strip strong {
-      display: block;
-      font-size: 0.98rem;
-      color: #ffffff;
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .hint {
-      margin: -4px 0 0;
-      font-size: 0.72rem;
-      color: var(--muted);
+    .summary .stat .value {
+      font-size: clamp(17px, 5vw, 22px);
     }
 
     .splits-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: 1fr 1fr;
     }
 
     .split-item {
+      position: relative;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 10px;
-      border-radius: 11px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 0.88rem;
+      min-height: 44px;
+      padding: 0 16px;
       font-variant-numeric: tabular-nums;
     }
 
-    .split-item.target {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent);
-      font-weight: 800;
+    .split-item:nth-child(n + 3)::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 0;
+      height: 0.5px;
+      background: var(--separator);
     }
 
-    .copy-btn {
-      width: 100%;
-      border: 1px solid var(--accent);
-      background: var(--accent);
-      color: var(--on-accent);
-      font-weight: 800;
-      font-size: 0.95rem;
-      padding: 13px;
-      border-radius: 14px;
-      cursor: pointer;
+    .split-item:nth-child(odd)::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 10px;
+      bottom: 10px;
+      width: 0.5px;
+      background: var(--separator);
     }
 
-    .copy-btn:active {
-      background: var(--accent-strong);
+    .split-item span {
+      color: var(--secondary);
     }
 
-    .install-btn {
-      width: 100%;
-      border: 1px solid var(--accent-border);
-      background: transparent;
-      color: var(--accent);
-      font-weight: 800;
-      font-size: 0.95rem;
-      padding: 12px;
-      border-radius: 14px;
-      cursor: pointer;
+    .split-item strong {
+      font-weight: 600;
     }
 
-    /* ---------- Intervall-Timer ---------- */
-    .timer-plan {
-      margin: 0;
-      font-size: 0.95rem;
+    .split-item.target span,
+    .split-item.target strong {
+      color: var(--tint);
       font-weight: 700;
+    }
+
+    /* ---------- iOS-Schalter ---------- */
+    .switch {
+      position: relative;
+      width: 51px;
+      height: 31px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 1;
+    }
+
+    .switch .track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--fill-strong);
+      transition: background 0.25s ease;
+    }
+
+    .switch .track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 3px 1px rgba(0, 0, 0, 0.06);
+      transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
+    }
+
+    .switch input:checked + .track {
+      background: var(--tint);
+    }
+
+    .switch input:checked + .track::after {
+      transform: translateX(20px);
+    }
+
+    .switch input:focus-visible + .track {
+      outline: 2px solid var(--tint);
+      outline-offset: 2px;
+    }
+
+    .row-icon {
+      width: 29px;
+      height: 29px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: #ffffff;
+    }
+
+    .row-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .row-icon.green { background: #34c759; }
+    .row-icon.orange { background: #ff9500; }
+    .row-icon.blue { background: #007aff; }
+
+    .row-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: block;
+      width: 100%;
+      height: 50px;
+      border: 0;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      opacity: 0.7;
+    }
+
+    .btn-filled {
+      background: var(--tint);
+      color: var(--on-tint);
+    }
+
+    .btn-tinted {
+      background: var(--tint-soft);
+      color: var(--tint);
+    }
+
+    .btn-plain {
+      background: transparent;
+      color: var(--tint);
+      height: 44px;
+    }
+
+    .btn + .btn {
+      margin-top: 10px;
+    }
+
+    .timer-plan {
       font-variant-numeric: tabular-nums;
     }
 
-    .chip.toggle[aria-pressed="false"] {
-      color: var(--muted);
-      text-decoration: line-through;
-    }
-
+    /* ---------- Timer (Vollbild, wie die Uhr-App) ---------- */
     .timer-overlay {
       position: fixed;
       inset: 0;
@@ -421,25 +701,18 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
-      background: var(--surface);
+      padding: max(16px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
+      background: #000000;
       color: #ffffff;
       text-align: center;
-      transition: background 0.4s ease;
+      --ring: #ffffff;
+      --phase: rgba(235, 235, 245, 0.6);
     }
 
-    .timer-overlay.phase-work {
-      background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
-    }
-
-    .timer-overlay.phase-rest {
-      background: linear-gradient(180deg, #123328 0%, var(--bg) 100%);
-    }
-
-    .timer-overlay.phase-done {
-      background: radial-gradient(circle at center, var(--brand-dark) 0%, var(--bg) 75%);
-    }
+    .timer-overlay.phase-work { --ring: #2fbf71; --phase: #2fbf71; }
+    .timer-overlay.phase-rest { --ring: #a2c617; --phase: #a2c617; }
+    .timer-overlay.phase-done { --ring: #2fbf71; --phase: #2fbf71; }
+    .timer-overlay.t-paused { --ring: #ff9f0a; --phase: #ff9f0a; }
 
     .timer-overlay.hidden {
       display: none;
@@ -447,18 +720,20 @@
 
     .t-top {
       width: 100%;
-      max-width: 560px;
+      max-width: 520px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 600;
+      color: rgba(235, 235, 245, 0.6);
+      font-variant-numeric: tabular-nums;
     }
 
     .t-top img {
-      width: 40px;
-      height: 40px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       background: #ffffff;
     }
@@ -467,229 +742,292 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 18px;
       width: 100%;
-      max-width: 560px;
+    }
+
+    .t-ring {
+      position: relative;
+      width: min(82vw, 52vh, 380px);
+      aspect-ratio: 1;
+    }
+
+    .t-ring svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .t-ring circle {
+      fill: none;
+      stroke-width: 9;
+    }
+
+    .t-ring .ring-bg {
+      stroke: rgba(118, 118, 128, 0.3);
+    }
+
+    .t-ring .ring-fg {
+      stroke: var(--ring);
+      stroke-linecap: round;
+      transition: stroke 0.3s ease;
+    }
+
+    .t-ring-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
 
     .t-phase {
-      font-size: clamp(1.4rem, 7vw, 2.2rem);
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-    }
-
-    .phase-work .t-phase {
-      color: #ffffff;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--phase);
     }
 
     .t-time {
-      font-size: clamp(5rem, 30vw, 11rem);
-      font-weight: 900;
+      font-size: clamp(64px, 21vw, 104px);
+      font-weight: 200;
       line-height: 1;
+      letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.03em;
-    }
-
-    .t-paused .t-time {
-      opacity: 0.45;
-    }
-
-    .t-info {
-      font-size: 1.05rem;
-      font-weight: 600;
-      opacity: 0.9;
-      font-variant-numeric: tabular-nums;
-      min-height: 1.4em;
-    }
-
-    .t-progress {
-      width: 100%;
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-      overflow: hidden;
-    }
-
-    .t-bar {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      border-radius: 999px;
-    }
-
-    .phase-work .t-bar {
-      background: #ffffff;
     }
 
     .t-total {
-      font-size: 0.9rem;
-      opacity: 0.8;
+      font-size: 15px;
+      color: rgba(235, 235, 245, 0.6);
       font-variant-numeric: tabular-nums;
+    }
+
+    .t-info {
+      font-size: 17px;
+      color: rgba(235, 235, 245, 0.85);
+      font-variant-numeric: tabular-nums;
+      min-height: 1.3em;
+      padding: 0 8px;
     }
 
     .t-controls {
       width: 100%;
-      max-width: 560px;
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
-      gap: 8px;
+      max-width: 520px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .t-btn {
-      height: 60px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(0, 0, 0, 0.25);
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(118, 118, 128, 0.3);
       color: #ffffff;
-      font-size: 1rem;
-      font-weight: 800;
+      font-size: 16px;
+      font-weight: 500;
       cursor: pointer;
-    }
-
-    .t-btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--on-accent);
-      font-size: 1.15rem;
+      box-shadow: 0 0 0 2px #000000, 0 0 0 4px rgba(118, 118, 128, 0.3);
     }
 
     .t-btn:active {
-      transform: scale(0.97);
+      opacity: 0.7;
+    }
+
+    .t-btn.primary {
+      background: rgba(255, 159, 10, 0.22);
+      color: #ff9f0a;
+      box-shadow: 0 0 0 2px #000000, 0 0 0 4px rgba(255, 159, 10, 0.22);
+    }
+
+    .t-paused .t-btn.primary,
+    .phase-done .t-btn.primary {
+      background: rgba(48, 209, 88, 0.22);
+      color: #30d158;
+      box-shadow: 0 0 0 2px #000000, 0 0 0 4px rgba(48, 209, 88, 0.22);
+    }
+
+    .t-btn.danger {
+      color: #ff453a;
+    }
+
+    .phase-done .t-btn:not(.primary) {
+      visibility: hidden;
     }
 
     .hidden {
-      display: none;
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
     }
   </style>
 </head>
 <body>
+  <div class="navbar" id="navbar" aria-hidden="true"><span>Pace-Rechner</span></div>
+
   <main class="app">
-    <header class="header">
-      <div class="brand">
-        <img class="club-logo" src="assets/logo-192.png" width="52" height="52" alt="Logo Eintracht Hildesheim" />
-        <div>
-          <p class="club-name">Eintracht Hildesheim</p>
-          <h1>Pace-Rechner</h1>
-          <p>Sekunden/km, Pace &amp; Zwischenzeiten</p>
-        </div>
+    <header class="large-title" id="largeTitle">
+      <div>
+        <p class="eyebrow">Eintracht Hildesheim</p>
+        <h1>Pace-Rechner</h1>
       </div>
+      <img class="club-logo" src="assets/logo-192.png" width="44" height="44" alt="Logo Eintracht Hildesheim" />
     </header>
 
-    <nav class="tabs" aria-label="Umrechnungsrichtung">
-      <button type="button" class="tab active" id="tabSecToPace">Sek./km → Pace</button>
-      <button type="button" class="tab" id="tabPaceToSec">Pace → Sek./km</button>
+    <nav class="segmented" id="segmented" aria-label="Umrechnungsrichtung">
+      <button type="button" class="seg active" id="tabSecToPace">Sek./km → Pace</button>
+      <button type="button" class="seg" id="tabPaceToSec">Pace → Sek./km</button>
     </nav>
 
-    <section class="card">
-      <div class="hero-grid">
-        <div class="stat">
-          <span class="label">Pace</span>
-          <span class="value" id="outPace">4:00 /km</span>
-        </div>
-        <div class="stat">
-          <span class="label">Sek./km</span>
-          <span class="value" id="outSec">240 s</span>
-        </div>
-        <div class="stat">
-          <span class="label">Tempo</span>
-          <span class="value" id="outKmh">15,0 km/h</span>
-        </div>
-      </div>
-
-      <div id="secInputBox" class="sec-input-wrap">
-        <div class="field">
-          <label for="secInput">Intensität in Sekunden pro Kilometer</label>
-          <input type="number" inputmode="numeric" class="num-input" id="secInput" min="90" max="1200" step="1" value="240" />
-        </div>
-        <div class="step-grid" aria-label="Sekunden anpassen">
-          <button type="button" class="step-btn minus" data-delta="-10">−10</button>
-          <button type="button" class="step-btn minus" data-delta="-5">−5</button>
-          <button type="button" class="step-btn minus" data-delta="-1">−1</button>
-          <button type="button" class="step-btn plus" data-delta="1">+1</button>
-          <button type="button" class="step-btn plus" data-delta="5">+5</button>
-          <button type="button" class="step-btn plus" data-delta="10">+10</button>
-        </div>
-        <input type="range" id="secSlider" min="90" max="1200" step="1" value="240" aria-label="Sekunden pro Kilometer" />
-        <div class="range-labels"><span>1:30 /km</span><span>20:00 /km</span></div>
-      </div>
-
-      <div id="paceInputBox" class="hidden">
-        <div class="field">
-          <label for="paceInput">Pace eingeben (mm:ss pro km, z. B. 4:00 oder 4)</label>
-          <input type="text" inputmode="decimal" class="text-input" id="paceInput" value="4:00" placeholder="z. B. 4:00" autocomplete="off" />
+    <section class="section">
+      <div class="group">
+        <div class="stats">
+          <div class="stat primary">
+            <span class="label">Pace</span>
+            <span class="value" id="outPace">4:00</span>
+          </div>
+          <div class="stat">
+            <span class="label">Sek./km</span>
+            <span class="value" id="outSec">240</span>
+          </div>
+          <div class="stat">
+            <span class="label">Tempo</span>
+            <span class="value" id="outKmh">15,0</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="card">
-      <h2 class="card-title">Intervall-Planer</h2>
+    <section class="section">
+      <h2 class="section-header" id="inputHeader">Intensität</h2>
+      <div class="group">
+        <div id="secInputBox" class="block">
+          <input type="number" inputmode="numeric" class="big-input" id="secInput" min="90" max="1200" step="1" value="240" aria-label="Sekunden pro Kilometer" />
+          <div class="big-caption">Sekunden pro Kilometer</div>
+          <div class="stepper" aria-label="Sekunden anpassen">
+            <button type="button" class="step-btn" data-delta="-10">−10</button>
+            <button type="button" class="step-btn" data-delta="-5">−5</button>
+            <button type="button" class="step-btn" data-delta="-1">−1</button>
+            <button type="button" class="step-btn plus" data-delta="1">+1</button>
+            <button type="button" class="step-btn plus" data-delta="5">+5</button>
+            <button type="button" class="step-btn plus" data-delta="10">+10</button>
+          </div>
+          <input type="range" class="slider" id="secSlider" min="90" max="1200" step="1" value="240" aria-label="Sekunden pro Kilometer" />
+          <div class="range-labels"><span>1:30 /km</span><span>20:00 /km</span></div>
+        </div>
+
+        <div id="paceInputBox" class="block hidden">
+          <input type="text" inputmode="decimal" class="big-input" id="paceInput" value="4:00" placeholder="4:00" autocomplete="off" aria-label="Pace in Minuten und Sekunden pro Kilometer" />
+          <div class="big-caption">Pace in mm:ss pro km (z. B. 4:00 oder 4)</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-header">Intervall-Planer</h2>
       <div class="chips" id="distanceChips"></div>
-
-      <div class="two-col-inputs">
-        <div class="field">
-          <label for="intervalMeters">Intervall (Meter)</label>
-          <input type="number" inputmode="numeric" id="intervalMeters" min="50" max="50000" step="50" value="1000" />
+      <div class="group">
+        <div class="row">
+          <label for="intervalMeters">Strecke</label>
+          <span class="row-value"><input type="number" inputmode="numeric" id="intervalMeters" min="50" max="50000" step="50" value="1000" /> m</span>
         </div>
-        <div class="field">
-          <label for="repeatsInput">Wiederholungen (×)</label>
-          <input type="number" inputmode="numeric" id="repeatsInput" min="1" max="100" step="1" value="5" />
+        <div class="row">
+          <label for="repeatsInput">Wiederholungen</label>
+          <span class="row-value"><input type="number" inputmode="numeric" id="repeatsInput" min="1" max="100" step="1" value="5" /> ×</span>
+        </div>
+        <div class="row">
+          <label for="restInput">Trabpause</label>
+          <span class="row-value"><input type="text" inputmode="decimal" id="restInput" value="2:00" placeholder="2:00" autocomplete="off" /> min</span>
         </div>
       </div>
-
-      <div class="field">
-        <label for="restInput">Trabpause (mm:ss)</label>
-        <input type="text" inputmode="decimal" id="restInput" value="2:00" placeholder="z. B. 2:00" autocomplete="off" />
+      <div class="group" style="margin-top: 12px;">
+        <div class="summary">
+          <div class="stat primary"><span class="label">Zielzeit</span><strong class="value" id="outTargetTime">4:00</strong></div>
+          <div class="stat"><span class="label">Belastung</span><strong class="value" id="outTotalDist">5,0 km</strong></div>
+          <div class="stat"><span class="label">Dauer ca.</span><strong class="value" id="outTotalTime">28:00</strong></div>
+        </div>
       </div>
-
-      <div class="summary-strip">
-        <div><span>Zielzeit</span><strong id="outTargetTime">4:00</strong></div>
-        <div><span>Belastung</span><strong id="outTotalDist">5,0 km</strong></div>
-        <div><span>Dauer ca.</span><strong id="outTotalTime">28:00</strong></div>
-      </div>
-      <p class="hint">Belastung = nur die Intervallstrecke. Dauer inkl. Trabpausen zwischen den Wiederholungen.</p>
+      <p class="section-footer">Belastung = nur die Intervallstrecke. Die Dauer enthält die Trabpausen zwischen den Wiederholungen.</p>
     </section>
 
-    <section class="card">
-      <h2 class="card-title">Zwischenzeiten</h2>
-      <div class="splits-grid" id="splitsGrid"></div>
-    </section>
-
-    <section class="card">
-      <h2 class="card-title">Intervall-Timer</h2>
-      <p class="timer-plan" id="timerPlan">5 × 1000 m in 4:00 · Pause 2:00</p>
-      <div class="chips" role="group" aria-label="Signale">
-        <button type="button" class="chip toggle" data-pref="sound" aria-pressed="true">Ton</button>
-        <button type="button" class="chip toggle" data-pref="vibrate" aria-pressed="true" id="prefVibrate">Vibration</button>
-        <button type="button" class="chip toggle" data-pref="voice" aria-pressed="false" id="prefVoice">Sprachansage</button>
+    <section class="section">
+      <h2 class="section-header">Zwischenzeiten</h2>
+      <div class="group">
+        <div class="splits-grid" id="splitsGrid"></div>
       </div>
-      <button type="button" class="copy-btn" id="timerStart">Timer starten</button>
-      <p class="hint" id="timerHint">Startet mit 5 Sekunden Countdown. Der Bildschirm bleibt während des Timers an.</p>
     </section>
 
-    <button type="button" class="copy-btn" id="copyBtn">Letzte Werte kopieren</button>
-    <button type="button" class="install-btn hidden" id="installBtn">Als App installieren</button>
-    <p class="hint hidden" id="iosInstallHint">Als App nutzen: in Safari auf „Teilen“ tippen und dann „Zum Home-Bildschirm“.</p>
+    <section class="section">
+      <h2 class="section-header">Intervall-Timer</h2>
+      <div class="group">
+        <div class="row">
+          <span class="row-label timer-plan" id="timerPlan">5 × 1000 m in 4:00 · Pause 2:00</span>
+        </div>
+        <div class="row">
+          <span class="row-main">
+            <span class="row-icon green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 5V4L8 9H4zm12.5 3A4.5 4.5 0 0 0 14 8v8a4.47 4.47 0 0 0 2.5-4z"/></svg></span>
+            <label for="prefSound">Ton</label>
+          </span>
+          <span class="switch"><input type="checkbox" role="switch" id="prefSound" data-pref="sound" /><span class="track"></span></span>
+        </div>
+        <div class="row" id="prefVibrateRow">
+          <span class="row-main">
+            <span class="row-icon orange" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 3v12h8V6H8zM2 8h2v8H2V8zm18 0h2v8h-2V8z"/></svg></span>
+            <label for="prefVibrate">Vibration</label>
+          </span>
+          <span class="switch"><input type="checkbox" role="switch" id="prefVibrate" data-pref="vibrate" /><span class="track"></span></span>
+        </div>
+        <div class="row" id="prefVoiceRow">
+          <span class="row-main">
+            <span class="row-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></span>
+            <label for="prefVoice">Sprachansage</label>
+          </span>
+          <span class="switch"><input type="checkbox" role="switch" id="prefVoice" data-pref="voice" /><span class="track"></span></span>
+        </div>
+      </div>
+      <p class="section-footer" id="timerHint">Startet mit 5 Sekunden Countdown. Der Bildschirm bleibt während des Timers an.</p>
+      <button type="button" class="btn btn-filled" id="timerStart" style="margin-top: 14px;">Timer starten</button>
+    </section>
+
+    <section class="section">
+      <button type="button" class="btn btn-tinted" id="copyBtn">Letzte Werte kopieren</button>
+      <button type="button" class="btn btn-plain hidden" id="installBtn">Als App installieren</button>
+      <p class="section-footer hidden" id="iosInstallHint">Als App nutzen: in Safari auf „Teilen“ tippen und dann „Zum Home-Bildschirm“.</p>
+    </section>
   </main>
 
   <div class="timer-overlay hidden" id="timerOverlay" role="dialog" aria-modal="true" aria-label="Intervall-Timer">
     <div class="t-top">
-      <img src="assets/logo-192.png" width="40" height="40" alt="" />
+      <img src="assets/logo-192.png" width="32" height="32" alt="" />
       <span id="tRep"></span>
-      <span id="tClock" aria-hidden="true"></span>
+      <span style="width: 32px;"></span>
     </div>
     <div class="t-main" aria-live="polite">
-      <div class="t-phase" id="tPhase">Bereit</div>
-      <div class="t-time" id="tTime">0:05</div>
+      <div class="t-ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="ring-bg" cx="100" cy="100" r="94" />
+          <circle class="ring-fg" id="tRing" cx="100" cy="100" r="94" />
+        </svg>
+        <div class="t-ring-content">
+          <div class="t-phase" id="tPhase">Bereit</div>
+          <div class="t-time" id="tTime">0:05</div>
+          <div class="t-total" id="tTotal"></div>
+        </div>
+      </div>
       <div class="t-info" id="tInfo"></div>
-      <div class="t-progress"><div class="t-bar" id="tBar"></div></div>
-      <div class="t-total" id="tTotal"></div>
     </div>
     <div class="t-controls">
+      <button type="button" class="t-btn danger" id="tStop">Ende</button>
+      <button type="button" class="t-btn" id="tSkip">Nächste</button>
       <button type="button" class="t-btn primary" id="tPause">Pause</button>
-      <button type="button" class="t-btn" id="tSkip">Weiter ›</button>
-      <button type="button" class="t-btn" id="tStop">Ende</button>
     </div>
   </div>
 
@@ -821,9 +1159,9 @@
       const paceStr = formatMMSS(state.secPerKm);
       const kmh = (3600 / state.secPerKm).toFixed(1).replace(".", ",");
 
-      $("outPace").textContent = `${paceStr} /km`;
-      $("outSec").textContent = `${Math.round(state.secPerKm)} s`;
-      $("outKmh").textContent = `${kmh} km/h`;
+      $("outPace").innerHTML = `${paceStr}<small>/km</small>`;
+      $("outSec").innerHTML = `${Math.round(state.secPerKm)}<small>s</small>`;
+      $("outKmh").innerHTML = `${kmh}<small>km/h</small>`;
 
       // Felder, in denen gerade getippt wird, nicht überschreiben
       setIfNotFocused($("secInput"), Math.round(state.secPerKm));
@@ -832,6 +1170,9 @@
       setIfNotFocused($("repeatsInput"), state.repeats);
       setIfNotFocused($("restInput"), formatMMSS(state.restSec));
       $("secSlider").value = Math.round(state.secPerKm);
+      $("secSlider").style.setProperty("--fill", `${((state.secPerKm - SEC_MIN) / (SEC_MAX - SEC_MIN)) * 100}%`);
+      $("segmented").classList.toggle("second", state.mode === "paceToSec");
+      $("inputHeader").textContent = state.mode === "secToPace" ? "Intensität" : "Pace";
 
       $("tabSecToPace").classList.toggle("active", state.mode === "secToPace");
       $("tabPaceToSec").classList.toggle("active", state.mode === "paceToSec");
@@ -982,15 +1323,15 @@
     }
 
     function renderPrefs() {
-      document.querySelectorAll(".chip.toggle").forEach((btn) => {
-        btn.setAttribute("aria-pressed", String(timerPrefs[btn.dataset.pref]));
+      document.querySelectorAll(".switch input[data-pref]").forEach((input) => {
+        input.checked = timerPrefs[input.dataset.pref];
       });
     }
 
-    document.querySelectorAll(".chip.toggle").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const key = btn.dataset.pref;
-        timerPrefs[key] = !timerPrefs[key];
+    document.querySelectorAll(".switch input[data-pref]").forEach((input) => {
+      input.addEventListener("change", () => {
+        const key = input.dataset.pref;
+        timerPrefs[key] = input.checked;
         try { localStorage.setItem(TIMER_PREFS_KEY, JSON.stringify(timerPrefs)); } catch (_) {}
         renderPrefs();
         if (key === "sound" && timerPrefs.sound) { ensureAudio(); beep(880, 0.12); }
@@ -999,8 +1340,8 @@
       });
     });
 
-    if (!canVibrate) $("prefVibrate").classList.add("hidden");
-    if (!canSpeak) $("prefVoice").classList.add("hidden");
+    if (!canVibrate) $("prefVibrateRow").classList.add("hidden");
+    if (!canSpeak) $("prefVoiceRow").classList.add("hidden");
     if (!("wakeLock" in navigator)) {
       $("timerHint").textContent =
         "Startet mit 5 Sekunden Countdown. Dein Browser kann den Bildschirm nicht wach halten – stell ggf. die automatische Sperre aus.";
@@ -1157,6 +1498,13 @@
       renderTimer(left);
     }
 
+    const RING_LEN = 2 * Math.PI * 94;
+    function setRing(frac) {
+      const ring = $("tRing");
+      ring.style.strokeDasharray = RING_LEN;
+      ring.style.strokeDashoffset = RING_LEN * (1 - Math.min(1, Math.max(0, frac)));
+    }
+
     function remainingTotal(left) {
       let total = left;
       for (let i = timer.index + 1; i < timer.phases.length; i++) total += timer.phases[i].dur;
@@ -1173,7 +1521,7 @@
       const phaseNames = { ready: "Bereit", work: "Belastung", rest: "Trabpause" };
       $("tPhase").textContent = timer.running ? phaseNames[ph.type] : "Pausiert";
       $("tTime").textContent = formatMMSS(Math.ceil(left - 1e-6));
-      $("tBar").style.width = `${Math.min(100, (elapsed / ph.dur) * 100)}%`;
+      setRing(elapsed / ph.dur);
 
       if (ph.type === "work") {
         $("tRep").textContent = `Intervall ${ph.rep} / ${plan.reps}`;
@@ -1186,8 +1534,8 @@
         $("tRep").textContent = `Gleich: 1 / ${plan.reps}`;
         $("tInfo").textContent = `${plan.reps} × ${plan.meters} m in ${formatMMSS(plan.workSec)} (${plan.pace} /km)`;
       }
-      $("tTotal").textContent = `Gesamt noch ${formatMMSS(remainingTotal(left))}`;
-      $("tPause").textContent = timer.running ? "Pause" : "Fortsetzen";
+      $("tTotal").textContent = `noch ${formatMMSS(remainingTotal(left))} gesamt`;
+      $("tPause").textContent = timer.running ? "Pause" : "Start";
     }
 
     function pauseTimer() {
@@ -1243,9 +1591,9 @@
       $("tTime").textContent = formatMMSS(Math.max(0, activeMs) / 1000);
       $("tRep").textContent = `${plan.reps} / ${plan.reps}`;
       $("tInfo").textContent = `${plan.reps} × ${plan.meters} m in ${formatMMSS(plan.workSec)} erledigt`;
-      $("tBar").style.width = "100%";
-      $("tTotal").textContent = "Trainingsdauer (ohne Countdown und Pausen-Taste)";
-      $("tPause").textContent = "Schließen";
+      setRing(1);
+      $("tTotal").textContent = "Trainingsdauer";
+      $("tPause").textContent = "Fertig";
     }
 
     function closeTimer() {
@@ -1271,6 +1619,13 @@
     });
 
     renderPrefs();
+
+    // ---------- Navigationsleiste: kleiner Titel beim Scrollen ----------
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        $("navbar").classList.toggle("scrolled", !entry.isIntersecting);
+      }, { rootMargin: "-44px 0px 0px 0px" }).observe(document.querySelector("#largeTitle h1"));
+    }
 
     // ---------- Installierbare App (PWA) ----------
     let installPrompt = null;
