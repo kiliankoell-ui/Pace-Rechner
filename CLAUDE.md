@@ -10,3 +10,5 @@
 - **Datenschutz.** Das Repo ist öffentlich und Paul minderjährig: nur Vorname, kein Nachname, kein Jahrgang,
   keine Profiladresse. Die Adresse steht nur im Actions-Secret `LADV_PROFIL_URL`.
 - Sprache der App: Deutsch, du-Form.
+- **Zielgerät iPhone 15**, als App installiert: 393 × 852, oben 59 px und unten 34 px Sicherheitsabstand.
+  Der Rechner bis einschließlich 400-m-Runde und km/h muss dort ohne Scrollen über die untere Leiste passen.

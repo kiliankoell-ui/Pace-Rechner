@@ -38,6 +38,7 @@
       --red: #d92d20;
       --text: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
       --display: "Archivo", var(--text);
+      --tabs: 50px;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -105,7 +106,7 @@
       --pad: 20px;
       position: relative;
       overflow: hidden;
-      padding: calc(12px + env(safe-area-inset-top)) var(--pad) 22px;
+      padding: max(12px, calc(2px + env(safe-area-inset-top))) var(--pad) 22px;
       background: var(--green);
       color: #ffffff;
     }
@@ -155,7 +156,7 @@
     .pace {
       display: block;
       width: 100%;
-      margin-top: 14px;
+      margin-top: 8px;
     }
 
     .pace-num {
@@ -225,7 +226,7 @@
     /* Einstellrad */
     .dial {
       position: relative;
-      margin: 12px calc(var(--pad) * -1) 0;
+      margin: 4px calc(var(--pad) * -1) 0;
     }
 
     .dial::after {
@@ -952,7 +953,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(26px + env(safe-area-inset-bottom));
+      bottom: calc(var(--tabs) + 18px + env(safe-area-inset-bottom));
       z-index: 6;
       padding: 13px 20px;
       border-radius: 24px;
@@ -969,6 +970,72 @@
     .toast.on {
       opacity: 1;
       transform: translate(-50%, 0);
+    }
+
+    /* ---------- Zwei Bereiche: Rechner und Bestzeiten ---------- */
+    .tabs {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-bottom: env(safe-area-inset-bottom);
+      border-top: 1px solid var(--line);
+      background: var(--page);
+    }
+
+    .tabs button {
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 0;
+      height: var(--tabs);
+      color: var(--soft);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tabs button:focus-visible {
+      outline-offset: -4px;
+    }
+
+    .tabs [aria-current] {
+      color: var(--accent);
+    }
+
+    .tabs svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    #duelBox {
+      margin: 26px 0 30px;
+    }
+
+    @media (max-width: 859px) {
+      .report {
+        padding-bottom: calc(var(--tabs) + 28px + env(safe-area-inset-bottom));
+      }
+
+      body[data-view="calc"] .bests-view,
+      body[data-view="bests"] .calc,
+      body[data-view="bests"] .dash,
+      body[data-view="bests"] .bar {
+        display: none;
+      }
+
+      /* Foto reicht bis an die Ränder */
+      body[data-view="bests"] .report {
+        padding-top: 0;
+      }
+
+      .bests-head.photo {
+        width: auto;
+        margin: 0 -20px 10px;
+        aspect-ratio: 1000 / 760;
+        max-height: none;
+        border-radius: 0 0 30px 30px;
+      }
     }
 
     /* ---------- Großer Bildschirm: Instrument links, Auswertung rechts ---------- */
@@ -996,8 +1063,13 @@
         padding: 64px 56px;
       }
 
-      .bar {
+      .bar,
+      .tabs {
         display: none;
+      }
+
+      .toast {
+        bottom: 26px;
       }
 
       dialog {
@@ -1015,7 +1087,7 @@
     }
   </style>
 </head>
-<body>
+<body data-view="calc">
   <div class="bar num" id="bar" aria-hidden="true"><span id="barPace"></span><span id="barGoal"></span></div>
 
   <header class="dash" id="dash">
@@ -1066,40 +1138,50 @@
   </header>
 
   <main class="report" id="report">
-    <section id="duelBox">
-      <h2 id="duelTitle"></h2>
-      <p class="sub" id="duelSub"></p>
-      <div class="duel" aria-hidden="true">
-        <span>Jetzt</span><div class="lane me"><i id="laneMe"></i></div>
-        <span>Bestzeit</span><div class="lane"><i id="lanePb"></i></div>
-      </div>
-    </section>
-
-    <section>
+    <section class="calc">
       <h2>Zwischenzeiten</h2>
       <dl class="splits" id="splits"></dl>
     </section>
 
-    <section>
+    <section class="bests-view">
       <div class="bests-head photo">
         <h2>Pauls Bestzeiten</h2>
         <button type="button" class="reload" id="reloadBtn" aria-label="Bestzeiten neu laden">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800" /><path d="M20.500 3v4.500H16" /></svg>
         </button>
       </div>
+      <div id="duelBox">
+        <h2 id="duelTitle"></h2>
+        <p class="sub" id="duelSub"></p>
+        <div class="duel" aria-hidden="true">
+          <span>Jetzt</span><div class="lane me"><i id="laneMe"></i></div>
+          <span>Bestzeit</span><div class="lane"><i id="lanePb"></i></div>
+        </div>
+      </div>
       <div class="bests" id="bests"></div>
       <p class="note" id="bestsNote"></p>
     </section>
 
-    <section>
+    <section class="calc">
       <h2>Mit dieser Pace auch</h2>
       <dl class="splits" id="others"></dl>
     </section>
 
-    <button type="button" class="install hidden" id="installBtn">Als App installieren</button>
-    <p class="note hidden" id="iosInstallHint">Als App nutzen: in Safari auf „Teilen“ tippen, dann auf „Zum Home-Bildschirm“.</p>
-    <button type="button" class="news-again" id="newsAgain">Was ist neu?</button>
+    <button type="button" class="install calc hidden" id="installBtn">Als App installieren</button>
+    <p class="note calc hidden" id="iosInstallHint">Als App nutzen: in Safari auf „Teilen“ tippen, dann auf „Zum Home-Bildschirm“.</p>
+    <button type="button" class="news-again calc" id="newsAgain">Was ist neu?</button>
   </main>
+
+  <nav class="tabs" id="tabs" aria-label="Bereiche">
+    <button type="button" data-view="calc" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.500" r="7.500" /><path d="M12 13.500l3-3M9.500 2.500h5M12 2.500V6" /></svg>
+      Rechner
+    </button>
+    <button type="button" data-view="bests">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="6" /><path d="M8.500 10L5.500 3h4l2.500 6 2.500-6h4l-3 7" /></svg>
+      Bestzeiten
+    </button>
+  </nav>
 
   <dialog id="pad" aria-labelledby="padTitle">
     <div class="pad-head"><span id="padTitle"></span><button type="button" id="padCancel">Abbrechen</button></div>
@@ -1140,6 +1222,7 @@
     const $ = (id) => document.getElementById(id);
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const wide = window.matchMedia("(min-width: 860px)"); // beide Bereiche nebeneinander
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -1158,6 +1241,17 @@
       const sec = String(s % 60).padStart(2, "0");
       return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
     }
+
+    // Auf der Bahn (bis 3000 m) zählen Zehntel
+    const TENTHS_MAX = 3000;
+    const onTrack = () => state.distance <= TENTHS_MAX;
+
+    function formatTenths(total) {
+      const t = Math.max(0, Math.round(total * 10));
+      return `${formatTime(Math.floor(t / 10))},${t % 10}`;
+    }
+
+    const formatRace = (total) => (onTrack() ? formatTenths(total) : formatTime(total));
 
     function distanceLabel(m, inKm = false) {
       if (m === HALF_MARATHON) return "Halbmarathon";
@@ -1348,7 +1442,7 @@
         const dd = document.createElement("dd");
         dt.textContent = distanceLabel(d, inKm);
         dd.className = "num";
-        dd.textContent = formatTime(timeFor(d));
+        dd.textContent = finish ? formatRace(timeFor(d)) : formatTime(timeFor(d));
         div.classList.toggle("finish", d === finish);
         div.append(dt, dd);
         return div;
@@ -1369,12 +1463,13 @@
       const gap = abs < 59.95 ? `${comma(abs, 1)} Sekunden` : `${formatTime(abs)} Minuten`;
       $("duelTitle").textContent = same ? "Genau Bestzeit" : `${gap} ${diff < 0 ? "schneller" : "langsamer"}`;
       const m = Math.max(1, Math.round(meters));
+      const now = `${distanceLabel(state.distance)} in ${formatRace(mine)}`;
       const metersText = `${m} Meter`;
       $("duelSub").textContent = same
         ? `${pb.shown} aus ${pb.place}. Da geht noch was.`
         : diff < 0
-          ? `Im Ziel ${metersText} vor deiner Bestzeit von ${pb.shown}. Auf dem Papier schon mal stark.`
-          : `Im Ziel ${metersText} hinter deiner Bestzeit von ${pb.shown}.`;
+          ? `${now}, im Ziel ${metersText} vor deiner Bestzeit von ${pb.shown}. Auf dem Papier schon mal stark.`
+          : `${now}, im Ziel ${metersText} hinter deiner Bestzeit von ${pb.shown}.`;
       const behind = 1 - Math.min(meters, 100) / 100;
       $("laneMe").style.setProperty("--at", !same && diff > 0 ? behind : 1);
       $("lanePb").style.setProperty("--at", !same && diff < 0 ? behind : 1);
@@ -1405,7 +1500,8 @@
         btn.querySelector("small").textContent = `${pb.place}, ${formatTime((pb.sec / pb.meters) * 1000)} /km`;
         btn.querySelector(".num").textContent = pb.shown;
         btn.addEventListener("click", () => {
-          window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+          if (wide.matches) window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+          else showView("calc", 0);
           state.distance = pb.meters;
           glideTo((pb.sec / pb.meters) * 1000);
         });
@@ -1477,7 +1573,7 @@
     // ---------- Anzeige ----------
     function render() {
       const pace = formatTime(state.secPerKm);
-      const goal = formatTime(timeFor(state.distance));
+      const goal = formatRace(timeFor(state.distance));
       $("outPace").textContent = pace;
       $("outPace").classList.toggle("long", pace.length > 4);
       // 7:00 und langsamer steht gerade, 2:30 und schneller liegt voll im Wind
@@ -1492,7 +1588,7 @@
       $("goalLabel").textContent = `Zeit für ${distanceLabel(state.distance)}`;
       $("outGoal").textContent = goal;
       $("outGoal").classList.toggle("long", goal.length > 5);
-      $("outLap").textContent = formatTime(timeFor(400));
+      $("outLap").textContent = formatRace(timeFor(400));
       $("outKmh").textContent = comma(3600 / state.secPerKm, 1);
       $("outSec").textContent = Math.round(state.secPerKm);
       $("barPace").textContent = `${pace} /km`;
@@ -1590,7 +1686,8 @@
     labelSteps($("paceSteps"), PACE_STEPS, String);
 
     buildSteps($("goalSteps"), (n) => {
-      const goal = Math.round(timeFor(state.distance)) + Math.sign(n) * goalSteps()[Math.abs(n) - 1];
+      const now = timeFor(state.distance);
+      const goal = (onTrack() ? Math.round(now * 10) / 10 : Math.round(now)) + Math.sign(n) * goalSteps()[Math.abs(n) - 1];
       setPace((goal / state.distance) * 1000);
     });
 
@@ -1619,23 +1716,26 @@
     }
 
     // ---------- Ziffernfeld: Ziffern rücken von rechts nach, Doppelpunkt kommt von selbst ----------
+    // Auf der Bahn ersetzt ein Komma die Taste 00, danach folgt das Zehntel
     const asClock = (digits) => {
-      const d = digits.padStart(3, "0");
+      const [whole, tenth] = digits.split(",");
+      const d = whole.padStart(3, "0");
       const parts = [d.slice(0, -4), d.slice(-4, -2), d.slice(-2)].filter(Boolean);
-      return parts.join(":");
+      return parts.join(":") + (tenth === undefined ? "" : `,${tenth}`);
     };
     const clockSec = (digits) => {
-      const d = digits.padStart(6, "0");
-      return Number(d.slice(0, 2)) * 3600 + Number(d.slice(2, 4)) * 60 + Number(d.slice(4));
+      const [whole, tenth] = digits.split(",");
+      const d = whole.padStart(6, "0");
+      return Number(d.slice(0, 2)) * 3600 + Number(d.slice(2, 4)) * 60 + Number(d.slice(4)) + Number(tenth || 0) / 10;
     };
     const clockField = (title, meters) => ({
-      title, max: 6, show: asClock,
-      current: () => formatTime(timeFor(meters())),
+      title, max: 6, show: asClock, tenths: onTrack,
+      current: () => formatRace(timeFor(meters())),
       read: (digits) => (clockSec(digits) / meters()) * 1000,
       range: () => `${formatTime(Math.ceil((SEC_MIN * meters()) / 1000))} bis ${formatTime(Math.floor((SEC_MAX * meters()) / 1000))}`
     });
     const FIELDS = {
-      pace: { ...clockField(() => "Pace pro Kilometer", () => 1000), max: 4 },
+      pace: { ...clockField(() => "Pace pro Kilometer", () => 1000), max: 4, tenths: null, current: () => formatTime(state.secPerKm) },
       goal: clockField(() => `Zeit für ${distanceLabel(state.distance)}`, () => state.distance),
       lap: { ...clockField(() => "Zeit für eine 400-m-Runde", () => 400), max: 3 },
       kmh: {
@@ -1657,6 +1757,7 @@
       }
     };
     let field = null;
+    const hasTenths = () => Boolean(field.tenths && field.tenths());
     let digits = "";
 
     function padResult() {
@@ -1670,7 +1771,7 @@
       const ok = empty || padResult() !== null;
       $("padValue").textContent = empty ? field.current() : field.show(digits);
       $("padValue").classList.toggle("ghost", empty);
-      $("padHint").textContent = ok ? (empty ? "Einfach lostippen" : "") : `Möglich ist ${field.range()}`;
+      $("padHint").textContent = ok ? (empty ? (hasTenths() ? "Einfach lostippen, Zehntel mit Komma" : "Einfach lostippen") : "") : `Möglich ist ${field.range()}`;
       $("padHint").classList.toggle("error", !ok);
       $("padDone").disabled = empty || !ok;
     }
@@ -1710,6 +1811,10 @@
       field = FIELDS[name];
       digits = "";
       $("padTitle").textContent = field.title();
+      const extra = $("keys").querySelector('[data-key="00"]');
+      extra.textContent = hasTenths() ? "," : "00";
+      if (hasTenths()) extra.setAttribute("aria-label", "Komma");
+      else extra.removeAttribute("aria-label");
       renderPad();
       $("pad").showModal();
       padOrigin = origin;
@@ -1719,7 +1824,11 @@
     function press(key) {
       if ($("pad").classList.contains("closing")) return;
       if (key === "back") digits = digits.slice(0, -1);
-      else if ((digits + key).length <= field.max) digits = (digits + key).replace(/^0+/, "");
+      else if (key === "," || (key === "00" && hasTenths())) {
+        if (hasTenths() && digits !== "" && !digits.includes(",")) digits += ",";
+      } else if (digits.includes(",")) {
+        if (digits.endsWith(",")) digits += key[0];
+      } else if ((digits + key).length <= field.max) digits = (digits + key).replace(/^0+/, "");
       renderPad();
     }
 
@@ -1745,6 +1854,7 @@
       } else {
         btn.textContent = key;
       }
+      btn.dataset.key = key;
       btn.addEventListener("click", () => press(key));
       $("keys").appendChild(btn);
     });
@@ -1758,11 +1868,47 @@
     $("pad").addEventListener("click", (e) => { if (e.target === $("pad")) closePad(); });
     $("pad").addEventListener("keydown", (e) => {
       if (/^\d$/.test(e.key)) press(e.key);
+      else if (e.key === "," || e.key === ".") press(",");
       else if (e.key === "Backspace") press("back");
       else if (e.key === "Enter" && digits !== "") submitPad();
       else return;
       e.preventDefault();
     });
+
+    // ---------- Bereiche ----------
+    const viewScroll = { calc: 0, bests: 0 };
+
+    // Rad und Distanzleiste verlieren ausgeblendet ihre Position
+    function restoreDash() {
+      stripShown = null;
+      renderStrip();
+      settlePill();
+      setDial();
+    }
+
+    function showView(view, top = viewScroll[view]) {
+      const before = document.body.dataset.view;
+      if (before !== view) {
+        setPace(state.secPerKm); // laufende Bewegung beenden
+        viewScroll[before] = window.scrollY;
+        document.body.dataset.view = view;
+        $("tabs").querySelectorAll("button").forEach((btn) => {
+          if (btn.dataset.view === view) btn.setAttribute("aria-current", "page");
+          else btn.removeAttribute("aria-current");
+        });
+        if (view === "calc") restoreDash();
+      }
+      window.scrollTo(0, top);
+    }
+
+    // Nochmal antippen führt nach oben
+    $("tabs").querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.view === document.body.dataset.view) window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+        else showView(btn.dataset.view);
+      });
+    });
+    wide.addEventListener("change", restoreDash);
 
     // ---------- Kopieren ----------
     async function copyText(text) {
@@ -1796,11 +1942,11 @@
 
     $("copyBtn").addEventListener("click", async () => {
       const ok = await copyText([
-        `${distanceLabel(state.distance)} in ${formatTime(timeFor(state.distance))}`,
+        `${distanceLabel(state.distance)} in ${formatRace(timeFor(state.distance))}`,
         `Pace: ${formatTime(state.secPerKm)} /km`,
         "",
         "Zwischenzeiten",
-        ...splitDistances(state.distance).map((d, _, all) => `${distanceLabel(d, usesKm(all))}: ${formatTime(timeFor(d))}`)
+        ...splitDistances(state.distance).map((d, _, all) => `${distanceLabel(d, usesKm(all))}: ${formatRace(timeFor(d))}`)
       ].join("\n"));
       showToast(ok ? "Kopiert! Jetzt nur noch laufen." : "Kopieren nicht möglich");
       $("copyBtn").classList.toggle("ok", ok);
@@ -1826,13 +1972,13 @@
 
     async function drawShareImage() {
       const distance = state.distance;
-      const goal = formatTime(timeFor(distance));
+      const goal = formatRace(timeFor(distance));
       const pace = formatTime(state.secPerKm);
       const quip = $("quip").textContent;
       const lean = Math.tan((-restLean * Math.PI) / 180);
       const marks = splitDistances(distance).filter((d) => d <= distance);
       const inKm = usesKm(marks);
-      const splits = marks.map((d) => [distanceLabel(d, inKm), formatTime(timeFor(d))]);
+      const splits = marks.map((d) => [distanceLabel(d, inKm), formatRace(timeFor(d))]);
       const [logo, photo] = await Promise.all([loadImage("assets/logo-512.png"), loadImage("assets/paul.webp").catch(() => null), document.fonts.load(imgFont(100, 800)), document.fonts.load(imgFont(100, 600))]);
 
       const canvas = document.createElement("canvas");
@@ -1905,7 +2051,8 @@
       const slant = lean * 400 * 0.7;
       const size = Math.min(400, 400 * (width / (c.measureText(goal).width + slant)), (sheet - 200 - 270) / 0.7);
       const digits = size * 0.7;
-      const top = sheet - digits - 300; // unten, damit das Gesicht frei bleibt
+      const tail = goal.includes(",") ? size * 0.1 : 0; // Platz für das Komma unter der Grundlinie
+      const top = sheet - digits - 300 - tail; // unten, damit das Gesicht frei bleibt
       write(distanceLabel(distance), left, top + 56, 64);
       c.save();
       c.translate(left, top + 100 + digits);
@@ -1914,8 +2061,8 @@
       c.fillStyle = "#ffffff";
       c.fillText(goal, 0, 0);
       c.restore();
-      write(`${pace} Minuten pro Kilometer`, left, top + digits + 180, 46);
-      write(quip, left, top + digits + 238, 34, { weight: 600, color: "#c3e234" });
+      write(`${pace} Minuten pro Kilometer`, left, top + digits + tail + 180, 46);
+      write(quip, left, top + digits + tail + 238, 34, { weight: 600, color: "#c3e234" });
 
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!blob) throw new Error("Bild leer");
@@ -1980,6 +2127,13 @@
     // look: kurzer Text oder "reload"/"share" für das Symbol, so wie es in der App aussieht.
     const NEWS = [
       {
+        stand: "2026-12-25c",
+        items: [
+          { look: "Bestzeiten", title: "Zwei Bereiche", text: "Unten wechselst du zwischen „Rechner“ und „Bestzeiten“. Dort steht auch der Vergleich mit deiner Bestzeit." },
+          { look: "1:52,4", title: "Zehntelsekunden", text: "Bis 3000 m rechnet die App mit Zehnteln. Zielzeit antippen, zum Beispiel 152 tippen, dann Komma und 4." }
+        ]
+      },
+      {
         stand: "2026-12-25b",
         items: [
           { look: "share", title: "Als Bild teilen", text: "Tippe oben auf den Pfeil. Du bekommst ein Bild mit Zielzeit, Pace und Zwischenzeiten, zum Beispiel für WhatsApp." }
@@ -1992,7 +2146,7 @@
           { look: "185 Sek.", title: "Pace in Sekunden", text: "Steht jetzt groß unter der Pace. Antippen, um sie zu ändern." },
           { look: "+1", title: "Tasten gedrückt halten", text: "Die Sprungtasten laufen weiter, solange du drückst." },
           { look: "1800 m", title: "Mehr Zwischenzeiten", text: "Zwischen 1000 m und 5 km jetzt alle 200 Meter." },
-          { look: "reload", title: "Bestzeiten neu laden", text: "Runder Knopf neben „Pauls Bestzeiten“. Neue Zeiten von ladv.de kommen jeden Morgen." }
+          { look: "reload", title: "Bestzeiten neu laden", text: "Runder Knopf auf dem Foto bei „Bestzeiten“. Neue Zeiten von ladv.de kommen jeden Morgen." }
         ]
       }
     ];
