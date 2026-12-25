@@ -38,7 +38,12 @@
       --red: #d92d20;
       --text: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
       --display: "Archivo", var(--text);
-      --tabs: 50px;
+      --tabs: 58px;
+      --dock: max(10px, calc(env(safe-area-inset-bottom) - 12px)); /* Abstand der schwebenden Leiste */
+      --glass: rgba(255, 255, 255, 0.8);
+      --glass-edge: rgba(255, 255, 255, 0.7);
+      --glass-pill: rgba(0, 112, 47, 0.13);
+      --glass-on: #006b2d;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -49,6 +54,10 @@
         --soft: #a0a6a3;
         --line: rgba(255, 255, 255, 0.18);
         --lane: #1b1f1d;
+        --glass: rgba(38, 42, 40, 0.8);
+        --glass-edge: rgba(255, 255, 255, 0.16);
+        --glass-pill: rgba(255, 255, 255, 0.14);
+        --glass-on: var(--accent);
         --accent: #3ecb7c;
         --red: #ff6961;
       }
@@ -93,6 +102,28 @@
 
     .hidden {
       display: none !important;
+    }
+
+    .roll {
+      pointer-events: none; /* rollende Ziffern fangen keine Tipps ab */
+      position: relative;
+      display: inline-block;
+    }
+
+    .roll,
+    .roll i {
+      font-style: inherit;
+    }
+
+    .roll i {
+      display: inline-block;
+    }
+
+    .roll::before {
+      content: attr(data-old);
+      position: absolute;
+      left: 0;
+      opacity: 0;
     }
 
     .num {
@@ -747,6 +778,35 @@
       animation: dim 0.3s ease;
     }
 
+    /* Griff zum Wegwischen, --pull ist der Weg nach unten von 0 bis 1 */
+    dialog::backdrop {
+      opacity: calc(1 - var(--pull, 0));
+    }
+
+    .grab {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      width: 38px;
+      height: 5px;
+      margin-left: -19px;
+      border-radius: 3px;
+      background: var(--soft);
+      opacity: 0.45;
+    }
+
+    @media (max-width: 859px) and (min-height: 600px) {
+      dialog {
+        touch-action: none;
+      }
+    }
+
+    @media (min-width: 860px) {
+      .grab {
+        display: none;
+      }
+    }
+
     dialog.closing::backdrop {
       opacity: 0;
       transition: opacity 0.2s ease;
@@ -1079,7 +1139,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(var(--tabs) + 18px + env(safe-area-inset-bottom));
+      bottom: calc(var(--tabs) + var(--dock) + 14px);
       z-index: 6;
       padding: 13px 20px;
       border-radius: 24px;
@@ -1101,13 +1161,43 @@
     /* ---------- Zwei Bereiche: Rechner und Bestzeiten ---------- */
     .tabs {
       position: fixed;
-      inset: auto 0 0;
+      inset: auto 20px var(--dock);
       z-index: 5;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      padding-bottom: env(safe-area-inset-bottom);
-      border-top: 1px solid var(--line);
-      background: var(--page);
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 4px;
+      border-radius: 29px;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(18px) saturate(1.8);
+      backdrop-filter: blur(18px) saturate(1.8);
+      box-shadow: inset 0 0 0 1px var(--glass-edge), 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 8px 28px rgba(0, 0, 0, 0.18);
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .tabs {
+        background: var(--page);
+      }
+    }
+
+    /* Markierung gleitet zum gewählten Bereich */
+    .tabs i {
+      position: absolute;
+      inset: 4px auto 4px 4px;
+      z-index: -1;
+      width: calc((100% - 8px) / 3);
+      border-radius: 25px;
+      background: var(--glass-pill);
+      transition: transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1);
+    }
+
+    body[data-view="bests"] .tabs i {
+      transform: translateX(100%);
+    }
+
+    body[data-view="help"] .tabs i {
+      transform: translateX(200%);
     }
 
     .tabs button {
@@ -1115,8 +1205,9 @@
       place-items: center;
       align-content: center;
       gap: 0;
-      height: var(--tabs);
-      color: var(--soft);
+      height: calc(var(--tabs) - 8px);
+      border-radius: 25px;
+      color: var(--ink);
       font-size: 13px;
       font-weight: 600;
     }
@@ -1126,7 +1217,7 @@
     }
 
     .tabs [aria-current] {
-      color: var(--accent);
+      color: var(--glass-on);
     }
 
     .tabs svg {
@@ -1140,7 +1231,7 @@
 
     @media (max-width: 859px) {
       .report {
-        padding-bottom: calc(var(--tabs) + 28px + env(safe-area-inset-bottom));
+        padding-bottom: calc(var(--tabs) + var(--dock) + 28px);
       }
 
       body:not([data-view="calc"]) :is(.calc, .dash, .bar),
@@ -1161,7 +1252,7 @@
       }
 
       /* Grüner Streifen hinter der Uhrzeit des iPhones, sobald der Kopf weggescrollt ist */
-      .status.on {
+      body:not([data-view="calc"]) .status.on {
         position: fixed;
         inset: 0 0 auto;
         z-index: 4;
@@ -1338,6 +1429,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.300 9.300a2.800 2.800 0 1 1 4 2.600c-.9.450-1.300 1-1.300 1.900M12 17v.01" /></svg>
       Hilfe
     </button>
+    <i></i>
   </nav>
   <div class="status" id="status" aria-hidden="true"></div>
 
@@ -1586,6 +1678,43 @@
     };
     window.addEventListener("resize", settlePill);
 
+    // ---------- Rollende Ziffern ----------
+    // Nur geänderte Ziffern rollen: nach oben, wenn der Wert steigt, sonst nach unten.
+    // Danach steht wieder schlichter Text da, damit Vorlesen und Kopieren normal gehen.
+    const rolls = new WeakMap();
+    function roll(el, text) {
+      const last = rolls.get(el);
+      if (last && last.text === text) return;
+      const now = performance.now();
+      if (last) clearTimeout(last.timer);
+      const next = { text, at: now, timer: 0 };
+      rolls.set(el, next);
+      if (!last || calm.matches || now - last.at < 180) { // beim Drehen und Halten laufen die Zahlen von selbst
+        el.textContent = text;
+        return;
+      }
+      const value = (t) => Number(t.replace(/\D/g, ""));
+      const way = value(text) >= value(last.text) ? 1 : -1;
+      const shift = last.text.length - text.length;
+      el.replaceChildren(...[...text].map((char, i) => {
+        const box = document.createElement("i"); // kein span: dafür gelten in den Kacheln eigene Regeln
+        const fresh = document.createElement("i");
+        const before = last.text[i + shift] || "";
+        box.className = "roll";
+        fresh.textContent = char;
+        box.append(fresh);
+        if (before !== char) {
+          box.dataset.old = before;
+          fresh.animate([{ transform: `translateY(${way * 0.45}em)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+            { duration: 280, easing: "cubic-bezier(0.2, 0.9, 0.3, 1)" });
+          box.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${way * -0.45}em)`, opacity: 0 }],
+            { duration: 200, easing: "ease-in", fill: "forwards", pseudoElement: "::before" });
+        }
+        return box;
+      }));
+      next.timer = setTimeout(() => { el.textContent = text; }, 300);
+    }
+
     // ---------- Auswertung ----------
     // Ab 5 km stehen alle Zeiten in Kilometern
     function usesKm(distances) {
@@ -1594,17 +1723,24 @@
 
     function fillTimes(el, distances, finish) {
       const inKm = usesKm(distances);
-      el.replaceChildren(...distances.map((d) => {
-        const div = document.createElement("div");
-        const dt = document.createElement("dt");
-        const dd = document.createElement("dd");
-        dt.textContent = distanceLabel(d, inKm);
-        dd.className = "num";
-        dd.textContent = finish ? formatRace(timeFor(d)) : formatTime(timeFor(d));
-        div.classList.toggle("finish", d === finish);
-        div.append(dt, dd);
-        return div;
-      }));
+      const key = `${distances.join()}|${finish}`;
+      if (el.dataset.key !== key) { // Felder bleiben stehen, solange die Strecke gleich ist
+        el.dataset.key = key;
+        el.replaceChildren(...distances.map((d) => {
+          const div = document.createElement("div");
+          const dt = document.createElement("dt");
+          const dd = document.createElement("dd");
+          dt.textContent = distanceLabel(d, inKm);
+          dd.className = "num";
+          div.classList.toggle("finish", d === finish);
+          div.append(dt, dd);
+          return div;
+        }));
+      }
+      el.querySelectorAll("dd").forEach((dd, i) => {
+        const time = timeFor(distances[i]);
+        roll(dd, finish ? formatRace(time) : formatTime(time));
+      });
     }
 
     // Vergleich mit der Bestzeit (Hindernis zählt nicht als flache Strecke)
@@ -1732,7 +1868,7 @@
     function render() {
       const pace = formatTime(state.secPerKm);
       const goal = formatRace(timeFor(state.distance));
-      $("outPace").textContent = pace;
+      roll($("outPace"), pace);
       $("outPace").classList.toggle("long", pace.length > 4);
       // 7:00 und langsamer steht gerade, 2:30 und schneller liegt voll im Wind
       restLean = clamp((420 - state.secPerKm) / 270, 0, 1) * -15;
@@ -1744,11 +1880,11 @@
       if (tiltSec === null) tiltSec = state.secPerKm;
       $("paceBtn").setAttribute("aria-label", `Pace ${pace} Minuten pro Kilometer, ändern`);
       $("goalLabel").textContent = `Zeit für ${distanceLabel(state.distance)}`;
-      $("outGoal").textContent = goal;
+      roll($("outGoal"), goal);
       $("outGoal").classList.toggle("long", goal.length > 5);
-      $("outLap").textContent = formatRace(timeFor(400));
-      $("outKmh").textContent = comma(3600 / state.secPerKm, 1);
-      $("outSec").textContent = Math.round(state.secPerKm);
+      roll($("outLap"), formatRace(timeFor(400)));
+      roll($("outKmh"), comma(3600 / state.secPerKm, 1));
+      roll($("outSec"), String(Math.round(state.secPerKm)));
       $("barPace").textContent = `${pace} /km`;
       $("barGoal").textContent = `${distanceLabel(state.distance)} in ${goal}`;
       dial.setAttribute("aria-valuenow", Math.round(state.secPerKm));
@@ -1934,6 +2070,91 @@
       $("padDone").disabled = empty || !ok;
     }
 
+    // ---------- Fenster nach unten wegwischen ----------
+    function slideAway(sheet, from = 0) {
+      if (!sheet.open || sheet.classList.contains("closing")) return;
+      if (calm.matches || wide.matches) {
+        sheet.style.transform = "";
+        return sheet.close();
+      }
+      sheet.classList.add("closing");
+      const motion = sheet.animate([
+        { transform: `translateY(${from}px)` },
+        { transform: `translateY(${sheet.offsetHeight + 20}px)` }
+      ], { duration: from ? 200 : 260, easing: from ? "ease-out" : "cubic-bezier(0.4, 0, 0.8, 0.6)", fill: "forwards" });
+      motion.onfinish = () => {
+        sheet.close();
+        motion.cancel();
+      };
+    }
+
+    document.querySelectorAll("dialog").forEach((sheet) => {
+      const grab = document.createElement("div");
+      grab.className = "grab";
+      sheet.prepend(grab);
+      let pull = null;
+      let pulled = false;
+
+      const release = () => {
+        const { dy, speed, active } = pull;
+        pull = null;
+        if (!active) return;
+        setTimeout(() => { pulled = false; }, 0); // der Klick nach dem Ziehen kommt sofort
+        if (dy > 110 || (speed > 0.5 && dy > 20)) return slideAway(sheet, dy);
+        sheet.style.transform = "";
+        sheet.style.removeProperty("--pull");
+        if (!calm.matches) sheet.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(0.3, 1.4, 0.5, 1)" });
+      };
+
+      sheet.addEventListener("pointerdown", (e) => {
+        pulled = false;
+        if (e.button || !e.isPrimary || wide.matches || sheet.classList.contains("closing")) return;
+        if (e.target.closest(".news-list") || e.clientY < sheet.getBoundingClientRect().top) return;
+        pull = { x: e.clientX, y: e.clientY, last: e.clientY, time: e.timeStamp, dy: 0, speed: 0, active: false };
+      });
+      sheet.addEventListener("pointermove", (e) => {
+        if (!pull) return;
+        const dy = e.clientY - pull.y;
+        if (!pull.active) {
+          if (dy < 10 || dy < Math.abs(e.clientX - pull.x)) return;
+          pull.active = true;
+          pulled = true;
+          pull.y += 10;
+          if (sheet.id === "pad" && padMotion) padMotion.cancel();
+          sheet.setPointerCapture(e.pointerId);
+        }
+        pull.dy = Math.max(0, e.clientY - pull.y);
+        pull.speed = 0.4 * pull.speed + 0.6 * (e.clientY - pull.last) / Math.max(1, e.timeStamp - pull.time);
+        pull.last = e.clientY;
+        pull.time = e.timeStamp;
+        sheet.style.transform = `translateY(${pull.dy}px)`;
+        sheet.style.setProperty("--pull", Math.min(1, pull.dy / sheet.offsetHeight).toFixed(3));
+      });
+      sheet.addEventListener("pointerup", (e) => {
+        if (!pull) return;
+        if (e.timeStamp - pull.time > 90) pull.speed = 0; // Finger stand vor dem Loslassen still
+        release();
+      });
+      sheet.addEventListener("pointercancel", () => {
+        if (!pull) return;
+        pull.dy = Math.min(pull.dy, 100); // abgebrochen heißt zurückfedern
+        pull.speed = 0;
+        release();
+      });
+      sheet.addEventListener("click", (e) => {
+        if (!pulled) return;
+        e.stopImmediatePropagation();
+        e.preventDefault();
+      }, true);
+      sheet.addEventListener("dragstart", (e) => e.preventDefault());
+      sheet.addEventListener("close", () => {
+        pull = null;
+        sheet.classList.remove("closing");
+        sheet.style.transform = "";
+        sheet.style.removeProperty("--pull");
+      });
+    });
+
     // Das Feld wächst aus dem angetippten Wert heraus und kehrt dorthin zurück
     let padOrigin = null;
     let padMotion = null;
@@ -2072,7 +2293,7 @@
       const heads = new Map();
       const watch = new IntersectionObserver((entries) => {
         entries.forEach((e) => heads.set(e.target, e.isIntersecting));
-        $("status").classList.toggle("on", document.body.dataset.view !== "calc" && ![...heads.values()].some(Boolean));
+        $("status").classList.toggle("on", ![...heads.values()].some(Boolean));
       }, { rootMargin: "-60px 0px 0px" });
       document.querySelectorAll(".bests-head, .help-head").forEach((el) => watch.observe(el));
     }
@@ -2082,7 +2303,7 @@
     // die Bilder macht tools/hilfe-bilder.js neu. show: [Bereich, Element] für „Zeig es mir“.
     const HELP = [
       {
-        title: "Die drei Bereiche", images: [["bereiche", 393, 51]],
+        title: "Die drei Bereiche", images: [["bereiche", 393, 78]],
         steps: ["„Rechner“: hier stellst du alles ein und siehst die Zwischenzeiten.", "„Bestzeiten“: Pauls Bestzeiten und der Vergleich mit deiner eingestellten Zeit.", "„Hilfe“: diese Anleitung."]
       },
       {
@@ -2099,7 +2320,7 @@
       },
       {
         title: "Zeiten eintippen", images: [["eintippen", 393, 518]], show: ["calc", ".goal"],
-        steps: ["Tippe nur die Ziffern, der Doppelpunkt kommt von selbst. Für 1:52 tippst du 1, 5, 2.", "Bis 3000 m gehen auch Zehntel: Komma und eine Ziffer. Bei längeren Strecken steht hier 00.", "Löscht die letzte Ziffer.", "Fertig? Dann „Übernehmen“."]
+        steps: ["Tippe nur die Ziffern, der Doppelpunkt kommt von selbst. Für 1:52 tippst du 1, 5, 2.", "Bis 3000 m gehen auch Zehntel: Komma und eine Ziffer. Bei längeren Strecken steht hier 00.", "Löscht die letzte Ziffer.", "Fertig? Dann „Übernehmen“. Zum Abbrechen zieh das Fenster nach unten weg."]
       },
       {
         title: "Zwischenzeiten ablesen", images: [["zwischenzeiten", 393, 420]], show: ["calc", "#splits"],
@@ -2359,21 +2580,21 @@
       a.href = $("shareImg").src;
       a.download = shareFile.name;
       a.click();
-      $("share").close();
+      slideAway($("share"));
       showToast("Bild gespeichert");
     }
 
     $("shareSend").addEventListener("click", async () => {
       try {
         await navigator.share({ files: [shareFile] });
-        $("share").close();
+        slideAway($("share"));
       } catch (e) {
         if (e.name !== "AbortError") saveShareImage(); // Abbrechen im Teilen-Menü ist kein Fehler
       }
     });
     $("shareSave").addEventListener("click", saveShareImage);
-    $("shareClose").addEventListener("click", () => $("share").close());
-    $("share").addEventListener("click", (e) => { if (e.target === $("share")) $("share").close(); });
+    $("shareClose").addEventListener("click", () => slideAway($("share")));
+    $("share").addEventListener("click", (e) => { if (e.target === $("share")) slideAway($("share")); });
 
     // ---------- Leiste beim Scrollen ----------
     if ("IntersectionObserver" in window) {
@@ -2387,6 +2608,12 @@
     // (zwei am selben Tag: 2026-12-25b). Jeder sieht nur, was seit dem letzten Öffnen dazukam.
     // look: kurzer Text oder "reload"/"share" für das Symbol, so wie es in der App aussieht.
     const NEWS = [
+      {
+        stand: "2026-12-25e",
+        items: [
+          { look: "Wischen", title: "Fenster wegwischen", text: "Zieh ein Fenster einfach nach unten, um es zu schließen." }
+        ]
+      },
       {
         stand: "2026-12-25d",
         items: [
@@ -2435,8 +2662,8 @@
       $("newsList").scrollTop = 0;
     }
 
-    $("newsDone").addEventListener("click", () => $("news").close());
-    $("news").addEventListener("click", (e) => { if (e.target === $("news")) $("news").close(); });
+    $("newsDone").addEventListener("click", () => slideAway($("news")));
+    $("news").addEventListener("click", (e) => { if (e.target === $("news")) slideAway($("news")); });
     $("news").addEventListener("close", () => {
       try { localStorage.setItem(NEWS_KEY, NEWS[0].stand); } catch (_) {}
     });
