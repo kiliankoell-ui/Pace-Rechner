@@ -824,6 +824,80 @@
       opacity: 0.35;
     }
 
+    /* ---------- Neuigkeiten nach einem Update ---------- */
+    #news[open] {
+      display: flex;
+      flex-direction: column;
+      max-height: 88dvh;
+      overflow: hidden;
+      animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    @keyframes rise {
+      from { transform: translateY(100%); }
+    }
+
+    #newsTitle:focus {
+      outline: none;
+    }
+
+    .news-list {
+      display: grid;
+      gap: 18px;
+      margin: 20px -20px 0;
+      padding: 0 20px 4px;
+      overflow-y: auto;
+      list-style: none;
+    }
+
+    .news-list b {
+      display: block;
+      font-weight: 600;
+    }
+
+    .news-list li {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .news-list p {
+      margin-top: 2px;
+      font-size: 15px;
+      color: var(--soft);
+    }
+
+    /* So sieht das Bedienelement in der App aus */
+    .news-look {
+      display: grid;
+      place-items: center;
+      height: 44px;
+      border-radius: 22px;
+      background: var(--green);
+      color: #ffffff;
+      font: 700 17px/1 var(--display);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .news-look svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    #news .done {
+      flex: none;
+      margin-top: 18px;
+    }
+
+    .news-again {
+      display: block;
+      min-height: 44px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -970,6 +1044,7 @@
 
     <button type="button" class="install hidden" id="installBtn">Als App installieren</button>
     <p class="note hidden" id="iosInstallHint">Als App nutzen: in Safari auf „Teilen“ tippen, dann auf „Zum Home-Bildschirm“.</p>
+    <button type="button" class="news-again" id="newsAgain">Was ist neu?</button>
   </main>
 
   <dialog id="pad" aria-labelledby="padTitle">
@@ -978,6 +1053,12 @@
     <p class="pad-hint" id="padHint"></p>
     <div class="keys" id="keys"></div>
     <button type="button" class="done" id="padDone">Übernehmen</button>
+  </dialog>
+
+  <dialog id="news" aria-labelledby="newsTitle">
+    <h2 id="newsTitle" tabindex="-1" autofocus>Neu in der App</h2>
+    <ul class="news-list" id="newsList"></ul>
+    <button type="button" class="done" id="newsDone">Los geht’s</button>
   </dialog>
 
   <div class="toast" id="toast" role="status"></div>
@@ -1673,6 +1754,54 @@
       }).observe($("outGoal"));
     }
 
+    // ---------- Neuigkeiten ----------
+    // Bei jeder neuen Funktion oben einen Eintrag ergänzen. „stand“ ist das Datum und muss steigen
+    // (zwei am selben Tag: 2026-12-25b). Jeder sieht nur, was seit dem letzten Öffnen dazukam.
+    // look: kurzer Text oder "reload" für das Symbol, so wie es in der App aussieht.
+    const NEWS = [
+      {
+        stand: "2026-12-25",
+        items: [
+          { look: "Eigene", title: "Jede Strecke eingeben", text: "Tippe auf „Eigene“ und gib die Meter ein, zum Beispiel 2000." },
+          { look: "185 Sek.", title: "Pace in Sekunden", text: "Steht jetzt groß unter der Pace. Antippen, um sie zu ändern." },
+          { look: "+1", title: "Tasten gedrückt halten", text: "Die Sprungtasten laufen weiter, solange du drückst." },
+          { look: "1800 m", title: "Mehr Zwischenzeiten", text: "Zwischen 1000 m und 5 km jetzt alle 200 Meter." },
+          { look: "reload", title: "Bestzeiten neu laden", text: "Runder Knopf neben „Pauls Bestzeiten“. Neue Zeiten von ladv.de kommen jeden Morgen." }
+        ]
+      }
+    ];
+    const NEWS_KEY = "pace_rechner_neuigkeiten_v1";
+
+    function openNews(entries) {
+      $("newsList").replaceChildren(...entries.flatMap((entry) => entry.items).map((item) => {
+        const li = document.createElement("li");
+        li.innerHTML = '<span class="news-look" aria-hidden="true"></span><div><b></b><p></p></div>';
+        const look = li.querySelector(".news-look");
+        if (item.look === "reload") look.append($("reloadBtn").querySelector("svg").cloneNode(true));
+        else look.textContent = item.look;
+        li.querySelector("b").textContent = item.title;
+        li.querySelector("p").textContent = item.text;
+        return li;
+      }));
+      $("news").showModal();
+      $("newsList").scrollTop = 0;
+    }
+
+    $("newsDone").addEventListener("click", () => $("news").close());
+    $("news").addEventListener("click", (e) => { if (e.target === $("news")) $("news").close(); });
+    $("news").addEventListener("close", () => {
+      try { localStorage.setItem(NEWS_KEY, NEWS[0].stand); } catch (_) {}
+    });
+    $("newsAgain").addEventListener("click", () => openNews(NEWS));
+
+    // Beim ersten Öffnen nach einem Update einmal zeigen
+    function showUnseenNews() {
+      let seen = "";
+      try { seen = localStorage.getItem(NEWS_KEY) || ""; } catch (_) {}
+      const unseen = NEWS.filter((entry) => entry.stand > seen);
+      if (unseen.length) openNews(unseen);
+    }
+
     // ---------- Installierbare App (PWA) ----------
     let installPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -1702,6 +1831,7 @@
 
     update();
     loadBests().catch(() => {}); // beim Öffnen still auffrischen
+    showUnseenNews();
   </script>
 </body>
 </html>
