@@ -905,6 +905,28 @@
       font-weight: 600;
     }
 
+    /* Pauls Jubelfoto, in Vereinsgrün eingefärbt, als Titelbild der Bestzeiten */
+    .bests-head.photo {
+      align-items: flex-end;
+      aspect-ratio: 1000 / 720;
+      max-height: 380px;
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 18px 16px 16px 20px;
+      border-radius: 26px;
+      background: linear-gradient(to top, rgba(0, 66, 31, 0.85), rgba(0, 66, 31, 0) 50%), var(--green) url("assets/paul.webp") 50% 0 / cover no-repeat;
+      color: #ffffff;
+    }
+
+    .bests-head.photo .reload {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .bests-head.photo .reload:focus-visible {
+      outline-color: var(--lime);
+    }
+
     /* ---------- Bild zum Teilen ---------- */
     #share[open] {
       animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
@@ -1059,7 +1081,7 @@
     </section>
 
     <section>
-      <div class="bests-head">
+      <div class="bests-head photo">
         <h2>Pauls Bestzeiten</h2>
         <button type="button" class="reload" id="reloadBtn" aria-label="Bestzeiten neu laden">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800" /><path d="M20.500 3v4.500H16" /></svg>
@@ -1811,7 +1833,7 @@
       const marks = splitDistances(distance).filter((d) => d <= distance);
       const inKm = usesKm(marks);
       const splits = marks.map((d) => [distanceLabel(d, inKm), formatTime(timeFor(d))]);
-      const [logo] = await Promise.all([loadImage("assets/logo-512.png"), document.fonts.load(imgFont(100, 800)), document.fonts.load(imgFont(100, 600))]);
+      const [logo, photo] = await Promise.all([loadImage("assets/logo-512.png"), loadImage("assets/paul.webp").catch(() => null), document.fonts.load(imgFont(100, 800)), document.fonts.load(imgFont(100, 600))]);
 
       const canvas = document.createElement("canvas");
       canvas.width = IMG_W;
@@ -1830,13 +1852,17 @@
 
       c.fillStyle = "#00853f";
       c.fillRect(0, 0, IMG_W, IMG_H);
-      // Bahnlinien der Kurve
-      c.strokeStyle = "rgba(255, 255, 255, 0.13)";
-      c.lineWidth = 5;
-      for (let lane = 0; lane < 7; lane += 1) {
-        c.beginPath();
-        c.arc(IMG_W + 40, -60, 330 + lane * 92, 0, Math.PI * 2);
-        c.stroke();
+      if (photo) {
+        // Foto oben, läuft nach unten und links ins Grün aus
+        const h = (IMG_W * photo.height) / photo.width;
+        c.drawImage(photo, 0, 0, IMG_W, h);
+        [[0, h * 0.45, 0, h - 2, 0, 1], [0, 0, IMG_W * 0.4, 0, 0.7, 0]].forEach(([x0, y0, x1, y1, a0, a1]) => {
+          const fade = c.createLinearGradient(x0, y0, x1, y1);
+          fade.addColorStop(0, `rgba(0, 133, 63, ${a0})`);
+          fade.addColorStop(1, `rgba(0, 133, 63, ${a1})`);
+          c.fillStyle = fade;
+          c.fillRect(0, 0, IMG_W, h + 1);
+        });
       }
 
       c.fillStyle = "#ffffff";
@@ -1879,7 +1905,7 @@
       const slant = lean * 400 * 0.7;
       const size = Math.min(400, 400 * (width / (c.measureText(goal).width + slant)), (sheet - 200 - 270) / 0.7);
       const digits = size * 0.7;
-      const top = 200 + (sheet - 200 - (digits + 250)) / 2;
+      const top = sheet - digits - 300; // unten, damit das Gesicht frei bleibt
       write(distanceLabel(distance), left, top + 56, 64);
       c.save();
       c.translate(left, top + 100 + digits);
