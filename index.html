@@ -1876,7 +1876,7 @@
       <div class="group" id="whoList"></div>
       <button type="button" class="done" id="whoNone">Keins davon</button>
     </div>
-    <button type="button" class="done" id="whoPaul">Ich bin Paul</button>
+    <button type="button" class="done" id="whoPaul">Zurück zu Pauls Profil</button>
   </dialog>
 
   <dialog id="privacy" aria-labelledby="privacyTitle">
@@ -1943,7 +1943,9 @@
     const PHOTO_KEY = "pace_rechner_foto_v1";
     const LADV_PROFILE = /ladv\.de\/leistungsdatenbank\/athletenprofil\/(\d{1,9})\/([^/?#\s]{1,120}?)\.html?/i;
     // bests: selbst eingetragen [{ meters, time }], ladv: Adresse, ladvData: zuletzt geladene Zeiten
-    const profile = { chosen: false, paul: true, name: "", last: "", bests: [], ladv: "", ladvData: null, photo: "" };
+    // Der Server erkennt Paul an seinem Zugangscode, alle anderen sehen nur ihr eigenes Profil
+    const isPaul = /(?:^|;\s*)wer=paul(?:;|$)/.test(document.cookie);
+    const profile = { chosen: isPaul, paul: true, name: "", last: "", bests: [], ladv: "", ladvData: null, photo: "" };
     try {
       const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
       if (saved) {
@@ -3460,7 +3462,8 @@
     // Schritt 2 im Profilfenster: gefundene ladv-Profile statt des Formulars
     function showPick(list) {
       $("whoTitle").textContent = list ? "Bist du das?" : "Dein Profil";
-      ["whoForm", "whoPaul"].forEach((id) => $(id).classList.toggle("hidden", Boolean(list)));
+      $("whoForm").classList.toggle("hidden", Boolean(list));
+      $("whoPaul").classList.toggle("hidden", Boolean(list) || !isPaul || profile.paul);
       $("whoPick").classList.toggle("hidden", !list);
       $("whoList").replaceChildren(...(list || []).map(({ profil, name, verein }) => {
         const btn = document.createElement("button");

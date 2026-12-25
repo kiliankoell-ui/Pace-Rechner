@@ -18,7 +18,8 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 - Vier Bereiche, unten umschaltbar: „Rechner“, „Bestzeiten“, „Hilfe“ und „Profil“ (Symbol: eigenes Foto oder Anfangsbuchstaben) (auf großen Bildschirmen nebeneinander)
 - Zehntelsekunden bis 3000 m: Zielzeit, 400-m-Runde und Zwischenzeiten, Eingabe mit Komma
 - Pauls Bestzeiten mit Foto und Pace, antippbar, per Knopf neu ladbar, und Vergleich mit der aktuellen Zeit
-- Eigenes Profil für alle außer Paul, beim ersten Öffnen gefragt, später unter „Profil“, nur auf dem Gerät gespeichert:
+- Paul wird an seinem Zugangscode erkannt (Name „Paul“ in `ZUGANGSCODES`) und sieht gleich sein Profil
+- Eigenes Profil für alle anderen, beim ersten Öffnen gefragt, später unter „Profil“, nur auf dem Gerät gespeichert:
   Vor- und Nachname, Foto (Ausschnitt wählbar, wird grün eingefärbt, auch auf dem Bild zum Teilen),
   Bestzeiten aus dem eigenen ladv-Profil (Suche über den Namen oder Adresse einfügen) und selbst eingetragene Bestzeiten für jede Strecke
 - Datenschutz unter „Profil“: was mit den Daten passiert, und alle Daten auf dem Gerät löschen
