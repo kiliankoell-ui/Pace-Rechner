@@ -183,29 +183,8 @@ async function readInput(request) {
   return {};
 }
 
-// Sucht ladv-Profile zu Vor- und Nachname über den Suchdienst Tavily. Die Auswahl trifft der Nutzer.
-async function ladvSearch(request) {
-  const input = await readInput(request);
-  const clean = (value, max) => String(value || "").replace(/["\s]+/g, " ").trim().slice(0, max);
-  const [name, last] = [clean(input.name, 16), clean(input.last, 30)];
-  const [first, family] = [words(name), words(last)];
-  if (!first.length || !family.length) return answer({ fehler: "name" }, 400);
-  if (!process.env.TAVILY_API_KEY) return answer({ fehler: "suche" }, 503);
-  let results;
-  try {
-    const res = await fetch("https://api.tavily.com/search", {
-      method: "POST", signal: AbortSignal.timeout(12000),
-      headers: { Authorization: `Bearer ${process.env.TAVILY_API_KEY.trim()}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ query: `${name} ${last} ladv Athletenprofil`, include_domains: ["ladv.de"], search_depth: "basic", max_results: 20 })
-    });
-    if (!res.ok) {
-      console.error(`Tavily antwortet mit ${res.status}`);
-      return answer({ fehler: "suche" }, 502);
-    }
-    ({ results } = await res.json());
-  } catch (_) {
-    return answer({ fehler: "suche" }, 502);
-  }
+// Passende ladv-Profile aus den Suchergebnissen, jedes nur einmal
+function ladvHits(results, first, family) {
   const found = new Map();
   for (const { url, title } of Array.isArray(results) ? results : []) {
     const hit = /^https?:\/\/(?:www\.)?ladv\.de\/leistungsdatenbank\/athletenprofil\/(\d{1,9})\/([^/?#\s]{1,120}?)\.html?(?:[?#]|$)/i.exec(String(url));
@@ -221,7 +200,47 @@ async function ladvSearch(request) {
       name: label.replace(/-/g, " "), verein: club.trim()
     });
   }
-  return answer({ profile: [...found.values()].slice(0, 6) });
+  return [...found.values()];
+}
+
+// Sucht ladv-Profile zu Vor- und Nachname über den Suchdienst Tavily. Die Auswahl trifft der Nutzer.
+async function ladvSearch(request) {
+  const input = await readInput(request);
+  const clean = (value, max) => String(value || "").replace(/["\s]+/g, " ").trim().slice(0, max);
+  const [name, last] = [clean(input.name, 16), clean(input.last, 30)];
+  const [first, family] = [words(name), words(last)];
+  if (!first.length || !family.length) return answer({ fehler: "name" }, 400);
+  if (!process.env.TAVILY_API_KEY) return answer({ fehler: "suche" }, 503);
+  // Von der günstigsten zur gründlichsten Anfrage, bis ein passendes Profil dabei ist
+  const tries = [
+    { query: `${name} ${last}`, include_domains: ["ladv.de"], search_depth: "basic" },
+    { query: `${name} ${last} Athletenprofil Persönliche Bestleistungen`, include_domains: ["ladv.de"], search_depth: "advanced" },
+    { query: `"${name} ${last}" ladv.de Leistungsdatenbank Athletenprofil`, search_depth: "advanced" }
+  ];
+  let reached = false;
+  for (const [i, attempt] of tries.entries()) {
+    try {
+      const res = await fetch("https://api.tavily.com/search", {
+        method: "POST", signal: AbortSignal.timeout(8000),
+        headers: { Authorization: `Bearer ${process.env.TAVILY_API_KEY.trim()}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ ...attempt, max_results: 20 })
+      });
+      if (!res.ok) {
+        console.error(`Tavily ${i + 1}: Status ${res.status}`);
+        continue;
+      }
+      reached = true;
+      const { results } = await res.json();
+      const hits = ladvHits(results, first, family);
+      // Nur Zahlen ins Protokoll, keine Namen
+      const urls = (Array.isArray(results) ? results : []).map(({ url }) => String(url));
+      console.log(`Tavily ${i + 1}: ${urls.length} Ergebnisse, ${urls.filter((url) => url.includes("ladv.de")).length} ladv, ${urls.filter((url) => url.includes("/athletenprofil/")).length} Profile, ${hits.length} passend`);
+      if (hits.length) return answer({ profile: hits.slice(0, 6) });
+    } catch (_) {
+      console.error(`Tavily ${i + 1}: keine Antwort`);
+    }
+  }
+  return reached ? answer({ profile: [] }) : answer({ fehler: "suche" }, 502);
 }
 
 async function ladvBests(request) {
