@@ -197,7 +197,7 @@ function ladvHits(results, first, family) {
     const [, club = ""] = / - ([^|]{2,60})/.exec(plain(String(title || ""))) || [];
     found.set(hit[1], {
       profil: `https://ladv.de/leistungsdatenbank/athletenprofil/${hit[1]}/${hit[2]}.htm`,
-      name: label.replace(/-/g, " "), verein: club.trim()
+      name: label.replace(/-/g, " "), verein: club.replace(/ - LADV.*$/i, "").trim()
     });
   }
   return [...found.values()];
@@ -211,9 +211,8 @@ async function ladvSearch(request) {
   const [first, family] = [words(name), words(last)];
   if (!first.length || !family.length) return answer({ fehler: "name" }, 400);
   if (!process.env.TAVILY_API_KEY) return answer({ fehler: "suche" }, 503);
-  // Von der günstigsten zur gründlichsten Anfrage, bis ein passendes Profil dabei ist
+  // Erst nur auf ladv.de, dann im ganzen Web. „basic“ fand im Test keine Profile.
   const tries = [
-    { query: `${name} ${last}`, include_domains: ["ladv.de"], search_depth: "basic" },
     { query: `${name} ${last} Athletenprofil Persönliche Bestleistungen`, include_domains: ["ladv.de"], search_depth: "advanced" },
     { query: `"${name} ${last}" ladv.de Leistungsdatenbank Athletenprofil`, search_depth: "advanced" }
   ];
