@@ -42,7 +42,8 @@
       --dock: max(10px, calc(env(safe-area-inset-bottom) - 12px)); /* Abstand der schwebenden Leiste */
       --glass: rgba(255, 255, 255, 0.8);
       --glass-edge: rgba(255, 255, 255, 0.7);
-      --glass-pill: #ffffff;
+      --glass-pill: rgba(0, 112, 47, 0.13);
+      --glass-on: #006b2d;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -56,6 +57,7 @@
         --glass: rgba(38, 42, 40, 0.8);
         --glass-edge: rgba(255, 255, 255, 0.16);
         --glass-pill: rgba(255, 255, 255, 0.14);
+        --glass-on: var(--accent);
         --accent: #3ecb7c;
         --red: #ff6961;
       }
@@ -1215,7 +1217,7 @@
     }
 
     .tabs [aria-current] {
-      color: var(--accent);
+      color: var(--glass-on);
     }
 
     .tabs svg {
