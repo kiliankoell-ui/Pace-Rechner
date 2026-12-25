@@ -20,7 +20,7 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 - Pauls Bestzeiten mit Foto und Pace, antippbar, per Knopf neu ladbar, und Vergleich mit der aktuellen Zeit
 - Eigenes Profil für alle außer Paul, beim ersten Öffnen gefragt, später unter „Profil“, nur auf dem Gerät gespeichert:
   Vor- und Nachname, Foto (Ausschnitt wählbar, wird grün eingefärbt, auch auf dem Bild zum Teilen),
-  Bestzeiten aus dem eigenen ladv-Profil und selbst eingetragene Bestzeiten für jede Strecke
+  Bestzeiten aus dem eigenen ladv-Profil (Suche über den Namen oder Adresse einfügen) und selbst eingetragene Bestzeiten für jede Strecke
 - Zielzeiten für 5 km, 10 km, Halbmarathon und Marathon bei gleicher Pace
 - Sprüche passend zu Tempo und Distanz
 - Neuigkeiten: nach einem Update einmal beim Öffnen, später über „Was ist neu?“ in der Hilfe
@@ -51,7 +51,8 @@ GitHub Pages kennt diesen Schutz nicht: Dort und in einem öffentlichen Repo ist
 Person sperren oder hinzufügen: `ZUGANGSCODES` ändern und neu deployen. Codes haben mindestens 12 Zeichen.
 Fehlt die Variable, kommt niemand hinein. Nie Codes ins Repo schreiben.
 Im Projekt steht unter „Ignored Build Step“ der Befehl `test ! -f middleware.js`: Eine Fassung ohne Zugangsschutz
-wird nie veröffentlicht. `middleware.js` liest auf Wunsch auch das ladv-Profil eines Freundes (Adresse einfügen, der Name
+wird nie veröffentlicht. `middleware.js` sucht auf Wunsch das ladv-Profil eines Freundes über den Suchdienst Tavily (Schlüssel in der
+Vercel-Variable `TAVILY_API_KEY`, ohne ihn bleibt das Einfügen der Adresse) und liest es (der Name
 muss passen) und speichert dabei nichts. Bis zum Umzug holt `middleware.js` die Bestzeiten bei jedem Aufruf vom Branch `main`.
 Nach dem Umzug prüfen, ob Vercel auch die Commits des Bestzeiten-Abgleichs veröffentlicht.
 

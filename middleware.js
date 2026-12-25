@@ -172,14 +172,60 @@ export function readLadv(page) {
   return [...best.values()].map(({ entry }) => entry).sort((a, b) => a.meters - b.meters);
 }
 
-async function ladvBests(request) {
-  const answer = (body, status = 200) => new Response(JSON.stringify(body), {
-    status, headers: { ...PRIVATE, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
-  });
-  let input = {};
+const answer = (body, status = 200) => new Response(JSON.stringify(body), {
+  status, headers: { ...PRIVATE, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+});
+
+async function readInput(request) {
   try {
-    if (Number(request.headers.get("content-length") || 0) < 2000) input = (await request.json()) || {};
-  } catch (_) { /* unlesbare Eingabe gilt als falsche Adresse */ }
+    if (Number(request.headers.get("content-length") || 0) < 2000) return (await request.json()) || {};
+  } catch (_) { /* unlesbare Eingabe gilt als leer */ }
+  return {};
+}
+
+// Sucht ladv-Profile zu Vor- und Nachname über den Suchdienst Tavily. Die Auswahl trifft der Nutzer.
+async function ladvSearch(request) {
+  const input = await readInput(request);
+  const clean = (value, max) => String(value || "").replace(/["\s]+/g, " ").trim().slice(0, max);
+  const [name, last] = [clean(input.name, 16), clean(input.last, 30)];
+  const [first, family] = [words(name), words(last)];
+  if (!first.length || !family.length) return answer({ fehler: "name" }, 400);
+  if (!process.env.TAVILY_API_KEY) return answer({ fehler: "suche" }, 503);
+  let results;
+  try {
+    const res = await fetch("https://api.tavily.com/search", {
+      method: "POST", signal: AbortSignal.timeout(12000),
+      headers: { Authorization: `Bearer ${process.env.TAVILY_API_KEY.trim()}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ query: `${name} ${last} ladv Athletenprofil`, include_domains: ["ladv.de"], search_depth: "basic", max_results: 20 })
+    });
+    if (!res.ok) {
+      console.error(`Tavily antwortet mit ${res.status}`);
+      return answer({ fehler: "suche" }, 502);
+    }
+    ({ results } = await res.json());
+  } catch (_) {
+    return answer({ fehler: "suche" }, 502);
+  }
+  const found = new Map();
+  for (const { url, title } of Array.isArray(results) ? results : []) {
+    const hit = /^https?:\/\/(?:www\.)?ladv\.de\/leistungsdatenbank\/athletenprofil\/(\d{1,9})\/([^/?#\s]{1,120}?)\.html?(?:[?#]|$)/i.exec(String(url));
+    if (!hit || found.has(hit[1])) continue;
+    let label = hit[2];
+    try { label = decodeURIComponent(label); } catch (_) { /* dann eben so */ }
+    const known = words(label);
+    if (![first[0], ...family].every((word) => known.includes(word))) continue;
+    // Titel der Seite: „Vorname Nachname - Verein“
+    const [, club = ""] = / - ([^|]{2,60})/.exec(plain(String(title || ""))) || [];
+    found.set(hit[1], {
+      profil: `https://ladv.de/leistungsdatenbank/athletenprofil/${hit[1]}/${hit[2]}.htm`,
+      name: label.replace(/-/g, " "), verein: club.trim()
+    });
+  }
+  return answer({ profile: [...found.values()].slice(0, 6) });
+}
+
+async function ladvBests(request) {
+  const input = await readInput(request);
   const profile = LADV_PROFILE.exec(String(input.profil || ""));
   if (!profile) return answer({ fehler: "adresse" }, 400);
   const [first, last] = [words(String(input.name || "")), words(String(input.last || ""))];
@@ -214,6 +260,7 @@ export default async function middleware(request) {
   const page = (request.headers.get("accept") || "").includes("text/html");
   if (await isValid(proof)) {
     if (pathname === "/zugang") return new Response(null, { status: 303, headers: { ...PRIVATE, Location: "/" } });
+    if (pathname === "/profil-suche" && request.method === "POST") return ladvSearch(request);
     if (pathname === "/profil-bestzeiten" && request.method === "POST") return ladvBests(request);
     if (pathname === "/bestzeiten.json") return (await freshBests()) || pass();
     return pass(page ? { "Set-Cookie": cookieFor(proof) } : {});

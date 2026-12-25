@@ -96,6 +96,6 @@ const OUT = path.join(__dirname, "..", "assets", "hilfe");
   await page.click('#tabs [data-view="profile"]');
   await page.click("#whoAgain");
   await page.waitForTimeout(300);
-  await shot("profil", "#who", "#whoInfo", [["#whoName", 0.93, 0.05], ["#photoCrop", 0.98, 0.06], ["#whoLadv", 0.96, 0.05]], 0);
+  await shot("profil", "#who", "#whoDone", [["#whoName", 0.93, 0.05], ["#photoCrop", 0.98, 0.06], ["#whoDone", 0.94, 0.1]], 0);
   await browser.close();
 })().catch((e) => { console.error(e); process.exit(1); });

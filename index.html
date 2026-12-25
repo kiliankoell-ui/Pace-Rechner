@@ -1184,6 +1184,41 @@
       margin-top: 0;
     }
 
+    #who .hint:first-child,
+    #whoForm > .hint {
+      margin-top: 0;
+    }
+
+    #whoPick {
+      margin-top: 14px;
+      overflow-y: auto;
+    }
+
+    #whoList {
+      margin: 14px 0;
+      background: var(--lane);
+    }
+
+    #whoList button {
+      display: block;
+      width: 100%;
+      min-height: 60px;
+      padding: 10px 16px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    #whoList button + button {
+      border-top: 1px solid var(--line);
+    }
+
+    #whoList small {
+      display: block;
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--soft);
+    }
+
     #whoPaul,
     #padDelete {
       margin-top: 4px;
@@ -1730,7 +1765,7 @@
       </div>
       <button type="button" class="news-again group" id="whoAgain">Name und Foto ändern<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6l6 6-6 6" /></svg></button>
       <button type="button" class="news-again group" id="whoSource">ladv.de<span id="profileSource"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6l6 6-6 6" /></svg></button>
-      <p class="note">Name, Foto und eigene Bestzeiten bleiben auf diesem Handy.</p>
+      <p class="note">Name, Foto und eigene Bestzeiten sind nur auf diesem Handy gespeichert.</p>
     </section>
 
     <section class="help-view">
@@ -1796,14 +1831,20 @@
           <input type="file" id="photoFile" accept="image/*" class="hidden" aria-label="Foto wählen" />
         </div>
       </div>
-      <div>
+      <p class="hint" id="whoSearch">Mit deinem vollen Namen sucht die App deine Bestzeiten auf ladv.de. Dafür geht er an den Suchdienst Tavily. Ohne Nachnamen sucht sie nicht.</p>
+      <p class="hint error hidden" id="whoError" role="alert"></p>
+      <div id="whoLink">
         <label>Dein Profil bei ladv.de (freiwillig)<input id="whoLadv" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Adresse einfügen" aria-describedby="whoInfo" /></label>
-        <p class="hint" id="whoInfo">Damit lädt die App deine Bestzeiten. Such dich auf <a href="https://ladv.de/" target="_blank" rel="noopener noreferrer">ladv.de</a>, öffne dein Profil und kopiere die Adresse.</p>
-        <p class="hint error hidden" id="whoError" role="alert"></p>
+        <p class="hint" id="whoInfo">Such dich auf <a href="https://ladv.de/" target="_blank" rel="noopener noreferrer">ladv.de</a>, öffne dein Profil und kopiere die Adresse.</p>
       </div>
       <button class="done" id="whoDone">Speichern</button>
-      <p class="hint">Name, Foto und Bestzeiten bleiben auf diesem Handy.</p>
+      <p class="hint">Name, Foto und Bestzeiten sind nur auf diesem Handy gespeichert.</p>
     </form>
+    <div id="whoPick" class="hidden">
+      <p class="hint">Tippe auf dein Profil bei ladv.de.</p>
+      <div class="group" id="whoList"></div>
+      <button type="button" class="done" id="whoNone">Keins davon</button>
+    </div>
     <button type="button" class="done" id="whoPaul">Ich bin Paul</button>
   </dialog>
 
@@ -2656,7 +2697,7 @@
       sheet.addEventListener("pointerdown", (e) => {
         pulled = false;
         if (e.button || !e.isPrimary || wide.matches || sheet.classList.contains("closing")) return;
-        if (e.target.closest(".news-list, #whoForm") || e.clientY < sheet.getBoundingClientRect().top) return;
+        if (e.target.closest(".news-list, #whoForm, #whoPick") || e.clientY < sheet.getBoundingClientRect().top) return;
         pull = { x: e.clientX, y: e.clientY, last: e.clientY, time: e.timeStamp, dy: 0, speed: 0, active: false };
       });
       sheet.addEventListener("pointermove", (e) => {
@@ -2893,8 +2934,8 @@
         steps: ["Lädt die Bestzeiten von ladv.de neu. Beim Öffnen macht die App das von selbst.", "Der Vergleich zeigt, wer zuerst im Ziel wäre: deine eingestellte Zeit oder die Bestzeit. Er erscheint nur, wenn es für die Strecke eine Bestzeit gibt.", "Tippe eine Bestzeit an, dann stellt sich der Rechner darauf ein."]
       },
       {
-        title: "Dein Profil", images: [["profil", 393, 489], ["eigene", 393, 275]], show: ["profile", "#whoAgain"],
-        steps: ["Trag Vor- und Nachnamen ein. Dein Vorname steht dann über dem Rechner und deinen Bestzeiten.", "Wähl ein Foto. Zieh es mit dem Finger zurecht, der Regler vergrößert es. Es steht über deinen Bestzeiten und auf dem Bild zum Teilen.", "Such dich auf ladv.de, öffne dein Profil und füge die Adresse hier ein. Dann lädt die App deine Bestzeiten.", "Fehlt eine Zeit? Tippe auf „Eintragen“. Der Stift ändert oder löscht sie wieder.", "Später änderst du alles unten bei „Profil“. Paul tippt dort auf „Ich bin Paul“."]
+        title: "Dein Profil", images: [["profil", 393, 494], ["eigene", 393, 275]], show: ["profile", "#whoAgain"],
+        steps: ["Trag Vor- und Nachnamen ein. Dein Vorname steht dann über dem Rechner und deinen Bestzeiten.", "Wähl ein Foto. Zieh es mit dem Finger zurecht, der Regler vergrößert es. Es steht über deinen Bestzeiten und auf dem Bild zum Teilen.", "Tippe auf „Speichern“. Die App sucht dein Profil auf ladv.de. Tippe darauf, wenn du es bist, dann lädt sie deine Bestzeiten. Findet sie nichts, kannst du die Adresse deines Profils einfügen.", "Fehlt eine Zeit? Tippe auf „Eintragen“. Der Stift ändert oder löscht sie wieder.", "Später änderst du alles unten bei „Profil“. Paul tippt dort auf „Ich bin Paul“."]
       },
       {
         title: "Teilen und kopieren", images: [["teilen", 393, 84], ["bild", 393, 669]], show: ["calc", "#shareBtn"],
@@ -3175,6 +3216,12 @@
     // look: kurzer Text oder "reload"/"share" für das Symbol, so wie es in der App aussieht.
     const NEWS = [
       {
+        stand: "2026-12-25g",
+        items: [
+          { look: "ladv.de", title: "Bestzeiten über deinen Namen", text: "Tippe unten auf „Profil“ und dann auf „ladv.de“. Trag Vor- und Nachnamen ein und tippe auf „Speichern“. Die App sucht dein Profil selbst." }
+        ]
+      },
+      {
         stand: "2026-12-25f",
         items: [
           { look: "Profil", title: "Dein Name, dein Foto", text: "Jeder hat jetzt sein eigenes Profil mit Bestzeiten von ladv.de. Dein Foto kommt auch aufs Bild zum Teilen. Ändern: unten bei „Profil“." }
@@ -3349,7 +3396,39 @@
       redrawCrop();
     });
 
-    async function openWho() {
+    let searched = ""; // Name, nach dem in diesem Fenster schon gesucht wurde
+    let whoRun = 0; // steigt bei jedem Öffnen, alte Antworten zählen dann nicht mehr
+
+    // Schritt 2 im Profilfenster: gefundene ladv-Profile statt des Formulars
+    function showPick(list) {
+      $("whoTitle").textContent = list ? "Bist du das?" : "Dein Profil";
+      ["whoForm", "whoPaul"].forEach((id) => $(id).classList.toggle("hidden", Boolean(list)));
+      $("whoPick").classList.toggle("hidden", !list);
+      $("whoList").replaceChildren(...(list || []).map(({ profil, name, verein }) => {
+        const btn = document.createElement("button");
+        const club = document.createElement("small");
+        btn.type = "button";
+        btn.textContent = name;
+        club.textContent = verein || "ohne Verein";
+        btn.append(club);
+        btn.addEventListener("click", () => {
+          showPick(null);
+          $("whoLadv").value = profil;
+          $("whoLink").classList.remove("hidden");
+          saveWho();
+        });
+        return btn;
+      }));
+      if (list) $("whoTitle").focus();
+    }
+
+    async function openWho(e) {
+      whoRun++;
+      showPick(null);
+      // Neu gesucht wird bei geändertem Namen oder über die Zeile „ladv.de“
+      const again = e && e.currentTarget === $("whoSource") && !profile.ladv;
+      searched = again || profile.paul ? "" : `${profile.name} ${profile.last}`;
+      $("whoLink").classList.toggle("hidden", !profile.ladv);
       $("whoName").value = profile.name;
       $("whoLast").value = profile.last;
       $("whoLadv").value = profile.ladv;
@@ -3375,6 +3454,8 @@
 
     const WHO_ERRORS = {
       name: "Der Name passt nicht zu diesem Profil. Prüf Vorname, Nachname und Adresse.",
+      keins: "Die App hat kein passendes Profil gefunden. Füg die Adresse ein oder speichere ohne.",
+      suche: "Die Suche klappt gerade nicht. Füg die Adresse ein oder speichere ohne.",
       adresse: "Das ist keine Profiladresse. Sie enthält „ladv.de/leistungsdatenbank/athletenprofil“.",
       leer: "In diesem Profil stehen keine Laufzeiten. Lass das Feld leer und trag sie selbst ein.",
       laden: "Das Profil lässt sich gerade nicht laden. Versuch es später oder lass das Feld leer."
@@ -3393,13 +3474,62 @@
       chooseWho({ paul: true });
       loadBests().catch(() => {});
     });
-    $("whoForm").addEventListener("submit", async (e) => {
+    // Zeigt auf dem Knopf, was gerade läuft
+    function whoBusy(text) {
+      $("whoDone").disabled = Boolean(text);
+      $("whoDone").textContent = text || "Speichern";
+    }
+
+    // Kein Profil gewählt: ab jetzt lässt sich die Adresse von Hand einfügen
+    function askLink(reason) {
+      $("whoLink").classList.remove("hidden");
+      whoError(WHO_ERRORS[reason], $("whoLadv"));
+    }
+
+    // Liefert true, wenn die Suche übernimmt und noch nicht gespeichert werden soll
+    async function searchLadv(name, last) {
+      const run = whoRun;
+      searched = `${name} ${last}`;
+      whoBusy("Dein Profil wird gesucht …");
+      let list = null;
+      try {
+        const res = await fetch("profil-suche", {
+          method: "POST", cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, last })
+        });
+        if (res.ok) list = (await res.json()).profile.filter((hit) => LADV_PROFILE.test(hit.profil));
+      } catch (_) {}
+      whoBusy("");
+      if (!$("who").open || run !== whoRun) return; // inzwischen geschlossen
+      if (!list) askLink("suche");
+      else if (!list.length) askLink("keins");
+      else showPick(list);
+    }
+
+    $("whoNone").addEventListener("click", () => {
+      showPick(null);
+      askLink("keins");
+    });
+    $("whoForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      saveWho();
+    });
+
+    async function saveWho() {
       if ($("whoDone").disabled) return;
+      const run = whoRun;
       const tidy = (id) => $(id).value.trim().replace(/\s+/g, " ");
       const [name, last, address] = [tidy("whoName"), tidy("whoLast"), tidy("whoLadv")];
       $("whoError").classList.add("hidden");
       if (!name) return whoError("Trag deinen Vornamen ein.", $("whoName"));
+      // Neuer Name: die alte Adresse gehört nicht mehr dazu
+      const renamed = !profile.paul && (name !== profile.name || last !== profile.last);
+      const wanted = address && renamed && address === profile.ladv ? "" : address;
+      if (!wanted && last && searched !== `${name} ${last}`) {
+        $("whoLadv").value = "";
+        return searchLadv(name, last);
+      }
       const changes = { paul: false, name, last, ladv: "", ladvData: null };
       if (address) {
         if (!last) return whoError("Für die Bestzeiten braucht die App auch deinen Nachnamen.", $("whoLast"));
@@ -3409,23 +3539,21 @@
         if (changes.ladv === profile.ladv && name === profile.name && last === profile.last) {
           changes.ladvData = profile.ladvData;
         } else {
-          $("whoDone").disabled = true;
-          $("whoDone").textContent = "Bestzeiten werden geladen …";
+          whoBusy("Bestzeiten werden geladen …");
           try {
             changes.ladvData = await fetchLadv(changes.ladv, name, last);
           } catch (err) {
-            if ($("who").open) whoError(WHO_ERRORS[err.message] || WHO_ERRORS.laden, $("whoLadv"));
+            if ($("who").open && run === whoRun) whoError(WHO_ERRORS[err.message] || WHO_ERRORS.laden, $("whoLadv"));
             return;
           } finally {
-            $("whoDone").disabled = false;
-            $("whoDone").textContent = "Speichern";
+            whoBusy("");
           }
-          if (!$("who").open) return; // inzwischen geschlossen
+          if (!$("who").open || run !== whoRun) return; // inzwischen geschlossen
         }
       }
       changes.photo = crop.keep || (crop.img ? $("photoCrop").toDataURL("image/jpeg", 0.82) : "");
       chooseWho(changes);
-    });
+    }
     $("who").addEventListener("click", (e) => { if (e.target === $("who")) slideAway($("who")); });
 
     // ---------- Installierbare App (PWA) ----------
