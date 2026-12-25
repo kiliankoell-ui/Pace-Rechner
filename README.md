@@ -19,6 +19,7 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 - Zielzeiten für 5 km, 10 km, Halbmarathon und Marathon bei gleicher Pace
 - Sprüche passend zu Tempo und Distanz
 - Neuigkeiten: nach einem Update einmal beim Öffnen, später über „Was ist neu?“ ganz unten
+- Als Bild teilen: Zielzeit, Pace, Spruch und Zwischenzeiten im Vereinsgrün, mit Vorschau, teilen oder speichern
 - Werte kopieren, letzte Eingabe merken, offline nutzen, als App installieren
 
 ## Installieren

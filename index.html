@@ -331,6 +331,13 @@
       transition-duration: 0.08s;
     }
 
+    @media (max-width: 359px) {
+      .top h1 {
+        font-size: 14px;
+        white-space: nowrap;
+      }
+    }
+
     /* Kopieren: Symbol wird zum Haken */
     #copyBtn svg {
       grid-area: 1 / 1;
@@ -898,6 +905,28 @@
       font-weight: 600;
     }
 
+    /* ---------- Bild zum Teilen ---------- */
+    #share[open] {
+      animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    #share img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: calc(88dvh - 210px);
+      border: 1px solid var(--lane);
+      margin: 14px auto 8px;
+      border-radius: 22px;
+    }
+
+    #share .plain {
+      margin-top: 4px;
+      background: none;
+      color: var(--accent);
+    }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -971,6 +1000,9 @@
     <div class="top">
       <img src="assets/logo-192.png" width="36" height="36" alt="Eintracht Hildesheim" />
       <h1>Pauls Pace-Rechner</h1>
+      <button type="button" class="icon-btn" id="shareBtn" aria-label="Als Bild teilen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.500 7.500L12 3l4.500 4.500" /><path d="M8 11H6.500a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H16" /></svg>
+      </button>
       <button type="button" class="icon-btn" id="copyBtn" aria-label="Werte kopieren">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="3" /><path d="M15.500 5.500v-.5a2 2 0 0 0-2-2H5.500a2 2 0 0 0-2 2V13.500a2 2 0 0 0 2 2h.5" /></svg>
         <svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.700 4.700L19 7.500" /></svg>
@@ -1059,6 +1091,13 @@
     <h2 id="newsTitle" tabindex="-1" autofocus>Neu in der App</h2>
     <ul class="news-list" id="newsList"></ul>
     <button type="button" class="done" id="newsDone">Los geht’s</button>
+  </dialog>
+
+  <dialog id="share" aria-labelledby="shareTitle">
+    <div class="pad-head"><span id="shareTitle">Bild zum Teilen</span><button type="button" id="shareClose">Schließen</button></div>
+    <img id="shareImg" width="1080" height="1350" alt="" />
+    <button type="button" class="done" id="shareSend">Teilen</button>
+    <button type="button" class="done" id="shareSave">Bild speichern</button>
   </dialog>
 
   <div class="toast" id="toast" role="status"></div>
@@ -1747,6 +1786,161 @@
       okTimer = setTimeout(() => $("copyBtn").classList.remove("ok"), 2200);
     });
 
+    // ---------- Bild zum Teilen ----------
+    const IMG_W = 1080;
+    const IMG_H = 1350;
+    // Canvas kennt nur Stichworte für die Breite, semi-expanded entspricht den 112 % der großen Pace
+    const imgFont = (size, weight = 700) => `${weight} semi-expanded ${size}px Archivo, sans-serif`;
+    let shareFile = null;
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function drawShareImage() {
+      const distance = state.distance;
+      const goal = formatTime(timeFor(distance));
+      const pace = formatTime(state.secPerKm);
+      const quip = $("quip").textContent;
+      const lean = Math.tan((-restLean * Math.PI) / 180);
+      const marks = splitDistances(distance).filter((d) => d <= distance);
+      const inKm = usesKm(marks);
+      const splits = marks.map((d) => [distanceLabel(d, inKm), formatTime(timeFor(d))]);
+      const [logo] = await Promise.all([loadImage("assets/logo-512.png"), document.fonts.load(imgFont(100, 800)), document.fonts.load(imgFont(100, 600))]);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = IMG_W;
+      canvas.height = IMG_H;
+      const c = canvas.getContext("2d");
+      const left = 72;
+      const width = IMG_W - 2 * left;
+      // Schreibt Text und verkleinert ihn, bis er in die Breite passt
+      const write = (text, x, y, size, { weight = 700, color = "#ffffff", max = width } = {}) => {
+        c.font = imgFont(size, weight);
+        const w = c.measureText(text).width;
+        if (w > max) c.font = imgFont(size * (max / w), weight);
+        c.fillStyle = color;
+        c.fillText(text, x, y);
+      };
+
+      c.fillStyle = "#00853f";
+      c.fillRect(0, 0, IMG_W, IMG_H);
+      // Bahnlinien der Kurve
+      c.strokeStyle = "rgba(255, 255, 255, 0.13)";
+      c.lineWidth = 5;
+      for (let lane = 0; lane < 7; lane += 1) {
+        c.beginPath();
+        c.arc(IMG_W + 40, -60, 330 + lane * 92, 0, Math.PI * 2);
+        c.stroke();
+      }
+
+      c.fillStyle = "#ffffff";
+      c.beginPath();
+      c.arc(left + 52, 124, 52, 0, Math.PI * 2);
+      c.fill();
+      c.drawImage(logo, left, 72, 104, 104);
+      write("Eintracht Hildesheim", left + 130, 138, 38);
+
+      // Weißes Blatt mit den Zwischenzeiten, je mehr Zeiten, desto höher
+      const n = splits.length;
+      const cols = n <= 5 ? n : n <= 8 ? Math.ceil(n / 2) : 5;
+      const rows = Math.ceil(n / cols);
+      const rowH = [0, 150, 138, 122, 112, 104][rows];
+      const sheet = IMG_H - rows * rowH - 100;
+      c.fillStyle = "#ffffff";
+      c.beginPath();
+      c.moveTo(0, IMG_H);
+      c.lineTo(0, sheet + 60);
+      c.arcTo(0, sheet, 60, sheet, 60);
+      c.lineTo(IMG_W - 60, sheet);
+      c.arcTo(IMG_W, sheet, IMG_W, sheet + 60, 60);
+      c.lineTo(IMG_W, IMG_H);
+      c.fill();
+      const colW = width / cols;
+      // Alle Zeiten gleich groß, die längste bestimmt die Größe
+      let timeSize = cols > 4 ? 50 : 58;
+      c.font = imgFont(timeSize, 800);
+      timeSize *= Math.min(1, (colW - 28) / Math.max(...splits.map(([, time]) => c.measureText(time).width)));
+      splits.forEach(([label, time], i) => {
+        const x = left + (i % cols) * colW;
+        const y = sheet + 50 + Math.floor(i / cols) * rowH;
+        const last = i === n - 1;
+        write(label, x, y + 34, 28, { weight: 600, color: last ? "#00853f" : "#5c6460", max: colW - 16 });
+        write(time, x, y + 88, timeSize, { weight: 800, color: last ? "#00853f" : "#000000" });
+      });
+
+      // Zielzeit so groß wie möglich, geneigt wie in der App
+      c.font = imgFont(400, 800);
+      const slant = lean * 400 * 0.7;
+      const size = Math.min(400, 400 * (width / (c.measureText(goal).width + slant)), (sheet - 200 - 270) / 0.7);
+      const digits = size * 0.7;
+      const top = 200 + (sheet - 200 - (digits + 250)) / 2;
+      write(distanceLabel(distance), left, top + 56, 64);
+      c.save();
+      c.translate(left, top + 100 + digits);
+      c.transform(1, 0, -lean, 1, 0, 0);
+      c.font = imgFont(size, 800);
+      c.fillStyle = "#ffffff";
+      c.fillText(goal, 0, 0);
+      c.restore();
+      write(`${pace} Minuten pro Kilometer`, left, top + digits + 180, 46);
+      write(quip, left, top + digits + 238, 34, { weight: 600, color: "#c3e234" });
+
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("Bild leer");
+      const name = `${distanceLabel(distance)} in ${goal}`;
+      const file = new File([blob], `${name.replace(/[^0-9a-z]+/gi, "-").toLowerCase()}.png`, { type: "image/png" });
+      return { file, alt: `Bild: ${name}, ${pace} Minuten pro Kilometer, mit Zwischenzeiten` };
+    }
+
+    $("shareBtn").addEventListener("click", async () => {
+      if ($("shareBtn").disabled) return;
+      $("shareBtn").disabled = true;
+      setPace(state.secPerKm); // laufende Bewegung beenden
+      try {
+        const { file, alt } = await drawShareImage();
+        shareFile = file;
+        const img = $("shareImg");
+        if (img.src) URL.revokeObjectURL(img.src);
+        img.src = URL.createObjectURL(file);
+        img.alt = alt;
+        const canShare = Boolean(navigator.canShare && navigator.canShare({ files: [file] }));
+        $("shareSend").classList.toggle("hidden", !canShare);
+        $("shareSave").classList.toggle("plain", canShare);
+        await img.decode().catch(() => {});
+        $("share").showModal();
+      } catch (_) {
+        showToast("Bild hat nicht geklappt");
+      }
+      $("shareBtn").disabled = false;
+    });
+
+    function saveShareImage() {
+      const a = document.createElement("a");
+      a.href = $("shareImg").src;
+      a.download = shareFile.name;
+      a.click();
+      $("share").close();
+      showToast("Bild gespeichert");
+    }
+
+    $("shareSend").addEventListener("click", async () => {
+      try {
+        await navigator.share({ files: [shareFile] });
+        $("share").close();
+      } catch (e) {
+        if (e.name !== "AbortError") saveShareImage(); // Abbrechen im Teilen-Menü ist kein Fehler
+      }
+    });
+    $("shareSave").addEventListener("click", saveShareImage);
+    $("shareClose").addEventListener("click", () => $("share").close());
+    $("share").addEventListener("click", (e) => { if (e.target === $("share")) $("share").close(); });
+
     // ---------- Leiste beim Scrollen ----------
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(([entry]) => {
@@ -1757,8 +1951,14 @@
     // ---------- Neuigkeiten ----------
     // Bei jeder neuen Funktion oben einen Eintrag ergänzen. „stand“ ist das Datum und muss steigen
     // (zwei am selben Tag: 2026-12-25b). Jeder sieht nur, was seit dem letzten Öffnen dazukam.
-    // look: kurzer Text oder "reload" für das Symbol, so wie es in der App aussieht.
+    // look: kurzer Text oder "reload"/"share" für das Symbol, so wie es in der App aussieht.
     const NEWS = [
+      {
+        stand: "2026-12-25b",
+        items: [
+          { look: "share", title: "Als Bild teilen", text: "Tippe oben auf den Pfeil. Du bekommst ein Bild mit Zielzeit, Pace und Zwischenzeiten, zum Beispiel für WhatsApp." }
+        ]
+      },
       {
         stand: "2026-12-25",
         items: [
@@ -1777,7 +1977,8 @@
         const li = document.createElement("li");
         li.innerHTML = '<span class="news-look" aria-hidden="true"></span><div><b></b><p></p></div>';
         const look = li.querySelector(".news-look");
-        if (item.look === "reload") look.append($("reloadBtn").querySelector("svg").cloneNode(true));
+        const symbol = { reload: "reloadBtn", share: "shareBtn" }[item.look];
+        if (symbol) look.append($(symbol).querySelector("svg").cloneNode(true));
         else look.textContent = item.look;
         li.querySelector("b").textContent = item.title;
         li.querySelector("p").textContent = item.text;
