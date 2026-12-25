@@ -1,0 +1,12 @@
+# Pace-Rechner: Regeln für Änderungen
+
+- **Neue Funktion = Neuigkeit.** Jede neue oder spürbar geänderte Funktion bekommt einen Eintrag in `NEWS`
+  (`index.html`, neuester zuerst, `stand` muss steigen). Die App zeigt ihn beim ersten Öffnen nach dem Update
+  einmal und erklärt, wo die Funktion sitzt und was man tippt. Kurz und in Alltagssprache.
+  Reine Korrekturen und Design-Feinheiten bekommen keinen Eintrag.
+- **Nichts verlieren.** Die Liste „Funktionen“ in der README muss nach jeder Änderung vollständig gelten.
+  Neue Funktionen dort ergänzen.
+- **Cache.** Bei jeder Änderung an App-Dateien `CACHE_VERSION` in `sw.js` erhöhen.
+- **Datenschutz.** Das Repo ist öffentlich und Paul minderjährig: nur Vorname, kein Nachname, kein Jahrgang,
+  keine Profiladresse. Die Adresse steht nur im Actions-Secret `LADV_PROFIL_URL`.
+- Sprache der App: Deutsch, du-Form.
