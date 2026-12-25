@@ -19,7 +19,10 @@ const PRIVATE = {
   "X-Robots-Tag": "noindex, nofollow, noarchive",
   "Referrer-Policy": "same-origin",
   "X-Content-Type-Options": "nosniff",
-  "X-Frame-Options": "DENY"
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+  // Die Seite darf nur Eigenes laden und nur mit dem eigenen Server sprechen
+  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 };
 
 const clean = (code) => String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -127,7 +130,7 @@ async function freshBests() {
 }
 
 // ---------- Bestzeiten aus einem öffentlichen ladv-Profil ----------
-const LADV_PROFILE = /^https:\/\/ladv\.de\/leistungsdatenbank\/athletenprofil\/(\d{1,9})\/([^/?#\s]{1,120}?)\.htm$/;
+const LADV_PROFILE = /^https:\/\/ladv\.de\/leistungsdatenbank\/athletenprofil\/(\d{1,9})\/([^/\\?#\s]{1,120}?)\.htm$/;
 const LADV_ENTRY = /<span class="badge[^"]*">([\s\S]*?)<\/span>\s*<h4>([\s\S]*?)<\/h4>\s*<div>([\s\S]*?),\s*den\s*\d\d\.\d\d\.(\d{4})/g;
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", auml: "ä", ouml: "ö", uuml: "ü", Auml: "Ä", Ouml: "Ö", Uuml: "Ü", szlig: "ß", eacute: "é" };
 
@@ -187,7 +190,7 @@ async function readInput(request) {
 function ladvHits(results, first, family) {
   const found = new Map();
   for (const { url, title } of Array.isArray(results) ? results : []) {
-    const hit = /^https?:\/\/(?:www\.)?ladv\.de\/leistungsdatenbank\/athletenprofil\/(\d{1,9})\/([^/?#\s]{1,120}?)\.html?(?:[?#]|$)/i.exec(String(url));
+    const hit = /^https?:\/\/(?:www\.)?ladv\.de\/leistungsdatenbank\/athletenprofil\/(\d{1,9})\/([^/\\?#\s]{1,120}?)\.html?(?:[?#]|$)/i.exec(String(url));
     if (!hit || found.has(hit[1])) continue;
     let label = hit[2];
     try { label = decodeURIComponent(label); } catch (_) { /* dann eben so */ }

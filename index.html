@@ -975,6 +975,31 @@
     }
 
     /* ---------- Neuigkeiten nach einem Update ---------- */
+    #privacy[open] {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100dvh - env(safe-area-inset-top) - 10px);
+      overflow: hidden;
+      animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    #privacyTitle:focus {
+      outline: none;
+    }
+
+    .privacy-text {
+      margin-top: 12px;
+      overflow-y: auto;
+      color: var(--soft);
+    }
+
+    .privacy-text h3 {
+      margin: 18px 0 4px;
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
     #news[open] {
       display: flex;
       flex-direction: column;
@@ -1220,6 +1245,7 @@
     }
 
     #whoPaul,
+    #wipeBtn,
     #padDelete {
       margin-top: 4px;
       background: none;
@@ -1765,6 +1791,7 @@
       </div>
       <button type="button" class="news-again group" id="whoAgain">Name und Foto ändern<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6l6 6-6 6" /></svg></button>
       <button type="button" class="news-again group" id="whoSource">ladv.de<span id="profileSource"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6l6 6-6 6" /></svg></button>
+      <button type="button" class="news-again group" id="privacyBtn">Datenschutz<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6l6 6-6 6" /></svg></button>
       <p class="note">Name, Foto und eigene Bestzeiten sind nur auf diesem Handy gespeichert.</p>
     </section>
 
@@ -1831,7 +1858,7 @@
           <input type="file" id="photoFile" accept="image/*" class="hidden" aria-label="Foto wählen" />
         </div>
       </div>
-      <p class="hint" id="whoSearch">Mit deinem vollen Namen sucht die App deine Bestzeiten auf ladv.de. Dafür geht er an den Suchdienst Tavily. Ohne Nachnamen sucht sie nicht.</p>
+      <p class="hint" id="whoSearch">Mit deinem vollen Namen sucht die App deine Bestzeiten auf ladv.de. Dafür geht er an den Suchdienst Tavily. Ohne Nachnamen sucht sie nicht. Unter 16? Frag vorher deine Eltern.</p>
       <p class="hint error hidden" id="whoError" role="alert"></p>
       <div id="whoLink">
         <label>Dein Profil bei ladv.de (freiwillig)<input id="whoLadv" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Adresse einfügen" aria-describedby="whoInfo" /></label>
@@ -1846,6 +1873,23 @@
       <button type="button" class="done" id="whoNone">Keins davon</button>
     </div>
     <button type="button" class="done" id="whoPaul">Ich bin Paul</button>
+  </dialog>
+
+  <dialog id="privacy" aria-labelledby="privacyTitle">
+    <h2 id="privacyTitle" tabindex="-1" autofocus>Datenschutz</h2>
+    <div class="privacy-text">
+      <p>Verantwortlich ist die Person, von der du deinen Zugangscode hast. An sie kannst du dich mit allen Fragen wenden.</p>
+      <h3>Auf deinem Handy</h3>
+      <p>Name, Foto, Bestzeiten und letzte Eingabe speichert die App nur hier. Dein Foto wird nirgends hochgeladen. Ein Cookie merkt sich, dass du den Zugangscode eingegeben hast. Es gibt keine Werbung und keine Auswertung, was du in der App machst.</p>
+      <h3>Suche nach deinen Bestzeiten</h3>
+      <p>Das ist freiwillig. Trägst du deinen Nachnamen ein, schickt die App deinen vollen Namen über unseren Server an den Suchdienst Tavily. Danach liest der Server dein öffentliches Profil auf ladv.de und gibt nur die Bestzeiten an dein Handy weiter. Der Server speichert davon nichts. Tavily kann Suchanfragen speichern.</p>
+      <h3>Wer die App ausliefert</h3>
+      <p>Die App liegt bei Vercel. Vercel und Tavily arbeiten auch in den USA. Beim Öffnen sieht Vercel technische Daten wie deine IP-Adresse und hält sie in Protokollen fest.</p>
+      <h3>Deine Rechte</h3>
+      <p>Du kannst fragen, welche Daten es über dich gibt, sie berichtigen oder löschen lassen und deine Zustimmung jederzeit zurücknehmen. Du kannst dich auch bei einer Datenschutzbehörde beschweren. Bist du unter 16, sprich vorher mit deinen Eltern.</p>
+    </div>
+    <button type="button" class="done" id="privacyDone">Fertig</button>
+    <button type="button" class="done" id="wipeBtn">Alle Daten löschen</button>
   </dialog>
 
   <dialog id="news" aria-labelledby="newsTitle">
@@ -2320,6 +2364,7 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.fehler || "laden");
       readBests(data);
+      data.geladen = Date.now();
       return data;
     }
 
@@ -2363,9 +2408,12 @@
     }
 
     // Holt die Datei frisch aus dem Netz. Ergebnis: neue oder verbesserte Bestzeiten
-    async function loadBests() {
+    // Von selbst fragt die App ein ladv-Profil höchstens alle 12 Stunden ab, der Knopf lädt immer
+    async function loadBests(button = false) {
       const { paul, ladv } = profile;
       if (!paul && !ladv) return [];
+      const age = Date.now() - Number(profile.ladvData?.geladen);
+      if (!paul && !button && age >= 0 && age < 12 * 60 * 60 * 1000) return [];
       const key = (pb) => pb.name + (pb.own ? " eigene" : "");
       const before = new Map(personalBests.map((pb) => [key(pb), pb.sec]));
       let data;
@@ -2395,7 +2443,7 @@
       btn.disabled = true;
       btn.classList.add("busy");
       try {
-        const fresh = await loadBests();
+        const fresh = await loadBests(true);
         showToast(fresh.length === 0 ? "Keine neuen Bestzeiten"
           : fresh.length === 1 ? `Neue Bestzeit: ${fresh[0].name} in ${fresh[0].shown}`
             : `${fresh.length} neue Bestzeiten`);
@@ -2697,7 +2745,7 @@
       sheet.addEventListener("pointerdown", (e) => {
         pulled = false;
         if (e.button || !e.isPrimary || wide.matches || sheet.classList.contains("closing")) return;
-        if (e.target.closest(".news-list, #whoForm, #whoPick") || e.clientY < sheet.getBoundingClientRect().top) return;
+        if (e.target.closest(".news-list, .privacy-text, #whoForm, #whoPick") || e.clientY < sheet.getBoundingClientRect().top) return;
         pull = { x: e.clientX, y: e.clientY, last: e.clientY, time: e.timeStamp, dy: 0, speed: 0, active: false };
       });
       sheet.addEventListener("pointermove", (e) => {
@@ -2931,11 +2979,11 @@
       },
       {
         title: "Bestzeiten und Vergleich", images: [["bestzeiten", 393, 746]], show: ["bests", ".bests"],
-        steps: ["Lädt die Bestzeiten von ladv.de neu. Beim Öffnen macht die App das von selbst.", "Der Vergleich zeigt, wer zuerst im Ziel wäre: deine eingestellte Zeit oder die Bestzeit. Er erscheint nur, wenn es für die Strecke eine Bestzeit gibt.", "Tippe eine Bestzeit an, dann stellt sich der Rechner darauf ein."]
+        steps: ["Lädt die Bestzeiten von ladv.de neu. Beim Öffnen macht die App das regelmäßig von selbst.", "Der Vergleich zeigt, wer zuerst im Ziel wäre: deine eingestellte Zeit oder die Bestzeit. Er erscheint nur, wenn es für die Strecke eine Bestzeit gibt.", "Tippe eine Bestzeit an, dann stellt sich der Rechner darauf ein."]
       },
       {
         title: "Dein Profil", images: [["profil", 393, 494], ["eigene", 393, 275]], show: ["profile", "#whoAgain"],
-        steps: ["Trag Vor- und Nachnamen ein. Dein Vorname steht dann über dem Rechner und deinen Bestzeiten.", "Wähl ein Foto. Zieh es mit dem Finger zurecht, der Regler vergrößert es. Es steht über deinen Bestzeiten und auf dem Bild zum Teilen.", "Tippe auf „Speichern“. Die App sucht dein Profil auf ladv.de. Tippe darauf, wenn du es bist, dann lädt sie deine Bestzeiten. Findet sie nichts, kannst du die Adresse deines Profils einfügen.", "Fehlt eine Zeit? Tippe auf „Eintragen“. Der Stift ändert oder löscht sie wieder.", "Später änderst du alles unten bei „Profil“. Paul tippt dort auf „Ich bin Paul“."]
+        steps: ["Trag Vor- und Nachnamen ein. Dein Vorname steht dann über dem Rechner und deinen Bestzeiten.", "Wähl ein Foto. Zieh es mit dem Finger zurecht, der Regler vergrößert es. Es steht über deinen Bestzeiten und auf dem Bild zum Teilen.", "Tippe auf „Speichern“. Die App sucht dein Profil auf ladv.de. Tippe darauf, wenn du es bist, dann lädt sie deine Bestzeiten. Findet sie nichts, kannst du die Adresse deines Profils einfügen.", "Fehlt eine Zeit? Tippe auf „Eintragen“. Der Stift ändert oder löscht sie wieder.", "Später änderst du alles unten bei „Profil“. Unter „Datenschutz“ steht, was mit deinen Daten passiert, und du kannst alles löschen."]
       },
       {
         title: "Teilen und kopieren", images: [["teilen", 393, 84], ["bild", 393, 669]], show: ["calc", "#shareBtn"],
@@ -3215,6 +3263,12 @@
     // (zwei am selben Tag: 2026-12-25b). Jeder sieht nur, was seit dem letzten Öffnen dazukam.
     // look: kurzer Text oder "reload"/"share" für das Symbol, so wie es in der App aussieht.
     const NEWS = [
+      {
+        stand: "2026-12-25h",
+        items: [
+          { look: "Datenschutz", title: "Deine Daten im Griff", text: "Tippe unten auf „Profil“ und dann auf „Datenschutz“. Dort steht, was mit deinen Daten passiert, und du kannst alles löschen." }
+        ]
+      },
       {
         stand: "2026-12-25g",
         items: [
@@ -3555,6 +3609,27 @@
       chooseWho(changes);
     }
     $("who").addEventListener("click", (e) => { if (e.target === $("who")) slideAway($("who")); });
+
+    // ---------- Datenschutz: Hinweise und alles löschen ----------
+    function askWipe(sure) {
+      $("wipeBtn").dataset.sure = sure ? "ja" : "";
+      $("wipeBtn").textContent = sure ? "Wirklich alles löschen?" : "Alle Daten löschen";
+    }
+
+    $("privacyBtn").addEventListener("click", () => {
+      askWipe(false);
+      $("privacy").showModal();
+      document.querySelector(".privacy-text").scrollTop = 0;
+    });
+    $("privacyDone").addEventListener("click", () => slideAway($("privacy")));
+    $("privacy").addEventListener("click", (e) => { if (e.target === $("privacy")) slideAway($("privacy")); });
+    $("wipeBtn").addEventListener("click", () => {
+      if (!$("wipeBtn").dataset.sure) return askWipe(true);
+      try {
+        [STORAGE_KEY, BESTS_KEY, PROFILE_KEY, PHOTO_KEY, NEWS_KEY].forEach((key) => localStorage.removeItem(key));
+      } catch (_) {}
+      location.reload();
+    });
 
     // ---------- Installierbare App (PWA) ----------
     let installPrompt = null;

@@ -21,6 +21,7 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 - Eigenes Profil für alle außer Paul, beim ersten Öffnen gefragt, später unter „Profil“, nur auf dem Gerät gespeichert:
   Vor- und Nachname, Foto (Ausschnitt wählbar, wird grün eingefärbt, auch auf dem Bild zum Teilen),
   Bestzeiten aus dem eigenen ladv-Profil (Suche über den Namen oder Adresse einfügen) und selbst eingetragene Bestzeiten für jede Strecke
+- Datenschutz unter „Profil“: was mit den Daten passiert, und alle Daten auf dem Gerät löschen
 - Zielzeiten für 5 km, 10 km, Halbmarathon und Marathon bei gleicher Pace
 - Sprüche passend zu Tempo und Distanz
 - Neuigkeiten: nach einem Update einmal beim Öffnen, später über „Was ist neu?“ in der Hilfe
