@@ -1,11 +1,12 @@
 // Service Worker: macht die App offline nutzbar.
 // Bei Änderungen an App-Dateien CACHE_VERSION erhöhen.
-const CACHE_VERSION = "pace-rechner-v14";
+const CACHE_VERSION = "pace-rechner-v15";
 const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./assets/archivo.woff2",
+  "./assets/paul.webp",
   "./assets/logo-192.png",
   "./assets/logo-512.png",
   "./assets/icon-maskable-512.png",
