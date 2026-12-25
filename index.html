@@ -636,6 +636,36 @@
       color: var(--accent);
     }
 
+    .bests-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .reload {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin: -7px 0;
+      border-radius: 50%;
+      background: var(--lane);
+      color: var(--accent);
+    }
+
+    .reload svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .reload.busy svg {
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(1turn); }
+    }
+
     .bests {
       margin-top: 12px;
     }
@@ -923,9 +953,14 @@
     </section>
 
     <section>
-      <h2>Pauls Bestzeiten</h2>
+      <div class="bests-head">
+        <h2>Pauls Bestzeiten</h2>
+        <button type="button" class="reload" id="reloadBtn" aria-label="Bestzeiten neu laden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800" /><path d="M20.500 3v4.500H16" /></svg>
+        </button>
+      </div>
       <div class="bests" id="bests"></div>
-      <p class="note">Quelle: ladv.de, Stand Dezember 2026</p>
+      <p class="note" id="bestsNote"></p>
     </section>
 
     <section>
@@ -955,19 +990,9 @@
     const MARATHON = 42195;
     const DISTANCES = [400, 800, 1500, 3000, 5000, 10000, HALF_MARATHON, MARATHON];
 
-    // Pauls Bestzeiten laut ladv.de. Neue Bestzeit: hier Zeit, Ort und Jahr ändern.
-    const PERSONAL_BESTS = [
-      { name: "400 m", meters: 400, time: "0:51,53", place: "Lingen 2025" },
-      { name: "800 m", meters: 800, time: "1:53,82", place: "Oldenburg 2026" },
-      { name: "1500 m", meters: 1500, time: "3:58,48", place: "Edemissen 2026" },
-      { name: "3000 m", meters: 3000, time: "8:41,51", place: "Göttingen 2026" },
-      { name: "2000 m Hindernis", meters: 2000, time: "5:51,33", place: "U18-EM Rieti 2026", steeple: true },
-      { name: "5 km Straße", meters: 5000, time: "17:56", place: "Greene 2024" },
-      { name: "10 km Straße", meters: 10000, time: "36:43", place: "Uelzen 2026" }
-    ].map((pb) => {
-      const [min, sec] = pb.time.split(":");
-      return { ...pb, shown: pb.time.replace(/^0:/, ""), sec: Number(min) * 60 + Number(sec.replace(",", ".")) };
-    });
+    // Pauls Bestzeiten stehen in bestzeiten.json, die letzte Fassung bleibt für offline gespeichert
+    const BESTS_KEY = "pace_rechner_bestzeiten_v1";
+    let personalBests = [];
 
     const state = { secPerKm: 240, distance: 5000 };
     const $ = (id) => document.getElementById(id);
@@ -1190,7 +1215,7 @@
 
     // Vergleich mit der Bestzeit (Hindernis zählt nicht als flache Strecke)
     function renderDuel() {
-      const pb = PERSONAL_BESTS.find((p) => p.meters === state.distance && !p.steeple);
+      const pb = personalBests.find((p) => p.meters === state.distance && !p.steeple);
       $("duelBox").classList.toggle("hidden", !pb);
       if (!pb) return;
       const mine = timeFor(state.distance);
@@ -1213,19 +1238,70 @@
       $("lanePb").style.setProperty("--at", !same && diff < 0 ? behind : 1);
     }
 
-    PERSONAL_BESTS.forEach((pb) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "best";
-      btn.innerHTML = `<span><b>${pb.name}</b><small>${pb.place}, ${formatTime((pb.sec / pb.meters) * 1000)} /km</small></span><span class="num">${pb.shown}</span>`;
-      btn.addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
-        state.distance = pb.meters;
-        glideTo((pb.sec / pb.meters) * 1000);
+    // ---------- Bestzeiten ----------
+    function readBests(data) {
+      const list = data.bestzeiten.map((pb) => {
+        const [, min, sec] = /^(\d{1,2}):(\d{2}(?:,\d{1,2})?)$/.exec(pb.time);
+        if (!pb.name || !pb.place || !(pb.meters > 0)) throw new Error("Bestzeit unvollständig");
+        return { ...pb, shown: pb.time.replace(/^0:/, ""), sec: Number(min) * 60 + Number(sec.replace(",", ".")) };
       });
-      pb.button = btn;
-      $("bests").appendChild(btn);
+      const day = new Date(`${data.stand}T12:00:00`);
+      if (!list.length || Number.isNaN(day.getTime())) throw new Error("Bestzeiten unvollständig");
+      return { list, day };
+    }
+
+    function showBests(data) {
+      const { list, day } = readBests(data);
+      personalBests = list;
+      $("bestsNote").textContent = `Quelle: ladv.de, Stand ${day.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}`;
+      $("bests").replaceChildren(...list.map((pb) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "best";
+        btn.innerHTML = '<span><b></b><small></small></span><span class="num"></span>';
+        btn.querySelector("b").textContent = pb.name;
+        btn.querySelector("small").textContent = `${pb.place}, ${formatTime((pb.sec / pb.meters) * 1000)} /km`;
+        btn.querySelector(".num").textContent = pb.shown;
+        btn.addEventListener("click", () => {
+          window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+          state.distance = pb.meters;
+          glideTo((pb.sec / pb.meters) * 1000);
+        });
+        pb.button = btn;
+        return btn;
+      }));
+    }
+
+    // Holt die Datei frisch aus dem Netz. Ergebnis: neue oder verbesserte Bestzeiten
+    async function loadBests() {
+      const res = await fetch(`bestzeiten.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const before = new Map(personalBests.map((pb) => [pb.name, pb.sec]));
+      showBests(data);
+      try { localStorage.setItem(BESTS_KEY, JSON.stringify(data)); } catch (_) {}
+      render();
+      return before.size ? personalBests.filter((pb) => pb.sec !== before.get(pb.name)) : [];
+    }
+
+    $("reloadBtn").addEventListener("click", async () => {
+      const btn = $("reloadBtn");
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.classList.add("busy");
+      try {
+        const fresh = await loadBests();
+        showToast(fresh.length === 0 ? "Keine neuen Bestzeiten"
+          : fresh.length === 1 ? `Neue Bestzeit: ${fresh[0].name} in ${fresh[0].shown}`
+            : `${fresh.length} neue Bestzeiten`);
+      } catch (_) {
+        showToast(navigator.onLine ? "Laden hat nicht geklappt" : "Keine Internetverbindung");
+      }
+      btn.classList.remove("busy");
+      btn.disabled = false;
     });
+
+    try { showBests(JSON.parse(localStorage.getItem(BESTS_KEY))); } catch (_) {}
 
     // ---------- Schwung: Je schneller sich die Pace ändert, desto stärker kippt die Zahl ----------
     let restLean = 0;
@@ -1287,7 +1363,7 @@
       fillTimes($("splits"), splitDistances(state.distance), state.distance);
       fillTimes($("others"), [5000, 10000, HALF_MARATHON, MARATHON]);
       renderGoalSteps();
-      PERSONAL_BESTS.forEach((pb) => {
+      personalBests.forEach((pb) => {
         const active = pb.meters === state.distance && Math.abs(timeFor(pb.meters) - pb.sec) < 0.05;
         pb.button.setAttribute("aria-pressed", String(active));
       });
@@ -1568,6 +1644,14 @@
     }
 
     let toastTimer = null;
+    let okTimer = null;
+    function showToast(text) {
+      $("toast").textContent = text;
+      $("toast").classList.add("on");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toast").classList.remove("on"), 2200);
+    }
+
     $("copyBtn").addEventListener("click", async () => {
       const ok = await copyText([
         `${distanceLabel(state.distance)} in ${formatTime(timeFor(state.distance))}`,
@@ -1576,14 +1660,10 @@
         "Zwischenzeiten",
         ...splitDistances(state.distance).map((d, _, all) => `${distanceLabel(d, usesKm(all))}: ${formatTime(timeFor(d))}`)
       ].join("\n"));
-      $("toast").textContent = ok ? "Kopiert! Jetzt nur noch laufen." : "Kopieren nicht möglich";
-      $("toast").classList.add("on");
+      showToast(ok ? "Kopiert! Jetzt nur noch laufen." : "Kopieren nicht möglich");
       $("copyBtn").classList.toggle("ok", ok);
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        $("toast").classList.remove("on");
-        $("copyBtn").classList.remove("ok");
-      }, 2200);
+      clearTimeout(okTimer);
+      okTimer = setTimeout(() => $("copyBtn").classList.remove("ok"), 2200);
     });
 
     // ---------- Leiste beim Scrollen ----------
@@ -1621,6 +1701,7 @@
     }
 
     update();
+    loadBests().catch(() => {}); // beim Öffnen still auffrischen
   </script>
 </body>
 </html>

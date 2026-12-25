@@ -15,7 +15,7 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 - Direkte Eingabe auch für 400-m-Runde und km/h
 - Distanzen von 400 m bis Marathon und freie Eingabe der Strecke (50 m bis 50 km), immer sichtbar
 - Zwischenzeiten: bis 1000 m alle 100 m, unter 5 km alle 200 m, danach Kilometer, über 10 km alle 5 km
-- Pauls Bestzeiten mit Pace, antippbar, und Vergleich mit der aktuellen Zeit
+- Pauls Bestzeiten mit Pace, antippbar, per Knopf neu ladbar, und Vergleich mit der aktuellen Zeit
 - Zielzeiten für 5 km, 10 km, Halbmarathon und Marathon bei gleicher Pace
 - Sprüche passend zu Tempo und Distanz
 - Werte kopieren, letzte Eingabe merken, offline nutzen, als App installieren
@@ -26,6 +26,15 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 - **Android (Chrome):** Seite öffnen → „Als App installieren“ oder Menü → „App installieren“
 
 ## Entwicklung
+
+### Bestzeiten
+
+Die Bestzeiten stehen in `bestzeiten.json`. Der Workflow `bestzeiten.yml` gleicht sie jeden Morgen mit dem
+Profil auf ladv.de ab (`tools/bestzeiten.py`). Die Profiladresse steht im Actions-Secret `LADV_PROFIL_URL`,
+weil sie den vollen Namen enthält. Unter „Actions“ lässt sich der Abgleich auch von Hand starten.
+Der Knopf in der App lädt die aktuelle Fassung der Datei.
+
+### App
 
 Reine statische Seite ohne Build-Schritt: `index.html`, `manifest.webmanifest`, `sw.js`, `assets/`.
 Lokal testen: `python3 -m http.server` und http://localhost:8000 öffnen.
