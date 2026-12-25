@@ -29,5 +29,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Bestzeiten von ladv.de abgeglichen" -- bestzeiten.json
           git push
-          # Pushes aus einem Workflow stoßen GitHub Pages nicht von selbst an
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          # Pushes aus einem Workflow stoßen GitHub Pages nicht von selbst an.
+          # Nach dem Umzug zu Vercel ist Pages abgeschaltet, dann ist hier nichts zu tun.
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi

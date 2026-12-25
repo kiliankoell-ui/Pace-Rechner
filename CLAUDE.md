@@ -11,6 +11,8 @@
 - **Cache.** Bei jeder Änderung an App-Dateien `CACHE_VERSION` in `sw.js` erhöhen.
 - **Datenschutz.** Das Repo ist öffentlich und Paul minderjährig: nur Vorname, kein Nachname, kein Jahrgang,
   keine Profiladresse. Die Adresse steht nur im Actions-Secret `LADV_PROFIL_URL`.
+- **Zugang.** Zugangscodes stehen nur in der Vercel-Variable `ZUGANGSCODES`, nie im Repo. Neue Dateien sind durch
+  `middleware.js` von selbst geschützt, die Ausnahmeliste `OPEN` nicht erweitern.
 - Sprache der App: Deutsch, du-Form.
 - **Zielgerät iPhone 15**, als App installiert: 393 × 852, oben 59 px und unten 34 px Sicherheitsabstand.
   Der Rechner bis einschließlich 400-m-Runde und km/h muss dort ohne Scrollen über die untere Leiste passen.

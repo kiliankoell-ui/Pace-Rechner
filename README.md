@@ -33,6 +33,22 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 - **iPhone (Safari):** Seite öffnen → „Teilen“ → „Zum Home-Bildschirm“
 - **Android (Chrome):** Seite öffnen → „Als App installieren“ oder Menü → „App installieren“
 
+## Zugang nur mit Code (Vercel)
+
+Auf Vercel läuft `middleware.js` vor jeder Anfrage. Ohne gültigen Code erscheint nur ein neutrales Eingabefeld.
+Frei abrufbar bleiben allein App-Symbol und Startbild (nur Vereinslogo), weil iOS sie womöglich ohne Anmeldung lädt.
+GitHub Pages kennt diesen Schutz nicht: Dort und in einem öffentlichen Repo ist weiterhin alles sichtbar.
+
+1. Bei Vercel „Add New Project“ wählen und dieses Repo importieren, Einstellungen unverändert lassen.
+2. Codes erzeugen: `node tools/zugangscode.js Paul Max`
+3. Die Zeile als Umgebungsvariable `ZUGANGSCODES` eintragen (Production und Preview), dann neu deployen.
+4. Seite prüfen: ohne Code kommt nur das Eingabefeld.
+5. Erst danach GitHub Pages abschalten und das Repo auf privat stellen.
+
+Person sperren oder hinzufügen: `ZUGANGSCODES` ändern und neu deployen. Codes haben mindestens 12 Zeichen.
+Fehlt die Variable, kommt niemand hinein. Nie Codes ins Repo schreiben.
+Nach dem Umzug prüfen, ob Vercel auch die Commits des Bestzeiten-Abgleichs veröffentlicht.
+
 ## Entwicklung
 
 ### Bestzeiten
