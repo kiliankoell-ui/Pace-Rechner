@@ -1,6 +1,6 @@
 // Service Worker: macht die App offline nutzbar.
 // Bei Änderungen an App-Dateien CACHE_VERSION erhöhen.
-const CACHE_VERSION = "pace-rechner-v11";
+const CACHE_VERSION = "pace-rechner-v12";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -29,6 +29,9 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+
+  // Bestzeiten immer aus dem Netz, die App merkt sich die letzte Fassung selbst.
+  if (new URL(req.url).pathname.endsWith("/bestzeiten.json")) return;
 
   // Seite selbst: zuerst Netz (damit Updates ankommen), offline aus dem Cache.
   if (req.mode === "navigate") {
