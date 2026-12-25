@@ -11,6 +11,10 @@ const MIN_LENGTH = 12;
 // Darauf ist nur das Vereinslogo zu sehen.
 const OPEN = /^\/assets\/(apple-touch-icon|logo-192|logo-512|icon-maskable-512|start\/\d+x\d+-(hell|dunkel))\.png$/;
 
+// Der tägliche Abgleich schreibt die Bestzeiten auf den Branch main. Solange das Repo öffentlich ist,
+// kommen sie frisch von dort, sonst gilt die mit veröffentlichte Datei.
+const BESTS = "https://raw.githubusercontent.com/kiliankoell-ui/Pace-Rechner/main/bestzeiten.json";
+
 const PRIVATE = {
   "X-Robots-Tag": "noindex, nofollow, noarchive",
   "Referrer-Policy": "same-origin",
@@ -111,6 +115,94 @@ async function login(request) {
   });
 }
 
+async function freshBests() {
+  try {
+    const res = await fetch(BESTS, { signal: AbortSignal.timeout(2500) });
+    const data = res.ok ? await res.json() : null;
+    if (!data || !Array.isArray(data.bestzeiten) || !data.bestzeiten.length) return null;
+    return new Response(JSON.stringify(data), { headers: { ...PRIVATE, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+  } catch (_) {
+    return null;
+  }
+}
+
+// ---------- Bestzeiten aus einem öffentlichen ladv-Profil ----------
+const LADV_PROFILE = /^https:\/\/ladv\.de\/leistungsdatenbank\/athletenprofil\/(\d{1,9})\/([^/?#\s]{1,120}?)\.htm$/;
+const LADV_ENTRY = /<span class="badge[^"]*">([\s\S]*?)<\/span>\s*<h4>([\s\S]*?)<\/h4>\s*<div>([\s\S]*?),\s*den\s*\d\d\.\d\d\.(\d{4})/g;
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", auml: "ä", ouml: "ö", uuml: "ü", Auml: "Ä", Ouml: "Ö", Uuml: "Ü", szlig: "ß", eacute: "é" };
+
+const plain = (html) => html.replace(/<[^>]+>/g, " ")
+  .replace(/&(?:#(\d{1,6})|#x([0-9a-f]{1,5})|(\w+));/gi, (all, dec, hex, name) => (name ? ENTITIES[name] ?? all : String.fromCodePoint(Math.min(0x10ffff, parseInt(dec || hex, dec ? 10 : 16)))))
+  .replace(/\s+/g, " ").trim();
+
+// Für den Namensvergleich: ohne Akzente, Groß- und Kleinschreibung und Satzzeichen
+const words = (text) => text.toLowerCase().replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+
+// „1.500 m“, „5 km Straße“, „2.000 m Hindernis 0,838 m“, „Halbmarathon“. Hürden, Staffeln usw. zählen nicht.
+function readDiscipline(name) {
+  if (/^Halbmarathon( Straße)?$/i.test(name)) return { name: "Halbmarathon", meters: 21097.5 };
+  if (/^Marathon( Straße)?$/i.test(name)) return { name: "Marathon", meters: 42195 };
+  const track = /^(\d{1,2}\.?\d{3}|\d{2,3}) m( Hindernis\b.*)?$/.exec(name);
+  if (track) {
+    const meters = Number(track[1].replace(".", ""));
+    return track[2] ? { name: `${meters} m Hindernis`, meters, steeple: true } : { name: `${meters} m`, meters };
+  }
+  const road = /^(\d{1,2}(?:,\d{1,3})?) km( Straße)?$/.exec(name);
+  return road ? { name, meters: Math.round(Number(road[1].replace(",", ".")) * 1000) } : null;
+}
+
+export function readLadv(page) {
+  const [, rest = ""] = page.split("Persönliche Bestleistungen");
+  const best = new Map();
+  for (const [, mark, event, where, year] of rest.split("card-header")[0].matchAll(LADV_ENTRY)) {
+    const discipline = readDiscipline(plain(event));
+    let time = plain(mark);
+    if (/^\d{1,2},\d{1,2}$/.test(time)) time = `0:${time.padStart(5, "0")}`;
+    const parts = /^(?:(\d{1,2}):)?(\d{1,2}):(\d{2}(?:,\d{1,2})?)$/.exec(time);
+    if (!discipline || !parts || discipline.meters < 50 || discipline.meters > 50000) continue;
+    const sec = Number(parts[1] || 0) * 3600 + Number(parts[2]) * 60 + Number(parts[3].replace(",", "."));
+    const pace = (sec / discipline.meters) * 1000;
+    if (pace < 90 || pace > 1200) continue; // so weit reicht der Rechner
+    const old = best.get(discipline.name);
+    if (old && old.sec <= sec) continue;
+    const place = plain(where).replace(/\s*\(.*?\)|\/[A-Z]{3}$/g, "").trim() || "ladv.de";
+    best.set(discipline.name, { sec, entry: { ...discipline, time, place: `${place} ${year}` } });
+  }
+  return [...best.values()].map(({ entry }) => entry).sort((a, b) => a.meters - b.meters);
+}
+
+async function ladvBests(request) {
+  const answer = (body, status = 200) => new Response(JSON.stringify(body), {
+    status, headers: { ...PRIVATE, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+  });
+  let input = {};
+  try {
+    if (Number(request.headers.get("content-length") || 0) < 2000) input = (await request.json()) || {};
+  } catch (_) { /* unlesbare Eingabe gilt als falsche Adresse */ }
+  const profile = LADV_PROFILE.exec(String(input.profil || ""));
+  if (!profile) return answer({ fehler: "adresse" }, 400);
+  const [first, last] = [words(String(input.name || "")), words(String(input.last || ""))];
+  if (!first.length || !last.length) return answer({ fehler: "name" }, 400);
+  let page = "";
+  try {
+    const res = await fetch(profile[0], {
+      redirect: "error", signal: AbortSignal.timeout(12000),
+      headers: { "User-Agent": "Pace-Rechner Bestzeiten-Abgleich (auf Wunsch des Athleten)" }
+    });
+    if (!res.ok) return answer({ fehler: "laden" }, 502);
+    page = await res.text();
+  } catch (_) {
+    return answer({ fehler: "laden" }, 502);
+  }
+  // Der Titel der Seite nennt den Athleten
+  const title = words(plain((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(page) || [])[1] || ""));
+  if (![first[0], ...last].every((word) => title.includes(word))) return answer({ fehler: "name" }, 409);
+  const bestzeiten = readLadv(page);
+  if (!bestzeiten.length) return answer({ fehler: "leer" }, 404);
+  return answer({ stand: new Date().toISOString().slice(0, 10), bestzeiten });
+}
+
 export default async function middleware(request) {
   const { pathname } = new URL(request.url);
   const pass = (headers = {}) => new Response(null, { headers: { ...PRIVATE, ...headers, "x-middleware-next": "1" } });
@@ -122,6 +214,8 @@ export default async function middleware(request) {
   const page = (request.headers.get("accept") || "").includes("text/html");
   if (await isValid(proof)) {
     if (pathname === "/zugang") return new Response(null, { status: 303, headers: { ...PRIVATE, Location: "/" } });
+    if (pathname === "/profil-bestzeiten" && request.method === "POST") return ladvBests(request);
+    if (pathname === "/bestzeiten.json") return (await freshBests()) || pass();
     return pass(page ? { "Set-Cookie": cookieFor(proof) } : {});
   }
   if (page) return gate();

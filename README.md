@@ -15,9 +15,12 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 - Direkte Eingabe auch für 400-m-Runde und km/h
 - Distanzen von 400 m bis Marathon und freie Eingabe der Strecke (50 m bis 50 km), immer sichtbar
 - Zwischenzeiten: bis 1000 m alle 100 m, unter 5 km alle 200 m, danach Kilometer, über 10 km alle 5 km
-- Drei Bereiche, unten umschaltbar: „Rechner“, „Bestzeiten“ und „Hilfe“ (auf großen Bildschirmen nebeneinander)
+- Vier Bereiche, unten umschaltbar: „Rechner“, „Bestzeiten“, „Hilfe“ und „Profil“ (Symbol: eigenes Foto oder Anfangsbuchstaben) (auf großen Bildschirmen nebeneinander)
 - Zehntelsekunden bis 3000 m: Zielzeit, 400-m-Runde und Zwischenzeiten, Eingabe mit Komma
 - Pauls Bestzeiten mit Foto und Pace, antippbar, per Knopf neu ladbar, und Vergleich mit der aktuellen Zeit
+- Eigenes Profil für alle außer Paul, beim ersten Öffnen gefragt, später unter „Profil“, nur auf dem Gerät gespeichert:
+  Vor- und Nachname, Foto (Ausschnitt wählbar, wird grün eingefärbt, auch auf dem Bild zum Teilen),
+  Bestzeiten aus dem eigenen ladv-Profil und selbst eingetragene Bestzeiten für jede Strecke
 - Zielzeiten für 5 km, 10 km, Halbmarathon und Marathon bei gleicher Pace
 - Sprüche passend zu Tempo und Distanz
 - Neuigkeiten: nach einem Update einmal beim Öffnen, später über „Was ist neu?“ in der Hilfe
@@ -47,6 +50,9 @@ GitHub Pages kennt diesen Schutz nicht: Dort und in einem öffentlichen Repo ist
 
 Person sperren oder hinzufügen: `ZUGANGSCODES` ändern und neu deployen. Codes haben mindestens 12 Zeichen.
 Fehlt die Variable, kommt niemand hinein. Nie Codes ins Repo schreiben.
+Im Projekt steht unter „Ignored Build Step“ der Befehl `test ! -f middleware.js`: Eine Fassung ohne Zugangsschutz
+wird nie veröffentlicht. `middleware.js` liest auf Wunsch auch das ladv-Profil eines Freundes (Adresse einfügen, der Name
+muss passen) und speichert dabei nichts. Bis zum Umzug holt `middleware.js` die Bestzeiten bei jedem Aufruf vom Branch `main`.
 Nach dem Umzug prüfen, ob Vercel auch die Commits des Bestzeiten-Abgleichs veröffentlicht.
 
 ## Entwicklung
