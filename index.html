@@ -188,6 +188,30 @@
       opacity: 0.85;
     }
 
+    /* Dieselbe Pace in Sekunden */
+    .pace-sec {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      font-size: min(17px, 4.6vw);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .pace-sec .num {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .pace-sec svg {
+      width: 18px;
+      height: 18px;
+      opacity: 0.85;
+    }
+
     .quip {
       display: flex;
       align-items: flex-start;
@@ -369,10 +393,42 @@
       position: relative;
       display: flex;
       gap: 4px;
-      margin: 10px calc(var(--pad) * -1) 12px;
-      padding: 0 var(--pad);
+      flex: 1;
+      min-width: 0;
+      padding: 0 22px 0 var(--pad);
       overflow-x: auto;
       scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to left, transparent, #000 22px);
+      mask-image: linear-gradient(to left, transparent, #000 22px);
+    }
+
+    .distance {
+      display: flex;
+      margin: 10px 0 12px calc(var(--pad) * -1);
+    }
+
+    /* Eigene Strecke: immer sichtbar neben der Leiste */
+    .own {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 22px;
+      background: rgba(0, 0, 0, 0.17);
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .own svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .own[aria-pressed="true"] {
+      background: #ffffff;
+      color: #00702f;
     }
 
     .strip button {
@@ -403,7 +459,7 @@
 
     .values {
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr) minmax(0, 1.1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
 
@@ -823,6 +879,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.500 4 20z" /></svg>
       </span>
     </button>
+    <button type="button" class="pace-sec" data-edit="sec"><span class="num" id="outSec"></span> Sekunden pro Kilometer
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.500 4 20z" /></svg>
+    </button>
     <button type="button" class="quip" id="quip" title="Nächster Spruch"></button>
 
     <div class="dial">
@@ -833,14 +892,18 @@
 
     <div class="steps num" id="paceSteps" role="group" aria-label="Pace in Sekunden anpassen"></div>
 
-    <div class="strip" id="strip" role="group" aria-label="Distanz"><i class="pill" id="pill"></i></div>
+    <div class="distance">
+      <div class="strip" id="strip" role="group" aria-label="Distanz"><i class="pill" id="pill"></i></div>
+      <button type="button" class="own" id="ownBtn" data-edit="distance"><span id="ownLabel"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.500 4 20z" /></svg>
+      </button>
+    </div>
 
     <div class="values">
       <button type="button" class="value goal" data-edit="goal"><span id="goalLabel"></span><span class="num" id="outGoal"></span></button>
       <div class="steps goal-steps num" id="goalSteps" role="group" aria-label="Zielzeit anpassen"></div>
       <button type="button" class="value" data-edit="lap"><span>400-m-Runde</span><span class="num" id="outLap"></span></button>
       <button type="button" class="value" data-edit="kmh"><span>km/h</span><span class="num" id="outKmh"></span></button>
-      <button type="button" class="value" data-edit="sec"><span>Sek. pro km</span><span class="num" id="outSec"></span></button>
     </div>
   </header>
 
@@ -936,14 +999,12 @@
       return `${comma(m / 1000, m % 1000 ? 1 : 0)} km`;
     }
 
-    // Bis 1000 m alle 100 m, auf der Bahn Runden und volle Kilometer, danach Kilometer.
+    // Bis 1000 m alle 100 m, unter 5 km alle 200 m, danach jeden Kilometer, über 10 km alle 5 km.
     // Die gewählte Distanz ist immer dabei.
     function splitDistances(d) {
-      const steps = d <= 1000 ? [100] : d <= 3000 ? [400, 1000] : d <= 10000 ? [1000] : [5000];
+      const step = d <= 1000 ? 100 : d < 5000 ? 200 : d <= 10000 ? 1000 : 5000;
       const list = new Set([d]);
-      steps.forEach((step) => {
-        for (let m = step; d <= 1000 ? m <= 1000 : m < d; m += step) list.add(m);
-      });
+      for (let m = step; d <= 1000 ? m <= 1000 : m < d; m += step) list.add(m);
       return [...list].sort((x, y) => x - y);
     }
 
@@ -1040,13 +1101,12 @@
     });
 
     // ---------- Distanzleiste ----------
-    [...DISTANCES, null].forEach((d) => {
+    DISTANCES.forEach((d) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.textContent = d ? distanceLabel(d) : "Eigene";
-      if (d) btn.dataset.distance = d;
+      btn.textContent = distanceLabel(d);
+      btn.dataset.distance = d;
       btn.addEventListener("click", () => {
-        if (!d) return openPad("distance", btn);
         state.distance = d;
         update();
       });
@@ -1060,16 +1120,20 @@
       stripShown = state.distance;
       const own = !DISTANCES.includes(state.distance);
       const strip = $("strip");
+      $("ownLabel").textContent = own ? distanceLabel(state.distance) : "Eigene";
+      $("ownBtn").setAttribute("aria-pressed", String(own));
+      $("ownBtn").setAttribute("aria-label", own ? `Eigene Strecke: ${distanceLabel(state.distance)}, ändern` : "Eigene Strecke eingeben");
+      const fromOwn = $("pill").classList.contains("hidden");
+      $("pill").classList.toggle("hidden", own);
       strip.querySelectorAll("button").forEach((btn) => {
-        const active = btn.dataset.distance ? Number(btn.dataset.distance) === state.distance : own;
+        const active = Number(btn.dataset.distance) === state.distance;
         btn.setAttribute("aria-pressed", String(active));
-        if (!btn.dataset.distance) btn.textContent = own ? distanceLabel(state.distance) : "Eigene";
         if (active) {
           strip.scrollTo({
             left: btn.offsetLeft - (strip.clientWidth - btn.offsetWidth) / 2,
             behavior: first || calm.matches ? "auto" : "smooth"
           });
-          movePill(btn, !first && !calm.matches);
+          movePill(btn, !first && !fromOwn && !calm.matches);
         }
       });
     }
@@ -1097,13 +1161,16 @@
       ], { duration: 420 });
     }
 
-    const settlePill = () => movePill($("strip").querySelector('[aria-pressed="true"]'), false);
+    const settlePill = () => {
+      const btn = $("strip").querySelector('[aria-pressed="true"]');
+      if (btn) movePill(btn, false);
+    };
     window.addEventListener("resize", settlePill);
 
     // ---------- Auswertung ----------
-    // Reichen die Zeiten bis 5 km, stehen alle in Kilometern
+    // Ab 5 km stehen alle Zeiten in Kilometern
     function usesKm(distances) {
-      return distances.some((d) => d >= 4000);
+      return distances.some((d) => d >= 5000);
     }
 
     function fillTimes(el, distances, finish) {
