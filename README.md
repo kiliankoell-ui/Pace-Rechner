@@ -11,9 +11,10 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 
 - Pace einstellen: Rad ziehen, Sprungtasten ±1, ±5, ±10 Sekunden (Halten läuft weiter), direkte Eingabe
 - Zielzeit einstellen: Sprungtasten (bis 3000 m ±1, ±5, ±10 Sekunden, darüber ±0:10, ±1:00, ±5:00; Halten läuft weiter), direkte Eingabe
-- Direkte Eingabe auch für 400-m-Runde, km/h und Sekunden pro km
-- Distanzen von 400 m bis Marathon und eigene Strecke
-- Zwischenzeiten: bis 1000 m alle 100 m, bis 3000 m Runden und volle Kilometer, danach Kilometer
+- Pace in Minuten und in Sekunden pro km, beide groß sichtbar und direkt einstellbar
+- Direkte Eingabe auch für 400-m-Runde und km/h
+- Distanzen von 400 m bis Marathon und freie Eingabe der Strecke (50 m bis 50 km), immer sichtbar
+- Zwischenzeiten: bis 1000 m alle 100 m, unter 5 km alle 200 m, danach Kilometer, über 10 km alle 5 km
 - Pauls Bestzeiten mit Pace, antippbar, und Vergleich mit der aktuellen Zeit
 - Zielzeiten für 5 km, 10 km, Halbmarathon und Marathon bei gleicher Pace
 - Sprüche passend zu Tempo und Distanz
