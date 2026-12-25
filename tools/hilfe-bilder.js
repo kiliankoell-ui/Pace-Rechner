@@ -58,7 +58,7 @@ const OUT = path.join(__dirname, "..", "assets", "hilfe");
   }
 
   await set(5000, 1200);
-  await shot("bereiche", "#tabs", "#tabs", [["#tabs button:nth-child(1)", 0.24, 0.3], ["#tabs button:nth-child(2)", 0.24, 0.3], ["#tabs button:nth-child(3)", 0.24, 0.3]], 0);
+  await shot("bereiche", "#tabs", "#tabs", [["#tabs button:nth-child(1)", 0.24, 0.3], ["#tabs button:nth-child(2)", 0.24, 0.3], ["#tabs button:nth-child(3)", 0.24, 0.3]], 10);
   await shot("teilen", ".top", ".top", [["#shareBtn", 0.5, 1.2], ["#copyBtn", 0.5, 1.2]], 28);
   await set(800, 112.4);
   await shot("strecke", ".distance", ".distance", [["#strip [aria-pressed=true]", 0.02, 0.1], ["#ownBtn", 0.02, 0.1]]);

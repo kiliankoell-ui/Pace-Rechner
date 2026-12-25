@@ -23,6 +23,7 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 - Neuigkeiten: nach einem Update einmal beim Öffnen, später über „Was ist neu?“ in der Hilfe
 - Hilfe: Anleitung mit Bildern für alle Funktionen, „Zeig es mir“ springt zur Stelle in der App
 - Als Bild teilen: Zielzeit, Pace, Spruch und Zwischenzeiten im Vereinsgrün, mit Vorschau, teilen oder speichern
+- Fenster (Ziffernfeld, Teilen, Neuigkeiten) nach unten wegwischen
 - Werte kopieren, letzte Eingabe merken, offline nutzen, als App installieren
 
 ## Installieren
