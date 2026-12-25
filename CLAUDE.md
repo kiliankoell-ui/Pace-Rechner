@@ -4,6 +4,8 @@
   (`index.html`, neuester zuerst, `stand` muss steigen). Die App zeigt ihn beim ersten Öffnen nach dem Update
   einmal und erklärt, wo die Funktion sitzt und was man tippt. Kurz und in Alltagssprache.
   Reine Korrekturen und Design-Feinheiten bekommen keinen Eintrag.
+- **Hilfe aktuell halten.** Neue oder geänderte Funktionen auch in `HELP` (`index.html`) erklären und die Bilder mit
+  `tools/hilfe-bilder.js` neu machen. Die Nummern im Bild müssen zu den Schritten passen.
 - **Nichts verlieren.** Die Liste „Funktionen“ in der README muss nach jeder Änderung vollständig gelten.
   Neue Funktionen dort ergänzen.
 - **Cache.** Bei jeder Änderung an App-Dateien `CACHE_VERSION` in `sw.js` erhöhen.
