@@ -9,8 +9,9 @@
 - **Nichts verlieren.** Die Liste „Funktionen“ in der README muss nach jeder Änderung vollständig gelten.
   Neue Funktionen dort ergänzen.
 - **Cache.** Bei jeder Änderung an App-Dateien `CACHE_VERSION` in `sw.js` erhöhen.
+- **Für alle gleich.** Nichts in der App ist auf eine Person zugeschnitten: keine festen Namen, Fotos oder Bestzeiten.
 - **Datenschutz.** Das Repo ist öffentlich und Paul minderjährig: nur Vorname, kein Nachname, kein Jahrgang,
-  keine Profiladresse. Die Adresse steht nur im Actions-Secret `LADV_PROFIL_URL`.
+  keine Profiladresse. Die Adresse steht nur im Actions-Secret `LADV_PROFIL_URL` (für die alte App auf `main`).
 - **Zugang.** Zugangscodes stehen nur in der Vercel-Variable `ZUGANGSCODES`, nie im Repo. Neue Dateien sind durch
   `middleware.js` von selbst geschützt, die Ausnahmeliste `OPEN` nicht erweitern.
 - Sprache der App: Deutsch, du-Form.

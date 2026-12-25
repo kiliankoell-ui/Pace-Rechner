@@ -1,6 +1,6 @@
 // Zugangsschutz auf Vercel: Läuft vor jeder Anfrage. Ohne gültigen Code gibt es nur die Eingabeseite.
 // Die Codes stehen in der Umgebungsvariable ZUGANGSCODES, nie im Repo, zum Beispiel:
-//   Paul: ABCD-EFGH-JKLM, Max: NPQR-STUV-WXYZ
+//   Max: ABCD-EFGH-JKLM, Lena: NPQR-STUV-WXYZ
 // Einen Code entfernen und neu deployen sperrt genau diese Person.
 
 const COOKIE = "zugang";
@@ -10,10 +10,6 @@ const MIN_LENGTH = 12;
 // iOS holt Symbol und Startbild beim Hinzufügen zum Home-Bildschirm womöglich ohne Cookie.
 // Darauf ist nur das Vereinslogo zu sehen.
 const OPEN = /^\/assets\/(apple-touch-icon|logo-192|logo-512|icon-maskable-512|start\/\d+x\d+-(hell|dunkel))\.png$/;
-
-// Der tägliche Abgleich schreibt die Bestzeiten auf den Branch main. Solange das Repo öffentlich ist,
-// kommen sie frisch von dort, sonst gilt die mit veröffentlichte Datei.
-const BESTS = "https://raw.githubusercontent.com/kiliankoell-ui/Pace-Rechner/main/bestzeiten.json";
 
 const PRIVATE = {
   "X-Robots-Tag": "noindex, nofollow, noarchive",
@@ -30,11 +26,8 @@ const clean = (code) => String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
 function readCodes() {
   return (process.env.ZUGANGSCODES || "")
     .split(/[,;\n]/)
-    .map((entry) => {
-      const cut = entry.lastIndexOf(":");
-      return { name: entry.slice(0, Math.max(cut, 0)).trim().toLowerCase(), code: clean(entry.slice(cut + 1)) };
-    })
-    .filter(({ code }) => code.length >= MIN_LENGTH); // zu kurze Codes gelten nicht
+    .map((entry) => clean(entry.slice(entry.lastIndexOf(":") + 1)))
+    .filter((code) => code.length >= MIN_LENGTH); // zu kurze Codes gelten nicht
 }
 
 // Im Cookie steht nie der Code selbst, nur ein daraus berechneter Nachweis
@@ -52,25 +45,15 @@ function same(a, b) {
   return diff === 0;
 }
 
-// Wem der Code gehört, null bei ungültigem Nachweis
-async function findPerson(proof) {
-  let person = null;
-  for (const entry of readCodes()) {
-    if (same(proof, await proofOf(entry.code))) person = entry;
+async function isValid(proof) {
+  let ok = false;
+  for (const code of readCodes()) {
+    if (same(proof, await proofOf(code))) ok = true;
   }
-  return person;
+  return ok;
 }
 
 const cookieFor = (proof) => `${COOKIE}=${proof}; Path=/; Max-Age=${MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
-
-// Für die Seite lesbar: Bei Pauls Code zeigt sie gleich sein Profil. Schützt nichts, ist nur Bedienhilfe.
-const whoCookie = (person) => `wer=${person.name === "paul" ? "paul" : ""}; Path=/; Max-Age=${person.name === "paul" ? MAX_AGE : 0}; Secure; SameSite=Lax`;
-
-const setCookies = (response, person, proof) => {
-  response.headers.append("Set-Cookie", cookieFor(proof));
-  response.headers.append("Set-Cookie", whoCookie(person));
-  return response;
-};
 
 function readCookie(request) {
   const found = (request.headers.get("cookie") || "").match(new RegExp(`(?:^|;\\s*)${COOKIE}=([0-9a-f]{64})(?:;|$)`));
@@ -121,26 +104,14 @@ async function login(request) {
     if (Number(request.headers.get("content-length") || 0) < 2000) code = clean((await request.formData()).get("code") || "");
   } catch (_) { /* unlesbare Eingabe zählt als falscher Code */ }
   const proof = code ? await proofOf(code) : "";
-  const person = await findPerson(proof);
-  if (!person) {
+  if (!(await isValid(proof))) {
     await new Promise((done) => setTimeout(done, 800)); // bremst Ausprobieren
     return gate("Der Code stimmt nicht. Prüf ihn und versuch es noch mal.");
   }
-  return setCookies(new Response(null, {
+  return new Response(null, {
     status: 303,
-    headers: { ...PRIVATE, Location: "/", "Cache-Control": "no-store" }
-  }), person, proof);
-}
-
-async function freshBests() {
-  try {
-    const res = await fetch(BESTS, { signal: AbortSignal.timeout(2500) });
-    const data = res.ok ? await res.json() : null;
-    if (!data || !Array.isArray(data.bestzeiten) || !data.bestzeiten.length) return null;
-    return new Response(JSON.stringify(data), { headers: { ...PRIVATE, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
-  } catch (_) {
-    return null;
-  }
+    headers: { ...PRIVATE, Location: "/", "Set-Cookie": cookieFor(proof), "Cache-Control": "no-store" }
+  });
 }
 
 // ---------- Bestzeiten aus einem öffentlichen ladv-Profil ----------
@@ -286,20 +257,18 @@ async function ladvBests(request) {
 
 export default async function middleware(request) {
   const { pathname } = new URL(request.url);
-  const pass = () => new Response(null, { headers: { ...PRIVATE, "x-middleware-next": "1" } });
+  const pass = (headers = {}) => new Response(null, { headers: { ...PRIVATE, ...headers, "x-middleware-next": "1" } });
 
   if (OPEN.test(pathname)) return pass();
   if (pathname === "/zugang" && request.method === "POST") return login(request);
 
   const proof = readCookie(request);
   const page = (request.headers.get("accept") || "").includes("text/html");
-  const person = await findPerson(proof);
-  if (person) {
+  if (await isValid(proof)) {
     if (pathname === "/zugang") return new Response(null, { status: 303, headers: { ...PRIVATE, Location: "/" } });
     if (pathname === "/profil-suche" && request.method === "POST") return ladvSearch(request);
     if (pathname === "/profil-bestzeiten" && request.method === "POST") return ladvBests(request);
-    if (pathname === "/bestzeiten.json") return (await freshBests()) || pass();
-    return page ? setCookies(pass(), person, proof) : pass();
+    return pass(page ? { "Set-Cookie": cookieFor(proof) } : {});
   }
   if (page) return gate();
   return new Response("Kein Zugang", { status: 401, headers: { ...PRIVATE, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });

@@ -21,8 +21,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Pace-Rechner" />
-  <title>Pauls Pace-Rechner, Eintracht Hildesheim</title>
-  <meta name="description" content="Pace, Zielzeit und Zwischenzeiten berechnen und mit Pauls Bestzeiten vergleichen." />
+  <title>Pace-Rechner, Eintracht Hildesheim</title>
+  <meta name="description" content="Pace, Zielzeit und Zwischenzeiten berechnen und mit deinen Bestzeiten vergleichen." />
   <style>
     @font-face {
       font-family: "Archivo";
@@ -1087,15 +1087,15 @@
       color: var(--accent);
     }
 
-    /* Pauls Jubelfoto, in Vereinsgrün eingefärbt, als Titelbild der Bestzeiten */
+    /* Titelbild der Bestzeiten: das eigene Foto, ohne Foto bleibt die Fläche grün */
     .bests-head.photo {
       align-items: flex-end;
-      aspect-ratio: 1000 / 720;
+      min-height: calc(116px + env(safe-area-inset-top));
       max-height: 380px;
       width: 100%;
       padding: 18px 16px 16px 20px;
       border-radius: 26px;
-      background: linear-gradient(to top, rgba(0, 66, 31, 0.85), rgba(0, 66, 31, 0) 50%), var(--green) url("assets/paul.webp") 50% 0 / cover no-repeat;
+      background: var(--green);
       color: #ffffff;
     }
 
@@ -1108,14 +1108,7 @@
       outline-color: var(--lime);
     }
 
-    /* Das Foto zeigt Paul. Andere sehen ihr eigenes Bild, ohne Bild bleibt die Fläche grün */
-    body.guest .bests-head.photo {
-      aspect-ratio: auto;
-      min-height: calc(116px + env(safe-area-inset-top));
-      background: var(--green);
-    }
-
-    body.guest.has-photo .bests-head.photo {
+    body.has-photo .bests-head.photo {
       aspect-ratio: 1000 / 760;
       background: linear-gradient(to top, rgba(0, 66, 31, 0.85), rgba(0, 66, 31, 0) 50%), var(--green) var(--photo) 50% 0 / cover no-repeat;
     }
@@ -1248,7 +1241,6 @@
       color: var(--soft);
     }
 
-    #whoPaul,
     #wipeBtn,
     #padDelete {
       margin-top: 4px;
@@ -1500,8 +1492,9 @@
       background-image: var(--photo);
     }
 
-    body:not(.guest) .avatar {
-      background: var(--green) url("assets/paul.webp") 66% 24% / 230% auto no-repeat;
+    /* Noch kein Name eingetragen */
+    body:not(.has-photo) .avatar:empty {
+      background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Ccircle cx='12' cy='9' r='4'/%3E%3Cpath d='M4.500 21a7.500 7.500 0 0 1 15 0z'/%3E%3C/svg%3E") 50% 50% / 100% no-repeat;
     }
 
     .tabs .avatar {
@@ -1648,7 +1641,6 @@
       .bests-head.photo {
         width: auto;
         margin: 0 -20px;
-        aspect-ratio: 1000 / 760;
         max-height: none;
         border-radius: 0 0 30px 30px;
       }
@@ -1711,7 +1703,7 @@
   <header class="dash" id="dash">
     <div class="top">
       <img src="assets/logo-192.png" width="36" height="36" alt="Eintracht Hildesheim" />
-      <h1 id="appTitle">Pauls Pace-Rechner</h1>
+      <h1 id="appTitle">Pace-Rechner</h1>
       <button type="button" class="icon-btn" id="shareBtn" aria-label="Als Bild teilen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.500 7.500L12 3l4.500 4.500" /><path d="M8 11H6.500a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H16" /></svg>
       </button>
@@ -1763,7 +1755,7 @@
 
     <section class="bests-view">
       <div class="bests-head photo">
-        <h2 id="bestsTitle">Pauls Bestzeiten</h2>
+        <h2 id="bestsTitle">Deine Bestzeiten</h2>
         <button type="button" class="reload" id="reloadBtn" aria-label="Bestzeiten neu laden">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800" /><path d="M20.500 3v4.500H16" /></svg>
         </button>
@@ -1791,7 +1783,7 @@
     <section class="profile-view">
       <div class="profile-head">
         <span class="avatar" data-avatar aria-hidden="true"></span>
-        <h2 id="profileName">Paul</h2>
+        <h2 id="profileName">Dein Profil</h2>
       </div>
       <button type="button" class="news-again group" id="whoAgain">Name und Foto ändern<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6l6 6-6 6" /></svg></button>
       <button type="button" class="news-again group" id="whoSource">ladv.de<span id="profileSource"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6l6 6-6 6" /></svg></button>
@@ -1876,7 +1868,6 @@
       <div class="group" id="whoList"></div>
       <button type="button" class="done" id="whoNone">Keins davon</button>
     </div>
-    <button type="button" class="done" id="whoPaul">Zurück zu Pauls Profil</button>
   </dialog>
 
   <dialog id="privacy" aria-labelledby="privacyTitle">
@@ -1919,8 +1910,6 @@
     const MARATHON = 42195;
     const DISTANCES = [400, 800, 1500, 3000, 5000, 10000, HALF_MARATHON, MARATHON];
 
-    // Pauls Bestzeiten stehen in bestzeiten.json, die letzte Fassung bleibt für offline gespeichert
-    const BESTS_KEY = "pace_rechner_bestzeiten_v1";
     const BEST_TIME = /^(?:(\d{1,2}):)?(\d{1,2}):(\d{2}(?:,\d{1,2})?)$/;
     let personalBests = [];
 
@@ -1937,23 +1926,18 @@
     } catch (_) {}
 
     // ---------- Wer benutzt die App? ----------
-    // Paul sieht seine Zeiten aus bestzeiten.json. Alle anderen haben Name, Foto, ladv-Profil und
-    // eigene Bestzeiten. Das bleibt alles auf dem Gerät.
+    // Name, Foto, ladv-Profil und eigene Bestzeiten. Das bleibt alles auf dem Gerät.
     const PROFILE_KEY = "pace_rechner_profil_v1";
     const PHOTO_KEY = "pace_rechner_foto_v1";
     const LADV_PROFILE = /ladv\.de\/leistungsdatenbank\/athletenprofil\/(\d{1,9})\/([^/?#\s]{1,120}?)\.html?/i;
     // bests: selbst eingetragen [{ meters, time }], ladv: Adresse, ladvData: zuletzt geladene Zeiten
-    // Der Server erkennt Paul an seinem Zugangscode, alle anderen sehen nur ihr eigenes Profil
-    const isPaul = /(?:^|;\s*)wer=paul(?:;|$)/.test(document.cookie);
-    const profile = { chosen: isPaul, paul: true, name: "", last: "", bests: [], ladv: "", ladvData: null, photo: "" };
+    const profile = { name: "", last: "", bests: [], ladv: "", ladvData: null, photo: "" };
     try {
       const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
       if (saved) {
         const text = (value, max) => (typeof value === "string" ? value.slice(0, max) : "");
         profile.name = text(saved.name, 16);
         profile.last = text(saved.last, 30);
-        profile.paul = saved.paul === true || !profile.name;
-        profile.chosen = saved.paul === true || Boolean(profile.name);
         if (Array.isArray(saved.bests)) profile.bests = saved.bests.filter((b) => b && b.meters >= 50 && b.meters <= 50000 && BEST_TIME.test(b.time));
         if (LADV_PROFILE.test(saved.ladv)) {
           profile.ladv = saved.ladv;
@@ -1965,9 +1949,9 @@
     } catch (_) {}
 
     function saveProfile() {
-      const { paul, name, last, bests, ladv, ladvData } = profile;
+      const { name, last, bests, ladv, ladvData } = profile;
       try {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify({ paul, name, last, bests, ladv, ladvData }));
+        localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, last, bests, ladv, ladvData }));
         if (profile.photo) localStorage.setItem(PHOTO_KEY, profile.photo);
         else localStorage.removeItem(PHOTO_KEY);
         return true;
@@ -2305,13 +2289,6 @@
       return pb.button;
     }
 
-    function showBests(data) {
-      const { list, day } = readBests(data);
-      personalBests = list;
-      $("bestsNote").textContent = `Quelle: ladv.de, Stand ${germanDay(day)}`;
-      $("bests").replaceChildren(...list.map(knownBest));
-    }
-
     const germanDay = (day) => day.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
 
     // Zeiten von ladv.de und selbst eingetragene, je Strecke gilt die schnellere.
@@ -2393,52 +2370,36 @@
 
     // Name, Foto und Bestzeiten passend zur Person
     function showProfile() {
-      const owner = profile.paul ? "Pauls" : /[sßxz]$/i.test(profile.name) ? `${profile.name}’` : `${profile.name}s`;
-      $("appTitle").textContent = `${owner} Pace-Rechner`;
-      $("bestsTitle").textContent = `${owner} Bestzeiten`;
-      const letters = [profile.name, profile.last].map((part) => [...part][0] || "").join("").toUpperCase();
-      document.querySelectorAll("[data-avatar]").forEach((el) => { el.textContent = profile.paul || profile.photo ? "" : letters; });
-      $("profileName").textContent = profile.paul ? "Paul" : `${profile.name} ${profile.last}`.trim();
-      $("profileSource").textContent = profile.ladv ? "verbunden" : "nicht verbunden";
-      $("whoSource").classList.toggle("hidden", profile.paul);
-      document.title = `${owner} Pace-Rechner, Eintracht Hildesheim`;
-      document.body.classList.toggle("guest", !profile.paul);
-      $("reloadBtn").classList.toggle("hidden", !profile.paul && !profile.ladv);
-      document.body.classList.toggle("has-photo", !profile.paul && Boolean(profile.photo));
-      document.body.style.setProperty("--photo", profile.photo ? `url("${profile.photo}")` : "none");
-      if (!profile.paul) return showOwnBests();
-      personalBests = [];
-      $("bests").replaceChildren();
-      $("bestsNote").textContent = "";
-      try { showBests(JSON.parse(localStorage.getItem(BESTS_KEY))); } catch (_) {}
+      const { name, last, photo, ladv } = profile;
+      const owner = !name ? "" : /[sßxz]$/i.test(name) ? `${name}’` : `${name}s`;
+      const title = `${owner} Pace-Rechner`.trim();
+      $("appTitle").textContent = title;
+      $("bestsTitle").textContent = `${owner || "Deine"} Bestzeiten`;
+      const letters = [name, last].map((part) => [...part][0] || "").join("").toUpperCase();
+      document.querySelectorAll("[data-avatar]").forEach((el) => { el.textContent = photo ? "" : letters; });
+      $("profileName").textContent = `${name} ${last}`.trim() || "Dein Profil";
+      $("profileSource").textContent = ladv ? "verbunden" : "nicht verbunden";
+      document.title = `${title}, Eintracht Hildesheim`;
+      $("reloadBtn").classList.toggle("hidden", !ladv);
+      document.body.classList.toggle("has-photo", Boolean(photo));
+      document.body.style.setProperty("--photo", photo ? `url("${photo}")` : "none");
+      showOwnBests();
     }
 
-    // Holt die Datei frisch aus dem Netz. Ergebnis: neue oder verbesserte Bestzeiten
-    // Von selbst fragt die App ein ladv-Profil höchstens alle 12 Stunden ab, der Knopf lädt immer
+    // Lädt das ladv-Profil neu. Ergebnis: neue oder verbesserte Bestzeiten.
+    // Von selbst fragt die App höchstens alle 12 Stunden nach, der Knopf lädt immer
     async function loadBests(button = false) {
-      const { paul, ladv } = profile;
-      if (!paul && !ladv) return [];
+      const { ladv } = profile;
+      if (!ladv) return [];
       const age = Date.now() - Number(profile.ladvData?.geladen);
-      if (!paul && !button && age >= 0 && age < 12 * 60 * 60 * 1000) return [];
+      if (!button && age >= 0 && age < 12 * 60 * 60 * 1000) return [];
       const key = (pb) => pb.name + (pb.own ? " eigene" : "");
       const before = new Map(personalBests.map((pb) => [key(pb), pb.sec]));
-      let data;
-      if (paul) {
-        const res = await fetch(`bestzeiten.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        data = await res.json();
-      } else {
-        data = await fetchLadv(ladv, profile.name, profile.last);
-      }
-      if (profile.paul !== paul || profile.ladv !== ladv) return []; // inzwischen gewechselt
-      if (paul) {
-        showBests(data);
-        try { localStorage.setItem(BESTS_KEY, JSON.stringify(data)); } catch (_) {}
-      } else {
-        profile.ladvData = data;
-        saveProfile();
-        showOwnBests();
-      }
+      const data = await fetchLadv(ladv, profile.name, profile.last);
+      if (profile.ladv !== ladv) return []; // inzwischen gewechselt
+      profile.ladvData = data;
+      saveProfile();
+      showOwnBests();
       render();
       return before.size ? personalBests.filter((pb) => pb.sec !== before.get(key(pb))) : [];
     }
@@ -2984,7 +2945,7 @@
         steps: ["Zu diesen Zeiten musst du an den Marken vorbeikommen. Je nach Strecke stehen sie alle 100 m, 200 m, 1 km oder 5 km.", "Die grüne Zeit ist das Ziel.", "So lange bräuchtest du mit derselben Pace für andere Strecken."]
       },
       {
-        title: "Bestzeiten und Vergleich", images: [["bestzeiten", 393, 746]], show: ["bests", ".bests"],
+        title: "Bestzeiten und Vergleich", images: [["bestzeiten", 393, 565]], show: ["bests", ".best-row"],
         steps: ["Lädt die Bestzeiten von ladv.de neu. Beim Öffnen macht die App das regelmäßig von selbst.", "Der Vergleich zeigt, wer zuerst im Ziel wäre: deine eingestellte Zeit oder die Bestzeit. Er erscheint nur, wenn es für die Strecke eine Bestzeit gibt.", "Tippe eine Bestzeit an, dann stellt sich der Rechner darauf ein."]
       },
       {
@@ -3122,7 +3083,7 @@
       const marks = splitDistances(distance).filter((d) => d <= distance);
       const inKm = usesKm(marks);
       const splits = marks.map((d) => [distanceLabel(d, inKm), formatRace(timeFor(d))]);
-      const [logo, photo] = await Promise.all([loadImage("assets/logo-512.png"), profile.paul || profile.photo ? loadImage(profile.paul ? "assets/paul.webp" : profile.photo).catch(() => null) : null, document.fonts.load(imgFont(100, 800)), document.fonts.load(imgFont(100, 600))]);
+      const [logo, photo] = await Promise.all([loadImage("assets/logo-512.png"), profile.photo ? loadImage(profile.photo).catch(() => null) : null, document.fonts.load(imgFont(100, 800)), document.fonts.load(imgFont(100, 600))]);
 
       const canvas = document.createElement("canvas");
       canvas.width = IMG_W;
@@ -3319,7 +3280,7 @@
           { look: "185 Sek.", title: "Pace in Sekunden", text: "Steht jetzt groß unter der Pace. Antippen, um sie zu ändern." },
           { look: "+1", title: "Tasten gedrückt halten", text: "Die Sprungtasten laufen weiter, solange du drückst." },
           { look: "1800 m", title: "Mehr Zwischenzeiten", text: "Zwischen 1000 m und 5 km jetzt alle 200 Meter." },
-          { look: "reload", title: "Bestzeiten neu laden", text: "Runder Knopf auf dem Foto bei „Bestzeiten“. Neue Zeiten von ladv.de kommen jeden Morgen." }
+          { look: "reload", title: "Bestzeiten neu laden", text: "Runder Knopf auf dem Foto bei „Bestzeiten“. Er holt neue Zeiten von ladv.de." }
         ]
       }
     ];
@@ -3360,7 +3321,7 @@
     // Foto: x, y und zoom beschreiben den Ausschnitt, x und y von 0 (links, oben) bis 1
     // keep: schon gespeichertes Foto, sein Ausschnitt ist fest
     const crop = { img: null, x: 0.5, y: 0.3, zoom: 1, keep: "" };
-    const GREENS = [[0, 66, 31], [0, 122, 58], [79, 196, 134]]; // dunkel, mittel, hell wie bei Pauls Foto
+    const GREENS = [[0, 66, 31], [0, 122, 58], [79, 196, 134]]; // dunkel, mittel, hell
 
     function drawCrop() {
       const canvas = $("photoCrop");
@@ -3463,7 +3424,6 @@
     function showPick(list) {
       $("whoTitle").textContent = list ? "Bist du das?" : "Dein Profil";
       $("whoForm").classList.toggle("hidden", Boolean(list));
-      $("whoPaul").classList.toggle("hidden", Boolean(list) || !isPaul || profile.paul);
       $("whoPick").classList.toggle("hidden", !list);
       $("whoList").replaceChildren(...(list || []).map(({ profil, name, verein }) => {
         const btn = document.createElement("button");
@@ -3488,7 +3448,7 @@
       showPick(null);
       // Neu gesucht wird bei geändertem Namen oder über die Zeile „ladv.de“
       const again = e && e.currentTarget === $("whoSource") && !profile.ladv;
-      searched = again || profile.paul ? "" : `${profile.name} ${profile.last}`;
+      searched = again ? "" : `${profile.name} ${profile.last}`;
       $("whoLink").classList.toggle("hidden", !profile.ladv);
       $("whoName").value = profile.name;
       $("whoLast").value = profile.last;
@@ -3506,7 +3466,7 @@
     }
 
     function chooseWho(changes) {
-      Object.assign(profile, { chosen: true }, changes);
+      Object.assign(profile, changes);
       if (!saveProfile()) showToast("Speichern hat nicht geklappt");
       showProfile();
       render();
@@ -3531,10 +3491,6 @@
 
     $("whoAgain").addEventListener("click", openWho);
     $("whoSource").addEventListener("click", openWho);
-    $("whoPaul").addEventListener("click", () => {
-      chooseWho({ paul: true });
-      loadBests().catch(() => {});
-    });
     // Zeigt auf dem Knopf, was gerade läuft
     function whoBusy(text) {
       $("whoDone").disabled = Boolean(text);
@@ -3585,13 +3541,13 @@
       $("whoError").classList.add("hidden");
       if (!name) return whoError("Trag deinen Vornamen ein.", $("whoName"));
       // Neuer Name: die alte Adresse gehört nicht mehr dazu
-      const renamed = !profile.paul && (name !== profile.name || last !== profile.last);
+      const renamed = name !== profile.name || last !== profile.last;
       const wanted = address && renamed && address === profile.ladv ? "" : address;
       if (!wanted && last && searched !== `${name} ${last}`) {
         $("whoLadv").value = "";
         return searchLadv(name, last);
       }
-      const changes = { paul: false, name, last, ladv: "", ladvData: null };
+      const changes = { name, last, ladv: "", ladvData: null };
       if (address) {
         if (!last) return whoError("Für die Bestzeiten braucht die App auch deinen Nachnamen.", $("whoLast"));
         const found = LADV_PROFILE.exec(address);
@@ -3633,7 +3589,7 @@
     $("wipeBtn").addEventListener("click", () => {
       if (!$("wipeBtn").dataset.sure) return askWipe(true);
       try {
-        [STORAGE_KEY, BESTS_KEY, PROFILE_KEY, PHOTO_KEY, NEWS_KEY].forEach((key) => localStorage.removeItem(key));
+        [STORAGE_KEY, PROFILE_KEY, PHOTO_KEY, NEWS_KEY].forEach((key) => localStorage.removeItem(key));
       } catch (_) {}
       location.reload();
     });
@@ -3667,7 +3623,7 @@
 
     update();
     loadBests().catch(() => {}); // beim Öffnen still auffrischen
-    if (profile.chosen) showUnseenNews();
+    if (profile.name) showUnseenNews();
     else {
       $("who").addEventListener("close", showUnseenNews, { once: true });
       openWho();

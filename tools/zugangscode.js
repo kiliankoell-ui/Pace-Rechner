@@ -1,4 +1,4 @@
-// Erzeugt neue Zugangscodes: node tools/zugangscode.js Paul Max
+// Erzeugt neue Zugangscodes: node tools/zugangscode.js Max Lena
 // Die Ausgabe gehört in die Umgebungsvariable ZUGANGSCODES bei Vercel, nie ins Repo.
 const { randomInt } = require("crypto");
 

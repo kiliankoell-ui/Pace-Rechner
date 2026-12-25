@@ -12,7 +12,14 @@ const OUT = path.join(__dirname, "..", "assets", "hilfe");
   const context = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: "reduce" });
   await context.addInitScript(() => {
     localStorage.setItem("pace_rechner_neuigkeiten_v1", "9999");
-    if (!localStorage.getItem("pace_rechner_profil_v1")) localStorage.setItem("pace_rechner_profil_v1", '{"paul":true}');
+    if (!localStorage.getItem("pace_rechner_profil_v1")) localStorage.setItem("pace_rechner_profil_v1", JSON.stringify({
+      name: "Max", last: "Muster", ladv: "https://ladv.de/leistungsdatenbank/athletenprofil/1/Max-Muster.htm",
+      ladvData: { stand: "2026-12-25", geladen: Date.now(), bestzeiten: [
+        { name: "400 m", meters: 400, time: "0:52,40", place: "Celle 2026" },
+        { name: "800 m", meters: 800, time: "1:55,10", place: "Göttingen 2026" },
+        { name: "1500 m", meters: 1500, time: "4:02,30", place: "Lingen 2025" }
+      ] }
+    }));
     navigator.canShare = () => true;
   });
   const page = await context.newPage();
@@ -84,7 +91,7 @@ const OUT = path.join(__dirname, "..", "assets", "hilfe");
   await set(800, 112.4);
   await page.click('#tabs [data-view="bests"]');
   await page.waitForTimeout(300);
-  await shot("bestzeiten", ".bests-head", ".best:nth-child(2)", [["#reloadBtn", 0, 0], [".duel", 0.6, 0.5], [".best:nth-child(2) b", 0.42, 0.45]], 0);
+  await shot("bestzeiten", ".bests-head", ".best-row:nth-child(2)", [["#reloadBtn", 0, 0], [".duel", 0.6, 0.5], [".best-row:nth-child(2) b", 0.42, 0.45]], 0);
 
   // Eigenes Profil mit erfundenem Namen
   await page.evaluate(() => localStorage.setItem("pace_rechner_profil_v1", JSON.stringify({ name: "Max", last: "Muster", bests: [{ meters: 400, time: "0:58,20" }, { meters: 800, time: "2:09,45" }] })));

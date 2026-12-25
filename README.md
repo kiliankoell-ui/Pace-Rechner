@@ -17,9 +17,8 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 - Zwischenzeiten: bis 1000 m alle 100 m, unter 5 km alle 200 m, danach Kilometer, über 10 km alle 5 km
 - Vier Bereiche, unten umschaltbar: „Rechner“, „Bestzeiten“, „Hilfe“ und „Profil“ (Symbol: eigenes Foto oder Anfangsbuchstaben) (auf großen Bildschirmen nebeneinander)
 - Zehntelsekunden bis 3000 m: Zielzeit, 400-m-Runde und Zwischenzeiten, Eingabe mit Komma
-- Pauls Bestzeiten mit Foto und Pace, antippbar, per Knopf neu ladbar, und Vergleich mit der aktuellen Zeit
-- Paul wird an seinem Zugangscode erkannt (Name „Paul“ in `ZUGANGSCODES`) und sieht gleich sein Profil
-- Eigenes Profil für alle anderen, beim ersten Öffnen gefragt, später unter „Profil“, nur auf dem Gerät gespeichert:
+- Eigene Bestzeiten mit Foto und Pace, antippbar, per Knopf neu ladbar, und Vergleich mit der aktuellen Zeit
+- Für alle gleich: eigenes Profil, beim ersten Öffnen gefragt, später unter „Profil“, nur auf dem Gerät gespeichert:
   Vor- und Nachname, Foto (Ausschnitt wählbar, wird grün eingefärbt, auch auf dem Bild zum Teilen),
   Bestzeiten aus dem eigenen ladv-Profil (Suche über den Namen oder Adresse einfügen) und selbst eingetragene Bestzeiten für jede Strecke
 - Datenschutz unter „Profil“: was mit den Daten passiert, und alle Daten auf dem Gerät löschen
@@ -45,7 +44,7 @@ Frei abrufbar bleiben allein App-Symbol und Startbild (nur Vereinslogo), weil iO
 GitHub Pages kennt diesen Schutz nicht: Dort und in einem öffentlichen Repo ist weiterhin alles sichtbar.
 
 1. Bei Vercel „Add New Project“ wählen und dieses Repo importieren, Einstellungen unverändert lassen.
-2. Codes erzeugen: `node tools/zugangscode.js Paul Max`
+2. Codes erzeugen: `node tools/zugangscode.js Max Lena`
 3. Die Zeile als Umgebungsvariable `ZUGANGSCODES` eintragen (Production und Preview), dann neu deployen.
 4. Seite prüfen: ohne Code kommt nur das Eingabefeld.
 5. Erst danach GitHub Pages abschalten und das Repo auf privat stellen.
@@ -53,19 +52,11 @@ GitHub Pages kennt diesen Schutz nicht: Dort und in einem öffentlichen Repo ist
 Person sperren oder hinzufügen: `ZUGANGSCODES` ändern und neu deployen. Codes haben mindestens 12 Zeichen.
 Fehlt die Variable, kommt niemand hinein. Nie Codes ins Repo schreiben.
 Im Projekt steht unter „Ignored Build Step“ der Befehl `test ! -f middleware.js`: Eine Fassung ohne Zugangsschutz
-wird nie veröffentlicht. `middleware.js` sucht auf Wunsch das ladv-Profil eines Freundes über den Suchdienst Tavily (Schlüssel in der
+wird nie veröffentlicht. `middleware.js` sucht auf Wunsch das ladv-Profil einer Person über den Suchdienst Tavily (Schlüssel in der
 Vercel-Variable `TAVILY_API_KEY`, ohne ihn bleibt das Einfügen der Adresse) und liest es (der Name
-muss passen) und speichert dabei nichts. Bis zum Umzug holt `middleware.js` die Bestzeiten bei jedem Aufruf vom Branch `main`.
-Nach dem Umzug prüfen, ob Vercel auch die Commits des Bestzeiten-Abgleichs veröffentlicht.
+muss passen) und speichert dabei nichts.
 
 ## Entwicklung
-
-### Bestzeiten
-
-Die Bestzeiten stehen in `bestzeiten.json`. Der Workflow `bestzeiten.yml` gleicht sie jeden Morgen mit dem
-Profil auf ladv.de ab (`tools/bestzeiten.py`). Die Profiladresse steht im Actions-Secret `LADV_PROFIL_URL`,
-weil sie den vollen Namen enthält. Unter „Actions“ lässt sich der Abgleich auch von Hand starten.
-Der Knopf in der App lädt die aktuelle Fassung der Datei.
 
 ### App
 
