@@ -23,6 +23,8 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 - Neuigkeiten: nach einem Update einmal beim Öffnen, später über „Was ist neu?“ in der Hilfe
 - Hilfe: Anleitung mit Bildern für alle Funktionen, „Zeig es mir“ springt zur Stelle in der App
 - Als Bild teilen: Zielzeit, Pace, Spruch und Zwischenzeiten im Vereinsgrün, mit Vorschau, teilen oder speichern
+- Beim Scrollen in Bestzeiten und Hilfe wandert der Titel in eine Leiste oben, Antippen führt nach oben
+- Startbild in Vereinsgrün mit Logo beim Öffnen vom Home-Bildschirm
 - Fenster (Ziffernfeld, Teilen, Neuigkeiten) nach unten wegwischen
 - Werte kopieren, letzte Eingabe merken, offline nutzen, als App installieren
 
@@ -41,6 +43,8 @@ weil sie den vollen Namen enthält. Unter „Actions“ lässt sich der Abgleich
 Der Knopf in der App lädt die aktuelle Fassung der Datei.
 
 ### App
+
+Startbilder fürs iPhone neu machen: `node tools/startbild.js`.
 
 Bilder der Hilfe neu machen: `node tools/hilfe-bilder.js` (braucht Playwright und einen laufenden Server auf Port 8000).
 

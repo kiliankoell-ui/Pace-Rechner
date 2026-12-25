@@ -83,6 +83,6 @@ const OUT = path.join(__dirname, "..", "assets", "hilfe");
   await set(800, 112.4);
   await page.click('#tabs [data-view="bests"]');
   await page.waitForTimeout(300);
-  await shot("bestzeiten", ".bests-head", ".best:nth-child(2)", [["#reloadBtn", 0, 0], [".duel", 0.6, 0.5], [".best:nth-child(2) .num", -0.2, 0.5]], 0);
+  await shot("bestzeiten", ".bests-head", ".best:nth-child(2)", [["#reloadBtn", 0, 0], [".duel", 0.6, 0.5], [".best:nth-child(2) b", 0.42, 0.45]], 0);
   await browser.close();
 })().catch((e) => { console.error(e); process.exit(1); });
