@@ -60,6 +60,9 @@ wird nie veröffentlicht. `middleware.js` sucht auf Wunsch das ladv-Profil einer
 Vercel-Variable `TAVILY_API_KEY`, ohne ihn bleibt das Einfügen der Adresse) und liest es (der Name
 muss passen) und speichert dabei nichts.
 
+**Kosten der Suche:** Tavily gibt 1000 kostenlose Punkte im Monat, eine Suche kostet 2 bis 4. Vor jeder Suche fragt `middleware.js`
+den Verbrauch ab und sucht ab 900 Punkten bis zum Monatswechsel nicht mehr. Im Tavily-Konto „Pay-as-you-go“ ausgeschaltet lassen.
+
 **Profile auf dem Server:** `middleware.js` legt je Code eine Datei im nicht öffentlichen Vercel Blob Store
 `pace-rechner-profile` (Frankfurt) ab, Zugriff über `BLOB_READ_WRITE_TOKEN`. Inhalt verschlüsselt, Schlüssel und Dateiname
 kommen aus dem Code. Deshalb gilt: jede Person braucht einen eigenen Code. Bekommt jemand einen neuen Code, lädt das alte Gerät

@@ -195,6 +195,25 @@ function ladvHits(results, first, family) {
   return [...found.values()];
 }
 
+// Kostenlos sind 1000 Tavily-Punkte im Monat, eine Suche hier kostet 2 bis 4. Bei 900 ist Schluss,
+// auch wenn im Tavily-Konto ein größerer oder bezahlter Tarif eingestellt ist.
+const TAVILY_STOP = 900;
+
+async function searchAllowed(headers) {
+  try {
+    const res = await fetch("https://api.tavily.com/usage", { headers, cache: "no-store", signal: AbortSignal.timeout(5000) });
+    if (!res.ok) throw new Error(`Status ${res.status}`);
+    const { account, key } = await res.json();
+    const used = Math.max(Number(account?.plan_usage) || 0, Number(key?.usage) || 0) + (Number(account?.paygo_usage) || 0);
+    console.log(`Tavily: ${used} von ${TAVILY_STOP} Punkten verbraucht`);
+    return used + 4 <= TAVILY_STOP;
+  } catch (err) {
+    // Der Stand ist nur 10-mal in 10 Minuten abrufbar. Die 100 Punkte Abstand fangen das auf.
+    console.error(`Tavily-Verbrauch unbekannt: ${err.message}`);
+    return true;
+  }
+}
+
 // Sucht ladv-Profile zu Vor- und Nachname über den Suchdienst Tavily. Die Auswahl trifft der Nutzer.
 async function ladvSearch(request) {
   const input = await readInput(request);
@@ -203,6 +222,8 @@ async function ladvSearch(request) {
   const [first, family] = [words(name), words(last)];
   if (!first.length || !family.length) return answer({ fehler: "name" }, 400);
   if (!process.env.TAVILY_API_KEY) return answer({ fehler: "suche" }, 503);
+  const auth = { Authorization: `Bearer ${process.env.TAVILY_API_KEY.trim()}` };
+  if (!(await searchAllowed(auth))) return answer({ fehler: "kontingent" }, 429);
   // Erst nur auf ladv.de, dann im ganzen Web. „basic“ fand im Test keine Profile.
   const tries = [
     { query: `${name} ${last} Athletenprofil Persönliche Bestleistungen`, include_domains: ["ladv.de"], search_depth: "advanced" },
@@ -213,7 +234,7 @@ async function ladvSearch(request) {
     try {
       const res = await fetch("https://api.tavily.com/search", {
         method: "POST", signal: AbortSignal.timeout(8000),
-        headers: { Authorization: `Bearer ${process.env.TAVILY_API_KEY.trim()}`, "Content-Type": "application/json" },
+        headers: { ...auth, "Content-Type": "application/json" },
         body: JSON.stringify({ ...attempt, max_results: 20 })
       });
       if (!res.ok) {

@@ -3638,6 +3638,7 @@
       name: "Der Name passt nicht zu diesem Profil. Prüf Vorname, Nachname und Adresse.",
       keins: "Die App hat kein passendes Profil gefunden. Füg die Adresse ein oder speichere ohne.",
       suche: "Die Suche klappt gerade nicht. Füg die Adresse ein oder speichere ohne.",
+      kontingent: "Für diesen Monat sind alle kostenlosen Suchen verbraucht. Füg die Adresse ein oder speichere ohne.",
       adresse: "Das ist keine Profiladresse. Sie enthält „ladv.de/leistungsdatenbank/athletenprofil“.",
       leer: "In diesem Profil stehen keine Laufzeiten. Lass das Feld leer und trag sie selbst ein.",
       laden: "Das Profil lässt sich gerade nicht laden. Versuch es später oder lass das Feld leer."
@@ -3670,6 +3671,7 @@
       searched = `${name} ${last}`;
       whoBusy("Dein Profil wird gesucht …");
       let list = null;
+      let reason = "suche";
       try {
         const res = await fetch("profil-suche", {
           method: "POST", cache: "no-store",
@@ -3677,10 +3679,11 @@
           body: JSON.stringify({ name, last })
         });
         if (res.ok) list = (await res.json()).profile.filter((hit) => LADV_PROFILE.test(hit.profil));
+        else if (res.status === 429) reason = "kontingent";
       } catch (_) {}
       whoBusy("");
       if (!$("who").open || run !== whoRun) return; // inzwischen geschlossen
-      if (!list) askLink("suche");
+      if (!list) askLink(reason);
       else if (!list.length) askLink("keins");
       else showPick(list);
     }
@@ -4019,7 +4022,7 @@
     // ---------- Neue Version ----------
     // Muss gleich CACHE_VERSION in sw.js sein. Beim Öffnen lädt die App von selbst die neueste Fassung.
     // Bleibt sie länger offen, vergleicht sie hier und bietet das Update an.
-    const APP_VERSION = "pace-rechner-v28";
+    const APP_VERSION = "pace-rechner-v29";
     let versionTime = Date.now();
 
     async function checkVersion() {
