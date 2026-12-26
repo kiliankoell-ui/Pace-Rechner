@@ -21,6 +21,7 @@ const PRIVATE = {
   "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 };
 
+const isTest = (request) => /-test\./.test(new URL(request.url).hostname);
 const clean = (code) => String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
 
 function readCodes() {
@@ -63,7 +64,7 @@ function readCookie(request) {
   return found ? found[1] : "";
 }
 
-function gate(message = "") {
+function gate(message = "", test = false) {
   return new Response(`<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -89,7 +90,7 @@ button { width: 100%; height: 54px; margin-top: 12px; border: 0; border-radius: 
 </head>
 <body>
 <form method="post" action="/zugang">
-<label for="code">Zugangscode</label>
+<label for="code">Zugangscode${test ? " (Testversion)" : ""}</label>
 ${message ? `<p class="error" id="info" role="alert">${message}</p>` : `<p id="info">Gib den Code ein, den du bekommen hast.</p>`}
 <input id="code" name="code" required maxlength="60" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="info">
 <button>Weiter</button>
@@ -109,7 +110,7 @@ async function login(request) {
   const proof = code ? await proofOf(code) : "";
   if (!(await isValid(proof))) {
     await new Promise((done) => setTimeout(done, 800)); // bremst Ausprobieren
-    return gate("Der Code stimmt nicht. Prüf ihn und versuch es noch mal.");
+    return gate("Der Code stimmt nicht. Prüf ihn und versuch es noch mal.", isTest(request));
   }
   return new Response(null, {
     status: 303,
@@ -363,8 +364,13 @@ export default async function middleware(request) {
     if (pathname === "/profil-suche" && request.method === "POST") return ladvSearch(request);
     if (pathname === "/profil-bestzeiten" && request.method === "POST") return ladvBests(request);
     if (pathname === "/profil" && request.method === "POST") return profileStore(request, proof);
+    if (pathname === "/abmelden" && request.method === "POST") {
+      const res = answer({ ok: true });
+      res.headers.set("Set-Cookie", `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);
+      return res;
+    }
     return pass(page ? { "Set-Cookie": cookieFor(proof) } : {});
   }
-  if (page) return gate();
+  if (page) return gate("", isTest(request));
   return new Response("Kein Zugang", { status: 401, headers: { ...PRIVATE, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 }

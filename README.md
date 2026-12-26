@@ -23,9 +23,11 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
   Bestzeiten aus dem eigenen ladv-Profil (Suche über den Namen oder Adresse einfügen) und selbst eingetragene Bestzeiten für jede Strecke
 - Auf allen Geräten: gleiches Profil auf jedem Gerät mit demselben Code (Name, Foto, ladv-Profil, eigene Bestzeiten),
   verschlüsselt auf dem Server, abschaltbar unter „Profil“; Änderungen von zwei Geräten werden zusammengeführt
+- Abmelden unter „Profil“: zurück zur Eingabe des Codes, das Profil verschwindet von diesem Gerät
 - Datenschutz unter „Profil“: was mit den Daten passiert, und alle Daten auf Gerät und Server löschen
 - Zielzeiten für 5 km, 10 km, Halbmarathon und Marathon bei gleicher Pace
 - Sprüche passend zu Tempo und Distanz
+- Neue Version: ist die App beim Erscheinen offen, meldet ein Feld oben „Neue Version verfügbar“ mit „Jetzt updaten“
 - Neuigkeiten: nach einem Update einmal beim Öffnen, später über „Was ist neu?“ in der Hilfe
 - Hilfe: Anleitung mit Bildern für alle Funktionen, „Zeig es mir“ springt zur Stelle in der App
 - Als Bild teilen: Zielzeit, Pace, Spruch und Zwischenzeiten im Vereinsgrün, mit Vorschau, teilen oder speichern
@@ -64,6 +66,20 @@ kommen aus dem Code. Deshalb gilt: jede Person braucht einen eigenen Code. Bekom
 das Profil unter dem neuen Code wieder hoch. Die Datei zum alten Code bleibt liegen und ist ohne ihn nicht zuzuordnen: vor dem
 Sperren in der App „Auf allen Geräten“ ausschalten, dann ist sie weg.
 
+## Testversion und produktive App
+
+| | Adresse | Vercel-Projekt | Speicher für Profile |
+|---|---|---|---|
+| Produktiv | https://pace-rechner-beta.vercel.app | `pace-rechner` | `pace-rechner-profile` |
+| Test | https://pace-rechner-test.vercel.app | `pace-rechner-test` | `pace-rechner-test-profile` |
+
+Beide haben eigene Codes (`ZUGANGSCODES` im jeweiligen Projekt) und teilen keine Daten. Die Testversion zeigt oben „Test“.
+
+1. Entwickeln, lokal testen, pushen. Ein Push deployt nichts, weder Test noch produktiv.
+2. Den Stand auf die Testversion deployen und dort prüfen.
+3. Erst nach Freigabe durch den Inhaber genau diesen Commit im Projekt `pace-rechner` deployen.
+4. Geht etwas schief: bei Vercel auf die vorige Fassung zurückstellen („Instant Rollback“).
+
 ## Entwicklung
 
 ### App
@@ -74,4 +90,4 @@ Bilder der Hilfe neu machen: `node tools/hilfe-bilder.js` (braucht Playwright un
 
 Reine statische Seite ohne Build-Schritt: `index.html`, `manifest.webmanifest`, `sw.js`, `assets/`.
 Lokal testen: `python3 -m http.server` und http://localhost:8000 öffnen.
-Bei Änderungen an App-Dateien `CACHE_VERSION` in `sw.js` erhöhen, damit installierte Apps das Update laden.
+Bei Änderungen an App-Dateien `CACHE_VERSION` in `sw.js` und `APP_VERSION` in `index.html` gleich erhöhen, damit installierte Apps das Update laden.

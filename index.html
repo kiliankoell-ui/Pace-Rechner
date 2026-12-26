@@ -182,6 +182,17 @@
       font: 600 17px/1.2 var(--text);
     }
 
+    /* Nur auf der Testadresse sichtbar */
+    .is-test .top h1::before {
+      content: "Test";
+      margin-right: 8px;
+      padding: 2px 9px;
+      border-radius: 10px;
+      background: #c3e234;
+      color: #00421f;
+      font-size: 13px;
+    }
+
     .icon-btn {
       display: grid;
       place-items: center;
@@ -983,6 +994,7 @@
       animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
     }
 
+    #leaveTitle:focus,
     #whoseTitle:focus,
     #privacyTitle:focus {
       outline: none;
@@ -1242,11 +1254,13 @@
       color: var(--soft);
     }
 
+    #leaveText,
     #whoseText {
       margin: 8px 0 18px;
       color: var(--soft);
     }
 
+    #leaveCancel,
     #whoseMine,
     #wipeBtn,
     #padDelete {
@@ -1432,6 +1446,58 @@
     .toast.on {
       opacity: 1;
       transform: translate(-50%, 0);
+    }
+
+    /* ---------- Neue Version verfügbar ---------- */
+    .update {
+      position: fixed;
+      inset: calc(env(safe-area-inset-top) + 8px) 12px auto;
+      z-index: 7;
+      display: flex;
+      align-items: center;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 8px 4px 8px 16px;
+      border-radius: 22px;
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+      animation: update-in 0.4s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    @keyframes update-in {
+      from { transform: translateY(-120px); }
+    }
+
+    .update p {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    #updateNow {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 22px;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    #updateLater {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      color: var(--soft);
+    }
+
+    #updateLater svg {
+      width: 18px;
+      height: 18px;
     }
 
     /* ---------- Zwei Bereiche: Rechner und Bestzeiten ---------- */
@@ -1826,6 +1892,7 @@
       <button type="button" class="news-again group switch" id="syncBtn" role="switch" aria-checked="true" aria-describedby="syncNote">Auf allen Geräten<i></i></button>
       <p class="note" id="syncNote"></p>
       <button type="button" class="news-again group" id="privacyBtn">Datenschutz<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6l6 6-6 6" /></svg></button>
+      <button type="button" class="news-again group" id="leaveBtn">Abmelden</button>
     </section>
 
     <section class="help-view">
@@ -1926,6 +1993,19 @@
     <button type="button" class="done" id="wipeBtn">Alle Daten löschen</button>
   </dialog>
 
+  <div class="update hidden" id="update" role="status">
+    <p>Neue Version verfügbar</p>
+    <button type="button" id="updateNow">Jetzt updaten</button>
+    <button type="button" id="updateLater" aria-label="Später"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  </div>
+
+  <dialog id="leave" aria-labelledby="leaveTitle">
+    <h2 id="leaveTitle" tabindex="-1" autofocus>Abmelden?</h2>
+    <p class="hint" id="leaveText"></p>
+    <button type="button" class="done" id="leaveDone">Abmelden</button>
+    <button type="button" class="done" id="leaveCancel">Abbrechen</button>
+  </dialog>
+
   <dialog id="whose" aria-labelledby="whoseTitle">
     <h2 id="whoseTitle" tabindex="-1" autofocus>Welches Profil gilt?</h2>
     <p class="hint" id="whoseText"></p>
@@ -1970,6 +2050,12 @@
       if (saved && Number.isFinite(saved.secPerKm)) state.secPerKm = clamp(saved.secPerKm, SEC_MIN, SEC_MAX);
       if (saved && Number.isFinite(saved.distance)) state.distance = clamp(saved.distance, 50, 50000);
     } catch (_) {}
+
+    // Testversion kenntlich machen, auch als Name auf dem Home-Bildschirm
+    if (/-test\./.test(location.hostname)) {
+      document.documentElement.classList.add("is-test");
+      document.querySelector('meta[name="apple-mobile-web-app-title"]').content = "Pace-Test";
+    }
 
     // ---------- Wer benutzt die App? ----------
     // Name, Foto, ladv-Profil und eigene Bestzeiten. Gespeichert auf dem Gerät und, wenn der Abgleich an ist, unter dem Code.
@@ -3003,7 +3089,7 @@
       },
       {
         title: "Dein Profil", images: [["profil", 393, 494], ["eigene", 393, 275]], show: ["profile", "#whoAgain"],
-        steps: ["Trag Vor- und Nachnamen ein. Dein Vorname steht dann über dem Rechner und deinen Bestzeiten.", "Wähl ein Foto. Zieh es mit dem Finger zurecht, der Regler vergrößert es. Es steht über deinen Bestzeiten und auf dem Bild zum Teilen.", "Tippe auf „Speichern“. Die App sucht dein Profil auf ladv.de. Tippe darauf, wenn du es bist, dann lädt sie deine Bestzeiten. Findet sie nichts, kannst du die Adresse deines Profils einfügen.", "Fehlt eine Zeit? Tippe auf „Eintragen“. Der Stift ändert oder löscht sie wieder.", "Später änderst du alles unten bei „Profil“. Ist dort „Auf allen Geräten“ an, erscheint dein Profil überall, wo du deinen Code eingibst. Gib den Code nicht weiter. Unter „Datenschutz“ steht, was mit deinen Daten passiert, und du kannst alles löschen."]
+        steps: ["Trag Vor- und Nachnamen ein. Dein Vorname steht dann über dem Rechner und deinen Bestzeiten.", "Wähl ein Foto. Zieh es mit dem Finger zurecht, der Regler vergrößert es. Es steht über deinen Bestzeiten und auf dem Bild zum Teilen.", "Tippe auf „Speichern“. Die App sucht dein Profil auf ladv.de. Tippe darauf, wenn du es bist, dann lädt sie deine Bestzeiten. Findet sie nichts, kannst du die Adresse deines Profils einfügen.", "Fehlt eine Zeit? Tippe auf „Eintragen“. Der Stift ändert oder löscht sie wieder.", "Später änderst du alles unten bei „Profil“. Ist dort „Auf allen Geräten“ an, erscheint dein Profil überall, wo du deinen Code eingibst. Gib den Code nicht weiter. „Abmelden“ führt zurück zur Eingabe des Codes. Unter „Datenschutz“ steht, was mit deinen Daten passiert, und du kannst alles löschen."]
       },
       {
         title: "Teilen und kopieren", images: [["teilen", 393, 84], ["bild", 393, 669]], show: ["calc", "#shareBtn"],
@@ -3011,7 +3097,7 @@
       },
       {
         title: "Als App aufs Handy", images: [],
-        steps: ["iPhone: Öffne die Seite in Safari, tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Android: Tippe im Menü von Chrome auf „App installieren“.", "Danach startet der Rechner wie jede andere App und geht auch ohne Internet. Deine letzte Eingabe merkt er sich."]
+        steps: ["iPhone: Öffne die Seite in Safari, tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Android: Tippe im Menü von Chrome auf „App installieren“.", "Danach startet der Rechner wie jede andere App und geht auch ohne Internet. Deine letzte Eingabe merkt er sich.", "Erscheint oben „Neue Version verfügbar“, tippe auf „Jetzt updaten“. Deine Daten bleiben erhalten."]
       }
     ];
 
@@ -3283,6 +3369,18 @@
     // (zwei am selben Tag: 2026-12-25b). Jeder sieht nur, was seit dem letzten Öffnen dazukam.
     // look: kurzer Text oder "reload"/"share" für das Symbol, so wie es in der App aussieht.
     const NEWS = [
+      {
+        stand: "2026-12-26c",
+        items: [
+          { look: "Update", title: "Neue Versionen", text: "Gibt es eine neue Version, erscheint oben ein Feld. Tippe auf „Jetzt updaten“. Deine Daten bleiben erhalten." }
+        ]
+      },
+      {
+        stand: "2026-12-26b",
+        items: [
+          { look: "Profil", title: "Abmelden", text: "Tippe unten auf „Profil“ und dann auf „Abmelden“. Du kommst zurück zur Eingabe des Codes, und dein Profil verschwindet von diesem Gerät." }
+        ]
+      },
       {
         stand: "2026-12-26",
         items: [
@@ -3820,6 +3918,44 @@
       $("syncBtn").disabled = false;
     });
 
+    // ---------- Abmelden: zurück zur Eingabe des Codes, das Profil verschwindet von diesem Gerät ----------
+    const isStored = () => sync.on && Boolean(sync.konto);
+    function showLeave() {
+      $("leaveText").textContent = !profile.name ? "Danach brauchst du wieder deinen Code."
+        : isStored() ? "Dein Profil bleibt unter deinem Code gespeichert. Gibst du ihn wieder ein, ist alles da."
+          : "Dein Profil ist nur auf diesem Gerät gespeichert und wird beim Abmelden gelöscht. Um es zu behalten, schalte vorher „Auf allen Geräten“ ein.";
+    }
+
+    $("leaveBtn").addEventListener("click", () => {
+      showLeave();
+      $("leave").showModal();
+    });
+    $("leaveCancel").addEventListener("click", () => slideAway($("leave")));
+    $("leave").addEventListener("click", (e) => { if (e.target === $("leave")) slideAway($("leave")); });
+    $("leaveDone").addEventListener("click", async () => {
+      const btn = $("leaveDone");
+      const stored = isStored();
+      btn.disabled = true;
+      try {
+        // Erst sichern, was der Server noch nicht hat
+        if (stored) {
+          await syncNow();
+          if (!isStored()) return showLeave(); // woanders ausgeschaltet: neu fragen
+          if (sync.dirty) throw new Error("ablage");
+        }
+        const res = await fetch("abmelden", { method: "POST", cache: "no-store" });
+        if (!res.ok && res.status !== 401) throw new Error("abmelden");
+        [STORAGE_KEY, PROFILE_KEY, PHOTO_KEY, SYNC_KEY].forEach((key) => localStorage.removeItem(key));
+        if ("caches" in window) await Promise.all((await caches.keys()).map((key) => caches.delete(key))).catch(() => {});
+        location.reload();
+      } catch (_) {
+        slideAway($("leave"));
+        showToast(SYNC_FAILED());
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     // Beim Zurückkehren zur App nachsehen, ob ein anderes Gerät etwas geändert hat
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && Date.now() - syncTime > 10000) syncNow();
@@ -3879,6 +4015,42 @@
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     if (isIOS && !isStandalone) $("iosInstallHint").classList.remove("hidden");
+
+    // ---------- Neue Version ----------
+    // Muss gleich CACHE_VERSION in sw.js sein. Beim Öffnen lädt die App von selbst die neueste Fassung.
+    // Bleibt sie länger offen, vergleicht sie hier und bietet das Update an.
+    const APP_VERSION = "pace-rechner-v28";
+    let versionTime = Date.now();
+
+    async function checkVersion() {
+      versionTime = Date.now();
+      try {
+        const res = await fetch("sw.js", { cache: "no-store" });
+        const found = res.ok && /CACHE_VERSION = "([\w-]+)"/.exec(await res.text());
+        if (found && found[1] !== APP_VERSION) $("update").classList.remove("hidden");
+      } catch (_) {} // offline: beim nächsten Mal
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && Date.now() - versionTime > 60 * 1000) checkVersion();
+    });
+    setInterval(checkVersion, 60 * 60 * 1000);
+    window.addEventListener("online", checkVersion);
+    $("updateLater").addEventListener("click", () => $("update").classList.add("hidden"));
+    $("updateNow").addEventListener("click", async () => {
+      if (!navigator.onLine) return showToast("Keine Internetverbindung");
+      $("updateNow").disabled = true;
+      $("updateNow").textContent = "Lädt …";
+      // Erst die neuen Dateien holen, dann neu laden, höchstens 8 Sekunden warten
+      const sw = navigator.serviceWorker;
+      if (sw && sw.controller) {
+        const ready = new Promise((done) => sw.addEventListener("controllerchange", done, { once: true }));
+        const known = await sw.getRegistration().catch(() => null);
+        const fresh = known && await known.update().catch(() => null);
+        if (fresh && (fresh.installing || fresh.waiting)) await Promise.race([ready, new Promise((done) => setTimeout(done, 8000))]);
+      }
+      location.reload();
+    });
 
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {
