@@ -17,11 +17,17 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 - Zwischenzeiten: bis 1000 m alle 100 m, unter 5 km alle 200 m, danach Kilometer, über 10 km alle 5 km
 - Vier Bereiche, unten umschaltbar: „Rechner“, „Bestzeiten“, „Hilfe“ und „Profil“ (Symbol: eigenes Foto oder Anfangsbuchstaben) (auf großen Bildschirmen nebeneinander)
 - Zehntelsekunden bis 3000 m: Zielzeit, 400-m-Runde und Zwischenzeiten, Eingabe mit Komma
+- Renneinteilung über den Zwischenzeiten: gleichmäßig, hinten schneller oder vorne schneller, mit Zeit für beide Hälften, auch im Bild und beim Kopieren
+- Schätzung für Strecken ohne Bestzeit (und als Ansporn, wenn sie schneller ist als die Bestzeit), antippbar
+- Wunschzeit je Strecke: was noch fehlt, auch pro Runde oder Kilometer, und Rechner darauf einstellen
+- Frühere Zeiten je Strecke: alte Bestzeiten merkt sich die App selbst, ältere nachtragen, löschen, Verbesserung insgesamt
+- Nächster Wettkampf: Name, Datum, Strecke, Zielzeit, Tage bis dahin auch im Rechner, Antippen stellt alles ein
+- Trainingstempo: locker, zügig, schnell, geschätzt aus der Bestzeit, die 5 km am nächsten liegt (ab 800 m), antippbar
 - Eigene Bestzeiten mit Foto und Pace, antippbar, per Knopf neu ladbar, und Vergleich mit der aktuellen Zeit
 - Für alle gleich: eigenes Profil, beim ersten Öffnen gefragt, später unter „Profil“:
   Vor- und Nachname, Foto (Ausschnitt wählbar, wird grün eingefärbt, auch auf dem Bild zum Teilen),
   Bestzeiten aus dem eigenen ladv-Profil (Suche über den Namen oder Adresse einfügen) und selbst eingetragene Bestzeiten für jede Strecke
-- Auf allen Geräten: gleiches Profil auf jedem Gerät mit demselben Code (Name, Foto, ladv-Profil, eigene Bestzeiten),
+- Auf allen Geräten: gleiches Profil auf jedem Gerät mit demselben Code (Name, Foto, ladv-Profil, eigene Bestzeiten, frühere Zeiten, Wunschzeiten, Wettkampf),
   verschlüsselt auf dem Server, abschaltbar unter „Profil“; Änderungen von zwei Geräten werden zusammengeführt
 - Abmelden unter „Profil“: zurück zur Eingabe des Codes, das Profil verschwindet von diesem Gerät
 - Datenschutz unter „Profil“: was mit den Daten passiert, und alle Daten auf Gerät und Server löschen

@@ -304,13 +304,20 @@ function readProfile(input) {
   if (!input || typeof input !== "object" || !Array.isArray(input.bests) || input.bests.length > 300) return null;
   const text = (value, max) => (typeof value === "string" ? value.slice(0, max) : "");
   const moment = (value) => (Number.isSafeInteger(value) && value > 0 ? value : 0);
-  const bests = input.bests.filter((b) => b && b.meters >= 50 && b.meters <= 50000 && (b.time === null || BEST_TIME.test(b.time)))
+  const list = (value) => (Array.isArray(value) ? value.slice(0, 400) : []);
+  const timed = (b) => b && b.meters >= 50 && b.meters <= 50000 && BEST_TIME.test(b.time);
+  const times = (value) => list(value).filter((b) => timed(b) || (b && b.meters >= 50 && b.meters <= 50000 && b.time === null))
     .map((b) => ({ meters: Number(b.meters), time: b.time, at: moment(b.at) }));
+  const race = timed(input.race) && /^20\d\d-\d\d-\d\d$/.test(input.race.day)
+    ? { name: text(input.race.name, 40), day: input.race.day, meters: Number(input.race.meters), time: input.race.time, at: moment(input.race.at) }
+    : { name: "", day: "", meters: 0, time: "", at: moment(input.race?.at) };
   return {
     name: text(input.name, 16), last: text(input.last, 30),
     ladv: LADV_PROFILE.test(input.ladv) ? input.ladv : "",
     photo: typeof input.photo === "string" && JPEG.test(input.photo) ? input.photo : "",
-    bests, at: { person: moment(input.at?.person), photo: moment(input.at?.photo) }
+    bests: times(input.bests), goals: times(input.goals), race,
+    log: list(input.log).filter(timed).map((b) => ({ meters: Number(b.meters), time: b.time, src: text(b.src, 9), note: text(b.note, 60), at: moment(b.at), off: b.off === true })),
+    at: { person: moment(input.at?.person), photo: moment(input.at?.photo) }
   };
 }
 

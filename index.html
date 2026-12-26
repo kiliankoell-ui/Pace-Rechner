@@ -182,6 +182,37 @@
       font: 600 17px/1.2 var(--text);
     }
 
+    /* Der nächste Wettkampf steht klein unter dem Titel, die ganze Fläche ist antippbar */
+    .title {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+    #raceLine {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      font-size: 14px;
+      line-height: 1.3;
+    }
+    #raceLine::after {
+      content: "";
+      position: absolute;
+      inset: -6px 0;
+    }
+    #raceLine span {
+      flex: none;
+      color: var(--lime);
+      font-weight: 600;
+    }
+    #raceLine #raceLineName {
+      flex: 0 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: inherit;
+      font-weight: 400;
+    }
     /* Nur auf der Testadresse sichtbar */
     .is-test .top h1::before {
       content: "Test";
@@ -617,6 +648,7 @@
     .report {
       padding: 34px 20px calc(36px + env(safe-area-inset-bottom));
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 48px;
     }
 
@@ -694,6 +726,32 @@
       transition: none;
     }
 
+    /* Renneinteilung: drei Möglichkeiten, eine gilt */
+    .plan {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      margin-top: 16px;
+      padding: 3px;
+      border-radius: 22px;
+      background: var(--lane);
+    }
+    .plan button {
+      min-height: 44px;
+      padding: 0 min(7px, 1.7vw);
+      white-space: nowrap;
+      border-radius: 20px;
+      font-size: min(13.5px, 3.4vw);
+      font-weight: 600;
+      text-align: center;
+    }
+    .plan [aria-pressed="true"] {
+      background: var(--green);
+      color: #ffffff;
+    }
+    #planNote {
+      margin-top: 10px;
+      font-size: 15px;
+    }
     .splits {
       margin-top: 20px;
       display: grid;
@@ -760,11 +818,11 @@
 
     .best {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       width: 100%;
       min-height: 68px;
-      padding-right: 16px;
+      padding: 10px 16px 10px 0;
       border-top: 1px solid var(--line);
     }
 
@@ -774,6 +832,8 @@
 
     .best b {
       display: block;
+      overflow-wrap: break-word;
+      hyphens: auto;
       font-weight: 600;
     }
 
@@ -803,7 +863,7 @@
     /* Eigene Bestzeiten: Zeile antippen stellt den Rechner ein, der Stift ändert die Zeit */
     .best-row {
       display: grid;
-      grid-template-columns: 1fr 52px;
+      grid-template-columns: minmax(0, 1fr) 52px;
       align-items: center;
       border-top: 1px solid var(--line);
     }
@@ -827,6 +887,124 @@
       font-weight: 600;
     }
 
+    /* Geschätzt, noch nicht gelaufen */
+    .best .guess {
+      color: var(--soft);
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .best small.goal-line {
+      display: block;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    #raceCard,
+    #training {
+      margin-top: 20px;
+    }
+    #raceCard {
+      padding-left: 16px;
+    }
+    #raceCard .num {
+      padding-left: 10px;
+      font-size: 20px;
+    }
+    .bests-view h2.part {
+      margin: 36px 0 0;
+    }
+    #training {
+      padding-left: 16px;
+    }
+    #training .num {
+      font-size: 23px;
+      font-weight: 700;
+    }
+    #training small,
+    .sheet small {
+      display: block;
+      padding-right: 10px;
+    }
+    /* Fenster zu einer Strecke: Bestzeit, Wunschzeit, Schätzung, frühere Zeiten */
+    #track[open],
+    #race[open] {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100dvh - env(safe-area-inset-top) - 10px);
+      overflow: hidden;
+      animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+    #trackTitle:focus,
+    #raceTitle:focus {
+      outline: none;
+    }
+    .sheet {
+      margin: 16px -20px 0;
+      padding: 0 20px 4px;
+      overflow-y: auto;
+    }
+    .sheet .group {
+      padding-left: 16px;
+      background: var(--lane);
+    }
+    .sheet h3 {
+      margin: 24px 0 4px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .sheet .sub {
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+    .sheet .best .num {
+      font-size: 26px;
+    }
+    .sheet .best .add {
+      padding-left: 10px;
+    }
+    .past {
+      display: grid;
+      grid-template-columns: 1fr auto 48px;
+      align-items: center;
+      min-height: 56px;
+      border-top: 1px solid var(--line);
+    }
+    .past:first-child {
+      border-top: 0;
+    }
+    .past small {
+      font-size: 15px;
+      color: var(--soft);
+    }
+    .past .num {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .past button {
+      display: grid;
+      place-items: center;
+      height: 48px;
+      color: var(--soft);
+    }
+    .past button svg {
+      width: 15px;
+      height: 15px;
+    }
+    #track .done,
+    #race .done {
+      flex: none;
+    }
+    #raceForm {
+      display: grid;
+      gap: 14px;
+    }
+    #raceForm .done {
+      margin-top: 4px;
+    }
+    #raceForm .hint {
+      font-size: 15px;
+      color: var(--red);
+    }
     .best-edit {
       display: grid;
       place-items: center;
@@ -1168,10 +1346,11 @@
       gap: 10px;
     }
 
-    #who label {
+    #who label,
+    #race label {
       font-weight: 600;
     }
-
+    #race :is(input, select, .field),
     #who input:not([type="range"], [type="file"]) {
       display: block;
       width: 100%;
@@ -1186,6 +1365,15 @@
       font-weight: 600;
     }
 
+    #race :is(input, select, .field) {
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 0;
+      text-align: left;
+    }
+    #race select {
+      background: var(--lane) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300853f' stroke-width='2.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E") right 12px center / 20px no-repeat;
+    }
     .photo-edit {
       display: grid;
       grid-template-columns: 176px 1fr;
@@ -1263,12 +1451,14 @@
     #leaveCancel,
     #whoseMine,
     #wipeBtn,
+    #raceDelete,
     #padDelete {
       margin-top: 4px;
       background: none;
       color: var(--accent);
     }
 
+    #raceDelete,
     #padDelete {
       color: var(--red);
     }
@@ -1805,7 +1995,10 @@
   <header class="dash" id="dash">
     <div class="top">
       <img src="assets/logo-192.png" width="36" height="36" alt="Eintracht Hildesheim" />
-      <h1 id="appTitle">Pace-Rechner</h1>
+      <div class="title">
+        <h1 id="appTitle">Pace-Rechner</h1>
+        <button type="button" class="hidden" id="raceLine"><span id="raceLineName"></span><span id="raceLineDays"></span></button>
+      </div>
       <button type="button" class="icon-btn" id="shareBtn" aria-label="Als Bild teilen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.500 7.500L12 3l4.500 4.500" /><path d="M8 11H6.500a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H16" /></svg>
       </button>
@@ -1852,6 +2045,12 @@
   <main class="report" id="report">
     <section class="calc">
       <h2>Zwischenzeiten</h2>
+      <div class="plan" id="plan" role="group" aria-label="Renneinteilung">
+        <button type="button" data-plan="even">Gleichmäßig</button>
+        <button type="button" data-plan="late">Hinten schneller</button>
+        <button type="button" data-plan="early">Vorne schneller</button>
+      </div>
+      <p class="sub hidden" id="planNote"></p>
       <dl class="splits" id="splits"></dl>
     </section>
 
@@ -1870,8 +2069,12 @@
           <span>Bestzeit</span><div class="lane"><i id="lanePb"></i></div>
         </div>
       </div>
+      <div class="group" id="raceCard"></div>
       <div class="bests group" id="bests"></div>
       <p class="note" id="bestsNote"></p>
+      <h2 class="part" id="trainingTitle">Dein Trainingstempo</h2>
+      <div class="group" id="training"></div>
+      <p class="note" id="trainingNote"></p>
     </section>
 
     <section class="calc">
@@ -1940,6 +2143,32 @@
     <button type="button" class="done hidden" id="padDelete">Bestzeit löschen</button>
   </dialog>
 
+  <dialog id="track" aria-labelledby="trackTitle">
+    <h2 id="trackTitle" tabindex="-1" autofocus></h2>
+    <div class="sheet" id="trackBody">
+      <div class="group" id="trackRows"></div>
+      <h3>Frühere Zeiten</h3>
+      <p class="sub" id="pastSub"></p>
+      <div class="group" id="pastList"></div>
+    </div>
+    <button type="button" class="done" id="trackDone">Fertig</button>
+  </dialog>
+
+  <dialog id="race" aria-labelledby="raceTitle">
+    <h2 id="raceTitle" tabindex="-1" autofocus>Nächster Wettkampf</h2>
+    <form class="sheet" id="raceForm" novalidate>
+      <label>Name<input id="raceName" maxlength="40" autocomplete="off" autocapitalize="words" placeholder="zum Beispiel Kreismeisterschaft" /></label>
+      <label>Datum<input id="raceDay" type="date" /></label>
+      <div class="names">
+        <label>Strecke<select id="raceMeters"></select></label>
+        <label>Zielzeit<button type="button" class="field num" id="raceTime"></button></label>
+      </div>
+      <p class="hint hidden" id="raceError" role="alert"></p>
+      <button class="done">Speichern</button>
+    </form>
+    <button type="button" class="done" id="raceDelete">Wettkampf löschen</button>
+  </dialog>
+
   <dialog id="who" aria-labelledby="whoTitle">
     <h2 id="whoTitle" tabindex="-1" autofocus>Dein Profil</h2>
     <form id="whoForm" novalidate>
@@ -1979,9 +2208,9 @@
     <div class="privacy-text">
       <p>Verantwortlich ist die Person, von der du deinen Zugangscode hast. An sie kannst du dich mit allen Fragen wenden.</p>
       <h3>Auf deinem Handy</h3>
-      <p>Hier speichert die App Name, Foto, Bestzeiten und letzte Eingabe. Ein Cookie merkt sich, dass du den Zugangscode eingegeben hast. Es gibt keine Werbung und keine Auswertung, was du in der App machst.</p>
+      <p>Hier speichert die App Name, Foto, Bestzeiten, frühere Zeiten, Wunschzeiten, deinen nächsten Wettkampf und die letzte Eingabe. Ein Cookie merkt sich, dass du den Zugangscode eingegeben hast. Es gibt keine Werbung und keine Auswertung, was du in der App machst.</p>
       <h3>Auf allen Geräten</h3>
-      <p>Ist der Schalter unter „Profil“ an, liegen Name, Foto, ladv-Adresse und selbst eingetragene Bestzeiten auch verschlüsselt auf einem Server von Vercel in Frankfurt. So erscheinen sie auf jedem Gerät, auf dem du deinen Code eingibst. Wer deinen Code kennt, sieht dein Profil. Gib ihn deshalb nicht weiter. Auch die Person, die die Codes verwaltet, könnte es öffnen. Schaltest du aus, wird dein Profil auf dem Server gelöscht und bleibt nur auf deinen Geräten.</p>
+      <p>Ist der Schalter unter „Profil“ an, liegen Name, Foto, ladv-Adresse, selbst eingetragene Bestzeiten, frühere Zeiten, Wunschzeiten und dein nächster Wettkampf auch verschlüsselt auf einem Server von Vercel in Frankfurt. So erscheinen sie auf jedem Gerät, auf dem du deinen Code eingibst. Wer deinen Code kennt, sieht dein Profil. Gib ihn deshalb nicht weiter. Auch die Person, die die Codes verwaltet, könnte es öffnen. Schaltest du aus, wird dein Profil auf dem Server gelöscht und bleibt nur auf deinen Geräten.</p>
       <h3>Suche nach deinen Bestzeiten</h3>
       <p>Das ist freiwillig. Trägst du deinen Nachnamen ein, schickt die App deinen vollen Namen über unseren Server an den Suchdienst Tavily. Danach liest der Server dein öffentliches Profil auf ladv.de und gibt nur die Bestzeiten an dein Handy weiter. Gespeichert wird dabei auf dem Server nichts. Tavily kann Suchanfragen speichern.</p>
       <h3>Wer die App ausliefert</h3>
@@ -2039,7 +2268,7 @@
     const BEST_TIME = /^(?:(\d{1,2}):)?(\d{1,2}):(\d{2}(?:,\d{1,2})?)$/;
     let personalBests = [];
 
-    const state = { secPerKm: 240, distance: 5000 };
+    const state = { secPerKm: 240, distance: 5000, plan: "even" };
     const $ = (id) => document.getElementById(id);
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -2049,6 +2278,7 @@
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (saved && Number.isFinite(saved.secPerKm)) state.secPerKm = clamp(saved.secPerKm, SEC_MIN, SEC_MAX);
       if (saved && Number.isFinite(saved.distance)) state.distance = clamp(saved.distance, 50, 50000);
+      if (saved && ["late", "early"].includes(saved.plan)) state.plan = saved.plan;
     } catch (_) {}
 
     // Testversion kenntlich machen, auch als Name auf dem Home-Bildschirm
@@ -2065,10 +2295,22 @@
     const PHOTO = /^data:image\/jpeg;base64,[\w+/=]+$/;
     // bests: selbst eingetragen [{ meters, time, at }], gone: gelöschte davon, ladv: Adresse, ladvData: zuletzt geladene Zeiten
     // at: wann zuletzt geändert, für den Abgleich zwischen Geräten
-    const profile = { name: "", last: "", bests: [], gone: [], at: { person: 0, photo: 0 }, ladv: "", ladvData: null, photo: "" };
+    // goals: Wunschzeiten wie bests, gelöscht heißt time: null. race: nächster Wettkampf, ohne day gibt es keinen
+    // log: alle Bestzeiten, die es je gab [{ meters, time, src, note, at, off }], src: Nummer bei ladv.de oder "", off: gelöscht
+    const NO_RACE = { name: "", day: "", meters: 0, time: "", at: 0 };
+    const profile = { name: "", last: "", bests: [], gone: [], goals: [], race: NO_RACE, log: [], at: { person: 0, photo: 0 }, ladv: "", ladvData: null, photo: "" };
     const text = (value, max) => (typeof value === "string" ? value.slice(0, max) : "");
     const isBest = (b) => b && b.meters >= 50 && b.meters <= 50000 && BEST_TIME.test(b.time);
     const isGone = (b) => b && b.meters >= 50 && b.meters <= 50000 && b.time === null;
+    const moment = (value) => (Number.isSafeInteger(value) && value > 0 ? value : 0);
+    const tidyGoals = (list) => (Array.isArray(list) ? list : []).filter((g) => isBest(g) || isGone(g))
+      .map(({ meters, time, at }) => ({ meters, time, at: moment(at) })).sort((a, b) => a.meters - b.meters);
+    const tidyRace = (r) => (r && /^20\d\d-\d\d-\d\d$/.test(r.day) && Number.isFinite(Date.parse(r.day)) && isBest(r)
+      ? { name: text(r.name, 40), day: r.day, meters: r.meters, time: r.time, at: moment(r.at) } : { ...NO_RACE, at: moment(r?.at) });
+    const logKey = (b) => `${b.meters}|${b.time}|${b.src}`;
+    const tidyLog = (list) => (Array.isArray(list) ? list : []).filter(isBest)
+      .map((b) => ({ meters: b.meters, time: b.time, src: text(b.src, 9), note: text(b.note, 60), at: moment(b.at), off: b.off === true }))
+      .sort((a, b) => b.at - a.at).slice(0, 400).sort((a, b) => a.meters - b.meters || (logKey(a) < logKey(b) ? -1 : 1));
     try {
       const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
       if (saved) {
@@ -2076,6 +2318,9 @@
         profile.last = text(saved.last, 30);
         if (Array.isArray(saved.bests)) profile.bests = saved.bests.filter(isBest);
         if (Array.isArray(saved.gone)) profile.gone = saved.gone.filter(isGone);
+        profile.goals = tidyGoals(saved.goals);
+        profile.race = tidyRace(saved.race);
+        profile.log = tidyLog(saved.log);
         profile.at = { person: Number(saved.at?.person) || 0, photo: Number(saved.at?.photo) || 0 };
         if (LADV_PROFILE.test(saved.ladv)) {
           profile.ladv = saved.ladv;
@@ -2087,9 +2332,9 @@
     } catch (_) {}
 
     function saveProfile() {
-      const { name, last, bests, gone, at, ladv, ladvData } = profile;
+      const { name, last, bests, gone, goals, race, log, at, ladv, ladvData } = profile;
       try {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, last, bests, gone, at, ladv, ladvData }));
+        localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, last, bests, gone, goals, race, log, at, ladv, ladvData }));
         if (profile.photo) localStorage.setItem(PHOTO_KEY, profile.photo);
         else localStorage.removeItem(PHOTO_KEY);
         return true;
@@ -2129,13 +2374,37 @@
     }
 
     // Bis 1000 m alle 100 m, unter 5 km alle 200 m, danach jeden Kilometer, über 10 km alle 5 km.
-    // Die gewählte Distanz ist immer dabei.
+    // Die gewählte Distanz ist immer dabei. Mit Einteilung endet die Liste im Ziel.
     function splitDistances(d) {
       const step = d <= 1000 ? 100 : d < 5000 ? 200 : d <= 10000 ? 1000 : 5000;
       const list = new Set([d]);
       for (let m = step; d <= 1000 ? m <= 1000 : m < d; m += step) list.add(m);
-      return [...list].sort((x, y) => x - y);
+      return [...list].filter((m) => state.plan === "even" || m <= d).sort((x, y) => x - y);
     }
+
+    // Renneinteilung: Das Tempo ändert sich gleichmäßig vom Start bis ins Ziel, die Zielzeit bleibt.
+    // Am Start und im Ziel weicht es bis 5 km um 4 %, darüber um 2 % vom Durchschnitt ab.
+    const PLANS = { late: "hinten schneller", early: "vorne schneller" };
+    function splitTime(meters) {
+      const d = state.distance;
+      const tilt = { even: 0, late: 1, early: -1 }[state.plan] * (d <= 5000 ? 0.04 : 0.02);
+      return (state.secPerKm / 1000) * (meters + tilt * (meters - (meters * meters) / d));
+    }
+
+    function renderPlan() {
+      $("plan").querySelectorAll("button").forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.plan === state.plan)));
+      $("planNote").classList.toggle("hidden", state.plan === "even");
+      const half = splitTime(state.distance / 2);
+      $("planNote").textContent = `Erste Hälfte ${formatRace(half)}, zweite ${formatRace(timeFor(state.distance) - half)}`;
+    }
+
+    $("plan").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      state.plan = btn.dataset.plan;
+      render();
+      save();
+    });
 
     // ---------- Sprüche: passend zu Tempo und Distanz, Antippen zeigt den nächsten ----------
     const PACE_QUIPS = [ // [bis Sek./km, Sprüche]
@@ -2356,7 +2625,7 @@
         }));
       }
       el.querySelectorAll("dd").forEach((dd, i) => {
-        const time = timeFor(distances[i]);
+        const time = finish ? splitTime(distances[i]) : timeFor(distances[i]);
         roll(dd, finish ? formatRace(time) : formatTime(time));
       });
     }
@@ -2414,15 +2683,18 @@
       return btn;
     }
 
+    // Zeigt den Rechner und stellt ihn ein
+    function toCalc(meters, sec) {
+      if (wide.matches) window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+      else showView("calc", 0);
+      state.distance = meters;
+      glideTo((sec / meters) * 1000);
+    }
+
     // Antippen stellt den Rechner auf die Bestzeit ein
     function knownBest(pb) {
-      const pace = `${formatTime((pb.sec / pb.meters) * 1000)} /km`;
-      pb.button = bestButton(pb.name, pb.place ? `${pb.place}, ${pace}` : pace, () => {
-        if (wide.matches) window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
-        else showView("calc", 0);
-        state.distance = pb.meters;
-        glideTo((pb.sec / pb.meters) * 1000);
-      });
+      const pace = `${formatTime((pb.sec / pb.meters) * 1000)}\u00a0/km`;
+      pb.button = bestButton(pb.name, `${pb.place || "Selbst eingetragen"}, ${pace}`, () => toCalc(pb.meters, pb.sec));
       pb.button.querySelector(".num").textContent = pb.shown;
       return pb.button;
     }
@@ -2443,26 +2715,34 @@
         if (!flat.has(pb.meters) || pb.sec < flat.get(pb.meters).sec) flat.set(pb.meters, pb);
       });
       personalBests = [...flat.values(), ...official.filter((pb) => pb.steeple)];
-      const empty = DISTANCES.filter((m) => !flat.has(m)).map((meters) => ({ meters, name: distanceLabel(meters), empty: true }));
+      const usual = new Set([...DISTANCES, ...profile.goals.filter((g) => g.time).map((g) => g.meters)]);
+      const empty = [...usual].filter((m) => !flat.has(m)).map((meters) => ({ meters, name: distanceLabel(meters), empty: true }));
       const rows = [...personalBests, ...empty].sort((a, b) => a.meters - b.meters || Number(a.steeple || 0) - Number(b.steeple || 0)).map((pb) => {
         const row = document.createElement("div");
         row.className = "best-row";
-        if (pb.empty) {
-          const btn = bestButton(pb.name, "", () => editBest(pb.meters, btn));
+        const guess = pb.empty && forecast(pb.meters);
+        let btn;
+        if (guess) {
+          btn = bestButton(pb.name, `Schätzung, ${formatTime((guess.sec / pb.meters) * 1000)} /km`, () => toCalc(pb.meters, guess.sec));
+          btn.lastChild.classList.add("guess");
+          btn.lastChild.textContent = `etwa ${guess.shown}`;
+        } else if (pb.empty) {
+          btn = bestButton(pb.name, "", () => editBest(pb.meters, btn));
           btn.lastChild.className = "add";
           btn.lastChild.textContent = "Eintragen";
-          row.append(btn);
-          return row;
+        } else {
+          btn = knownBest(pb);
         }
-        row.append(knownBest(pb));
-        if (!pb.own) return row;
-        const edit = document.createElement("button");
-        edit.type = "button";
-        edit.className = "best-edit";
-        edit.setAttribute("aria-label", `Bestzeit über ${pb.name} ändern`);
-        edit.append(document.querySelector(".pace-unit svg").cloneNode(true));
-        edit.addEventListener("click", () => editBest(pb.meters, edit));
-        row.append(edit);
+        row.append(btn);
+        if (pb.steeple) return row; // Ziele und Verlauf gibt es nur für flache Strecken
+        const goal = goalOf(pb.meters);
+        if (goal) {
+          const line = document.createElement("small");
+          line.className = "goal-line";
+          line.textContent = pb.empty ? `Ziel ${goal.shown}` : pb.sec <= goal.sec ? `Ziel ${goal.shown} geschafft` : `Noch ${gapText(pb.sec - goal.sec).replace(/ .*/, (unit) => (unit === " Sekunden" ? " Sek." : " Min."))} bis ${goal.shown.replace(/,00?$/, "")}`;
+          btn.firstChild.append(line);
+        }
+        row.append(moreButton(`${pb.name}: Ziel und frühere Zeiten`, () => openTrack(pb.meters)));
         return row;
       });
       const other = document.createElement("div");
@@ -2472,7 +2752,11 @@
       btn.lastChild.textContent = "Eintragen";
       other.append(btn);
       $("bests").replaceChildren(...rows, other);
-      $("bestsNote").textContent = day ? `Quelle: ladv.de, Stand ${germanDay(day)}. Mit Stift: selbst eingetragen.` : "Mit Stift: selbst eingetragen.";
+      $("bestsNote").textContent = day ? `Quelle: ladv.de, Stand ${germanDay(day)}.` : "";
+      if (rows.some((row) => row.querySelector(".guess"))) $("bestsNote").textContent += " „Etwa“ heißt: geschätzt aus deiner Bestzeit über die nächste Strecke.";
+      renderRace();
+      renderTraining();
+      if ($("track").open) renderTrack();
     }
 
     // Der Server liest das öffentliche Profil und prüft, ob der Name dazu passt
@@ -2498,13 +2782,320 @@
     }
 
     function storeBest(time) {
-      for (const list of ["bests", "gone"]) profile[list] = profile[list].filter((b) => b.meters !== bestMeters);
-      profile[time ? "bests" : "gone"].push({ meters: bestMeters, time, at: Date.now() });
+      const before = bestNow();
+      // Gelöscht oder nach oben berichtigt: Das war keine frühere Bestzeit, sondern ein Tippfehler
+      if (before && (!time || readBest({ time }).sec > readBest(before).sec)) markLog(before, true);
+      setOwnBest(bestMeters, time);
+      if (time) markLog({ meters: bestMeters, time }, false);
+      const ok = keep();
+      showToast(!ok ? "Speichern hat nicht geklappt" : time ? "Bestzeit gespeichert" : "Bestzeit gelöscht");
+    }
+
+    function setOwnBest(meters, time) {
+      for (const list of ["bests", "gone"]) profile[list] = profile[list].filter((b) => b.meters !== meters);
+      profile[time ? "bests" : "gone"].push({ meters, time, at: Date.now() });
+    }
+
+    // Nach jeder Änderung am Profil: speichern, abgleichen, neu anzeigen
+    function keep() {
       const ok = saveProfile();
       changed();
       showOwnBests();
       render();
-      showToast(!ok ? "Speichern hat nicht geklappt" : time ? "Bestzeit gespeichert" : "Bestzeit gelöscht");
+      return ok;
+    }
+
+    // ---------- Wunschzeiten, Schätzung und frühere Zeiten ----------
+    const goalOf = (meters) => {
+      const goal = profile.goals.find((g) => g.meters === meters && g.time);
+      return goal && readBest(goal);
+    };
+    const flatBest = (meters) => personalBests.find((pb) => pb.meters === meters && !pb.steeple);
+    const gapText = (sec) => (sec < 59.95 ? `${comma(sec, sec < 0.095 ? 2 : 1)} Sekunden` : `${formatTime(sec)} Minuten`);
+
+    // Schätzung nach Riegel: Zeit mal Streckenverhältnis hoch Zahl. Je kürzer die Strecke, desto stärker fällt
+    // das Tempo ab, deshalb eine Zahl je Abschnitt (nachgerechnet an den Weltrekorden, Abweichung bis 2 %).
+    const FADE = [[800, 1.2], [1500, 1.13], [5000, 1.08], [Infinity, 1.06]]; // [bis Meter, Hochzahl]
+    function stretchTime(sec, from, to) {
+      const [low, high] = [Math.min(from, to), Math.max(from, to)];
+      let factor = 1;
+      let at = low;
+      FADE.forEach(([limit, power]) => {
+        const end = Math.min(limit, high);
+        if (end <= at) return;
+        factor *= Math.pow(end / at, power);
+        at = end;
+      });
+      return to > from ? sec * factor : sec / factor;
+    }
+
+    // Aus der Bestzeit über die nächste andere Strecke, höchstens gut viermal so lang oder kurz
+    function forecast(meters) {
+      const far = (pb) => Math.abs(Math.log(pb.meters / meters));
+      const base = personalBests.filter((pb) => !pb.steeple && pb.meters !== meters && pb.meters >= 200 && far(pb) < Math.log(4.3))
+        .sort((a, b) => far(a) - far(b))[0];
+      if (!base || meters < 200) return null;
+      const step = meters > 5000 ? 10 : 1;
+      const sec = Math.round(stretchTime(base.sec, base.meters, meters) / step) * step;
+      const pace = (sec / meters) * 1000;
+      return pace >= SEC_MIN && pace <= SEC_MAX ? { sec, shown: formatTime(sec), base } : null;
+    }
+
+    const ladvId = () => LADV_PROFILE.exec(profile.ladv)?.[1] || "";
+
+    // Merkt sich jede Bestzeit, damit später die Entwicklung zu sehen ist. true: es kam etwas dazu
+    function noteBests() {
+      const known = new Set(profile.log.map(logKey));
+      const official = personalBests.filter((pb) => !pb.steeple && !pb.own).map((pb) => ({ meters: pb.meters, time: pb.time, src: ladvId(), note: pb.place }));
+      const own = profile.bests.map((b) => ({ meters: b.meters, time: b.time, src: "", note: b.at ? `Eingetragen am ${germanDay(new Date(b.at))}` : "Selbst eingetragen" }));
+      const fresh = [...official, ...own].filter((b) => !known.has(logKey(b)));
+      if (!fresh.length) return false;
+      profile.log = tidyLog([...profile.log, ...fresh.map((b) => ({ ...b, at: Date.now(), off: false }))]);
+      saveProfile();
+      return true;
+    }
+
+    function markLog({ meters, time, src = "", note }, off) {
+      const old = profile.log.find((b) => logKey(b) === logKey({ meters, time, src }));
+      const text = note || old?.note || `Eingetragen am ${germanDay(new Date())}`;
+      profile.log = tidyLog([...profile.log.filter((b) => b !== old), { meters, time, src, note: text, at: Date.now(), off }]);
+    }
+
+    // Langsamer als die Bestzeit, schnellste zuerst. Zeiten eines anderen ladv-Profils zählen nicht.
+    function pastTimes(meters) {
+      const best = flatBest(meters);
+      const seen = new Set();
+      return profile.log.filter((b) => b.meters === meters && !b.off && (!b.src || b.src === ladvId())).map(readBest)
+        .filter((b) => !best || b.sec > best.sec).sort((a, b) => a.sec - b.sec)
+        .filter((b) => !seen.has(b.sec) && seen.add(b.sec));
+    }
+
+    function moreButton(label, onClick) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "best-edit";
+      btn.setAttribute("aria-label", label);
+      btn.append($("whoAgain").querySelector("svg").cloneNode(true));
+      btn.addEventListener("click", onClick);
+      return btn;
+    }
+
+    function storeGoal(time) {
+      profile.goals = tidyGoals([...profile.goals.filter((g) => g.meters !== bestMeters), { meters: bestMeters, time, at: Date.now() }]);
+      showToast(!keep() ? "Speichern hat nicht geklappt" : time ? "Wunschzeit gespeichert" : "Wunschzeit gelöscht");
+    }
+
+    function storePast(time) {
+      const best = flatBest(bestMeters);
+      if (best && readBest({ time }).sec <= best.sec) return showToast("Das ist schneller als deine Bestzeit");
+      markLog({ meters: bestMeters, time, note: "Selbst eingetragen" }, false);
+      showToast(keep() ? "Frühere Zeit gespeichert" : "Speichern hat nicht geklappt");
+    }
+
+    function dropPast(past) {
+      // Dieselbe Zeit kann doppelt da sein, von ladv.de und selbst eingetragen
+      profile.log.filter((b) => b.meters === past.meters && !b.off && readBest(b).sec === past.sec).forEach((b) => markLog(b, true));
+      const own = profile.bests.find((b) => b.meters === past.meters);
+      if (own && readBest(own).sec === past.sec) setOwnBest(past.meters, null);
+      showToast(keep() ? "Zeit gelöscht" : "Speichern hat nicht geklappt");
+    }
+
+    // Was zum Ziel noch fehlt, auf der Bahn auch pro Runde
+    function goalGap(meters, sec) {
+      const share = meters <= 400 ? "" : meters <= 10000 ? `, ${gapText(sec / (meters / 400)).replace(/ (Sekunden|Minuten)$/, "")} pro Runde` : `, ${gapText(sec / (meters / 1000)).replace(/ (Sekunden|Minuten)$/, "")} pro Kilometer`;
+      return `Noch ${gapText(sec)}${share}`;
+    }
+
+    function openTrack(meters) {
+      bestMeters = meters;
+      renderTrack();
+      $("track").showModal();
+      $("trackBody").scrollTop = 0;
+    }
+
+    function renderTrack() {
+      const meters = bestMeters;
+      const best = flatBest(meters);
+      const goal = goalOf(meters);
+      const guess = forecast(meters);
+      $("trackTitle").textContent = distanceLabel(meters);
+      const row = (name, text, value, onClick) => {
+        const btn = bestButton(name, text, () => onClick(btn));
+        if (value) btn.lastChild.textContent = value;
+        else {
+          btn.lastChild.className = "add";
+          btn.lastChild.textContent = "Eintragen";
+        }
+        return btn;
+      };
+      const jump = (sec) => () => {
+        slideAway($("track"));
+        toCalc(meters, sec);
+      };
+      const rows = [
+        row("Bestzeit", !best ? "" : best.own ? "Antippen zum Ändern" : `${best.place}. Antippen, um eine schnellere einzutragen`, best?.shown, (btn) => openPad("best", btn)),
+        row("Wunschzeit", !goal ? "Was willst du laufen?" : !best ? "Antippen zum Ändern" : best.sec <= goal.sec ? "Geschafft! Zeit für ein neues Ziel." : goalGap(meters, best.sec - goal.sec), goal?.shown, (btn) => openPad("target", btn))
+      ];
+      if (goal) {
+        const go = row("Rechner auf Wunschzeit stellen", "", "", jump(goal.sec));
+        go.lastChild.textContent = "Los";
+        rows.push(go);
+      }
+      // Eine Schätzung hinter der eigenen Bestzeit hilft niemandem
+      if (guess && (!best || guess.sec < best.sec)) rows.push(row("Schätzung", `Nach deiner Zeit über ${distanceLabel(guess.base.meters).replace(" ", "\u00a0")}. Antippen stellt den Rechner ein.`, `etwa ${guess.shown}`, jump(guess.sec)));
+      $("trackRows").replaceChildren(...rows);
+
+      const past = pastTimes(meters);
+      const slowest = past[past.length - 1];
+      $("pastSub").textContent = !past.length ? "Verbesserst du dich, steht deine alte Bestzeit hier."
+        : best ? `Du hast dich um ${gapText(slowest.sec - best.sec)} verbessert.` : "";
+      const list = past.map((b) => {
+        const div = document.createElement("div");
+        div.className = "past";
+        div.innerHTML = '<small></small><span class="num"></span><button type="button"></button>';
+        div.querySelector("small").textContent = b.note;
+        div.querySelector(".num").textContent = b.shown;
+        const drop = div.querySelector("button");
+        drop.setAttribute("aria-label", `${b.shown} löschen`);
+        drop.append($("updateLater").querySelector("svg").cloneNode(true));
+        drop.addEventListener("click", () => dropPast(b));
+        return div;
+      });
+      $("pastList").replaceChildren(...list, row("Frühere Zeit", "", "", (btn) => openPad("past", btn)));
+    }
+
+    $("trackDone").addEventListener("click", () => slideAway($("track")));
+    $("track").addEventListener("click", (e) => { if (e.target === $("track")) slideAway($("track")); });
+
+    // ---------- Nächster Wettkampf ----------
+    const today = () => {
+      const now = new Date();
+      return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+    };
+    const daysTo = (day) => Math.round((Date.parse(day) - Date.parse(today())) / 86400000);
+    const daysText = (n) => (n === 0 ? "heute" : n === 1 ? "morgen" : n > 1 ? `noch ${n} Tage` : n === -1 ? "gestern" : `vor ${-n} Tagen`);
+
+    function renderRace() {
+      const race = profile.race.day ? readBest(profile.race) : null;
+      const days = race && daysTo(race.day);
+      const name = race && (race.name || "Wettkampf");
+      $("raceLine").classList.toggle("hidden", !race || days < 0);
+      const row = document.createElement("div");
+      row.className = "best-row";
+      let btn;
+      if (!race) {
+        btn = bestButton("Nächster Wettkampf", "", openRace);
+      } else {
+        $("raceLineName").textContent = name;
+        $("raceLineDays").textContent = daysText(days);
+        const date = new Date(`${race.day}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "long" });
+        btn = days < 0
+          ? bestButton(name, `${daysText(days)[0].toUpperCase()}${daysText(days).slice(1)}. Wie lief es über ${distanceLabel(race.meters)}?`, () => editBest(race.meters, btn))
+          : bestButton(name, `${date}, ${distanceLabel(race.meters)} in ${race.shown}`, startRace);
+      }
+      if (!race || days < 0) {
+        btn.lastChild.className = "add";
+        btn.lastChild.textContent = "Eintragen";
+      } else {
+        btn.lastChild.textContent = daysText(days);
+      }
+      row.append(btn);
+      if (race) row.append(moreButton(`${name} ändern`, openRace));
+      $("raceCard").replaceChildren(row);
+    }
+
+    function startRace() {
+      const race = readBest(profile.race);
+      toCalc(race.meters, race.sec);
+      showToast(`${distanceLabel(race.meters)} in ${race.shown}`);
+    }
+    $("raceLine").addEventListener("click", startRace);
+    // Nach Mitternacht stimmt die Zahl der Tage wieder
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") renderRace(); });
+
+    const raceDraft = { meters: 0, time: "" };
+    function showRaceDraft() {
+      const own = !DISTANCES.includes(raceDraft.meters);
+      const list = own ? [...DISTANCES, raceDraft.meters].sort((a, b) => a - b) : DISTANCES;
+      $("raceMeters").replaceChildren(...list.map((m) => new Option(distanceLabel(m), m)), new Option("Andere …", "other"));
+      $("raceMeters").value = String(raceDraft.meters);
+      $("raceTime").textContent = raceDraft.time.replace(/^0:/, "") || "Eintragen";
+    }
+
+    // Neu: Strecke und Zeit kommen aus dem Rechner
+    function openRace() {
+      const { race } = profile;
+      const now = formatRace(timeFor(state.distance));
+      Object.assign(raceDraft, race.day ? { meters: race.meters, time: race.time } : { meters: state.distance, time: now });
+      $("raceName").value = race.name;
+      $("raceDay").min = today();
+      $("raceDay").value = race.day;
+      $("raceError").classList.add("hidden");
+      $("raceDelete").classList.toggle("hidden", !race.day);
+      showRaceDraft();
+      $("race").showModal();
+    }
+
+    $("raceMeters").addEventListener("change", () => {
+      const { value } = $("raceMeters");
+      if (value === "other") {
+        $("raceMeters").value = String(raceDraft.meters);
+        return openPad("raceDistance", $("raceMeters"));
+      }
+      setRaceMeters(Number(value));
+    });
+
+    // Neue Strecke: Vorschlag ist die Wunschzeit, sonst die Bestzeit
+    function setRaceMeters(meters) {
+      if (meters === raceDraft.meters) return;
+      Object.assign(raceDraft, { meters, time: (goalOf(meters) || flatBest(meters))?.time || "" });
+      showRaceDraft();
+    }
+
+    $("raceTime").addEventListener("click", () => openPad("raceTime", $("raceTime")));
+    $("raceForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const day = $("raceDay").value;
+      const problem = !day ? "Wann ist der Wettkampf?" : daysTo(day) < 0 && day !== profile.race.day ? "Das Datum ist schon vorbei." : !raceDraft.time ? "Trag deine Zielzeit ein." : "";
+      $("raceError").textContent = problem;
+      $("raceError").classList.toggle("hidden", !problem);
+      if (problem) return;
+      profile.race = tidyRace({ ...raceDraft, name: $("raceName").value.trim(), day, at: Date.now() });
+      showToast(keep() ? "Wettkampf gespeichert" : "Speichern hat nicht geklappt");
+      slideAway($("race"));
+    });
+    $("raceDelete").addEventListener("click", () => {
+      profile.race = { ...NO_RACE, at: Date.now() };
+      showToast(keep() ? "Wettkampf gelöscht" : "Speichern hat nicht geklappt");
+      slideAway($("race"));
+    });
+    $("race").addEventListener("click", (e) => { if (e.target === $("race")) slideAway($("race")); });
+
+    // ---------- Trainingstempo ----------
+    // Anteile vom geschätzten 5-km-Tempo, angelehnt an die Tabellen von Jack Daniels.
+    // Aus kurzen Strecken fällt die Schätzung zu schnell aus, dafür gibt es einen Aufschlag.
+    const ZONES = [
+      ["Locker", "Für die meisten Läufe. Du kannst dich noch unterhalten.", 1.28, 1.42, 5],
+      ["Zügig", "Für 15 bis 25 Minuten am Stück. Nur noch kurze Sätze.", 1.06, 1.1, 1],
+      ["Schnell", "Für Abschnitte von 2 bis 4 Minuten mit Pausen.", 0.97, 1, 1]
+    ];
+    function renderTraining() {
+      const far = (pb) => Math.abs(Math.log(pb.meters / 5000));
+      const base = personalBests.filter((pb) => !pb.steeple && pb.meters >= 800).sort((a, b) => far(a) - far(b))[0];
+      $("training").classList.toggle("hidden", !base);
+      if (!base) {
+        $("trainingNote").textContent = "Trag eine Bestzeit ab 800 m ein, dann steht hier, wie schnell deine Trainingsläufe sein sollten.";
+        return;
+      }
+      const extra = base.meters < 1500 ? 1.08 : base.meters < 3000 ? 1.04 : 1;
+      const pace = (stretchTime(base.sec, base.meters, 5000) / 5) * extra;
+      $("training").replaceChildren(...ZONES.map(([name, text, from, to, step]) => {
+        const [fast, slow] = [from, to].map((share) => clamp(Math.round((pace * share) / step) * step, SEC_MIN, SEC_MAX));
+        const btn = bestButton(name, text, () => toCalc(state.distance, ((fast + slow) / 2000) * state.distance));
+        btn.lastChild.textContent = fast === slow ? formatTime(fast) : `${formatTime(fast)} – ${formatTime(slow)}`;
+        return btn;
+      }));
+      $("trainingNote").textContent = `Minuten pro Kilometer, geschätzt aus deiner Zeit über ${distanceLabel(base.meters)}. Sagt dein Trainer etwas anderes, gilt das.`;
     }
 
     // Name, Foto und Bestzeiten passend zur Person
@@ -2540,6 +3131,10 @@
       saveProfile();
       showOwnBests();
       render();
+      if (noteBests() && sync.on) {
+        saveSync({ dirty: true });
+        if (sync.konto) syncNow(); // sonst erst, wenn die Neuigkeiten gelesen sind
+      }
       return before.size ? personalBests.filter((pb) => pb.sec !== before.get(key(pb))) : [];
     }
 
@@ -2619,6 +3214,7 @@
 
       renderStrip();
       renderDuel();
+      renderPlan();
       fillTimes($("splits"), splitDistances(state.distance), state.distance);
       fillTimes($("others"), [5000, 10000, HALF_MARATHON, MARATHON]);
       renderGoalSteps();
@@ -2755,6 +3351,17 @@
       read: (digits) => (clockSec(digits) / meters()) * 1000,
       range: () => `${formatTime(Math.ceil((SEC_MIN * meters()) / 1000))} bis ${formatTime(Math.floor((SEC_MAX * meters()) / 1000))}`
     });
+    const typedTime = (typed) => {
+      const part = typed.split(",")[1];
+      return formatTime(Math.floor(clockSec(typed))) + (part ? `,${part}` : "");
+    };
+    // Zeit für eine Strecke, die nichts mit der eingestellten zu tun hat, mit Hundertsteln auf der Bahn
+    const timeField = (title, meters, current, store) => ({
+      ...clockField(() => `${title} über ${distanceLabel(meters())}`, meters),
+      tenths: () => meters() <= TENTHS_MAX, decimals: 2,
+      current: () => (current() || "0:00").replace(/^0:(?=\d+:)/, ""),
+      done: (typed) => store(typedTime(typed))
+    });
     const FIELDS = {
       pace: { ...clockField(() => "Pace pro Kilometer", () => 1000), max: 4, tenths: null, current: () => formatTime(state.secPerKm) },
       goal: clockField(() => `Zeit für ${distanceLabel(state.distance)}`, () => state.distance),
@@ -2780,10 +3387,23 @@
         ...clockField(() => `Bestzeit über ${distanceLabel(bestMeters)}`, () => bestMeters),
         tenths: () => bestMeters <= TENTHS_MAX, decimals: 2,
         current: () => (bestNow() ? bestNow().time.replace(/^0:/, "") : "0:00"),
-        done: (typed) => {
-          const part = typed.split(",")[1];
-          storeBest(formatTime(Math.floor(clockSec(typed))) + (part ? `,${part}` : ""));
-        }
+        done: (typed) => storeBest(typedTime(typed)),
+        drop: () => bestNow() && ["Bestzeit löschen", () => storeBest(null)]
+      },
+      target: {
+        ...timeField("Wunschzeit", () => bestMeters, () => goalOf(bestMeters)?.time, storeGoal),
+        drop: () => goalOf(bestMeters) && ["Wunschzeit löschen", () => storeGoal(null)]
+      },
+      past: timeField("Frühere Zeit", () => bestMeters, () => "", storePast),
+      raceTime: timeField("Zielzeit", () => raceDraft.meters, () => raceDraft.time, (time) => {
+        raceDraft.time = time;
+        showRaceDraft();
+      }),
+      raceDistance: {
+        title: () => "Strecke in Metern", max: 5,
+        show: (d) => d, current: () => "1000",
+        read: Number, range: () => "50 bis 50000", limits: [50, 50000],
+        done: (typed) => setRaceMeters(Number(typed))
       },
       bestDistance: {
         title: () => "Strecke in Metern", max: 5,
@@ -2851,7 +3471,7 @@
       sheet.addEventListener("pointerdown", (e) => {
         pulled = false;
         if (e.button || !e.isPrimary || wide.matches || sheet.classList.contains("closing")) return;
-        if (e.target.closest(".news-list, .privacy-text, #whoForm, #whoPick") || e.clientY < sheet.getBoundingClientRect().top) return;
+        if (e.target.closest(".news-list, .privacy-text, .sheet, #whoForm, #whoPick") || e.clientY < sheet.getBoundingClientRect().top) return;
         pull = { x: e.clientX, y: e.clientY, last: e.clientY, time: e.timeStamp, dy: 0, speed: 0, active: false };
       });
       sheet.addEventListener("pointermove", (e) => {
@@ -2936,7 +3556,9 @@
       extra.textContent = hasTenths() ? "," : "00";
       if (hasTenths()) extra.setAttribute("aria-label", "Komma");
       else extra.removeAttribute("aria-label");
-      $("padDelete").classList.toggle("hidden", !(name === "best" && bestNow()));
+      const drop = field.drop && field.drop();
+      $("padDelete").classList.toggle("hidden", !drop);
+      if (drop) $("padDelete").textContent = drop[0];
       renderPad();
       $("pad").showModal();
       padOrigin = origin;
@@ -2992,8 +3614,9 @@
     $("padCancel").addEventListener("click", closePad);
     $("padDelete").addEventListener("click", () => {
       if ($("pad").classList.contains("closing")) return;
+      const drop = field.drop();
       closePad();
-      storeBest(null);
+      drop[1]();
     });
     $("pad").addEventListener("cancel", (e) => { e.preventDefault(); closePad(); });
     $("pad").addEventListener("click", (e) => { if (e.target === $("pad")) closePad(); });
@@ -3080,16 +3703,32 @@
         steps: ["Tippe nur die Ziffern, der Doppelpunkt kommt von selbst. Für 1:52 tippst du 1, 5, 2.", "Bis 3000 m gehen auch Zehntel: Komma und eine Ziffer. Bei längeren Strecken steht hier 00.", "Löscht die letzte Ziffer.", "Fertig? Dann „Übernehmen“. Zum Abbrechen zieh das Fenster nach unten weg."]
       },
       {
-        title: "Zwischenzeiten ablesen", images: [["zwischenzeiten", 393, 420]], show: ["calc", "#splits"],
+        title: "Zwischenzeiten ablesen", images: [["zwischenzeiten", 393, 486]], show: ["calc", "#splits"],
         steps: ["Zu diesen Zeiten musst du an den Marken vorbeikommen. Je nach Strecke stehen sie alle 100 m, 200 m, 1 km oder 5 km.", "Die grüne Zeit ist das Ziel.", "So lange bräuchtest du mit derselben Pace für andere Strecken."]
       },
       {
-        title: "Bestzeiten und Vergleich", images: [["bestzeiten", 393, 565]], show: ["bests", ".best-row"],
+        title: "Renneinteilung", images: [["einteilung", 393, 361]], show: ["calc", "#plan"],
+        steps: ["Wähle, wie du dein Rennen aufteilst: gleichmäßig, hinten schneller oder vorne schneller. Die Zielzeit bleibt gleich, nur die Zwischenzeiten ändern sich.", "So schnell sind dann die beiden Hälften. Die Aufteilung gilt auch fürs Bild zum Teilen und beim Kopieren."]
+      },
+      {
+        title: "Bestzeiten und Vergleich", images: [["bestzeiten", 393, 674]], show: ["bests", ".best-row"],
         steps: ["Lädt die Bestzeiten von ladv.de neu. Beim Öffnen macht die App das regelmäßig von selbst.", "Der Vergleich zeigt, wer zuerst im Ziel wäre: deine eingestellte Zeit oder die Bestzeit. Er erscheint nur, wenn es für die Strecke eine Bestzeit gibt.", "Tippe eine Bestzeit an, dann stellt sich der Rechner darauf ein."]
       },
       {
-        title: "Dein Profil", images: [["profil", 393, 494], ["eigene", 393, 275]], show: ["profile", "#whoAgain"],
-        steps: ["Trag Vor- und Nachnamen ein. Dein Vorname steht dann über dem Rechner und deinen Bestzeiten.", "Wähl ein Foto. Zieh es mit dem Finger zurecht, der Regler vergrößert es. Es steht über deinen Bestzeiten und auf dem Bild zum Teilen.", "Tippe auf „Speichern“. Die App sucht dein Profil auf ladv.de. Tippe darauf, wenn du es bist, dann lädt sie deine Bestzeiten. Findet sie nichts, kannst du die Adresse deines Profils einfügen.", "Fehlt eine Zeit? Tippe auf „Eintragen“. Der Stift ändert oder löscht sie wieder.", "Später änderst du alles unten bei „Profil“. Ist dort „Auf allen Geräten“ an, erscheint dein Profil überall, wo du deinen Code eingibst. Gib den Code nicht weiter. „Abmelden“ führt zurück zur Eingabe des Codes. Unter „Datenschutz“ steht, was mit deinen Daten passiert, und du kannst alles löschen."]
+        title: "Schätzung, Wunschzeit und frühere Zeiten", images: [["eigene", 393, 337], ["verlauf", 393, 561]], show: ["bests", "#bests .best-edit"],
+        steps: ["„Etwa“ ist eine Schätzung aus deiner Bestzeit über die nächste Strecke. Antippen stellt den Rechner darauf ein.", "Der Pfeil öffnet alles zu dieser Strecke.", "Hier trägst du deine Bestzeit ein, änderst oder löschst sie.", "Trag deine Wunschzeit ein. Dann steht hier, was noch fehlt, auch pro Runde.", "Hier siehst du, wie du dich verbessert hast. Deine alten Bestzeiten merkt sich die App ab jetzt selbst. Das Kreuz löscht eine Zeit.", "Trag hier ältere Zeiten nach."]
+      },
+      {
+        title: "Nächster Wettkampf", images: [["wettkampf", 393, 410], ["countdown", 393, 70]], show: ["bests", "#raceCard"],
+        steps: ["Tippe bei „Bestzeiten“ auf „Nächster Wettkampf“ und trag Name und Datum ein.", "Strecke und Zielzeit kommen aus dem Rechner, du kannst beides ändern.", "Danach steht im Rechner, wie viele Tage es noch sind. Antippen stellt Strecke und Zielzeit ein. Ändern oder löschen geht bei „Bestzeiten“ über den Pfeil."]
+      },
+      {
+        title: "Trainingstempo", images: [["training", 393, 435]], show: ["bests", "#trainingTitle"],
+        steps: ["So schnell sollte ein Kilometer bei lockeren, zügigen und schnellen Läufen ungefähr sein. Antippen stellt den Rechner darauf ein.", "Hier steht, aus welcher Bestzeit die App das schätzt. Sagt dein Trainer etwas anderes, gilt das."]
+      },
+      {
+        title: "Dein Profil", images: [["profil", 393, 494]], show: ["profile", "#whoAgain"],
+        steps: ["Trag Vor- und Nachnamen ein. Dein Vorname steht dann über dem Rechner und deinen Bestzeiten.", "Wähl ein Foto. Zieh es mit dem Finger zurecht, der Regler vergrößert es. Es steht über deinen Bestzeiten und auf dem Bild zum Teilen.", "Tippe auf „Speichern“. Die App sucht dein Profil auf ladv.de. Tippe darauf, wenn du es bist, dann lädt sie deine Bestzeiten. Findet sie nichts, kannst du die Adresse deines Profils einfügen.", "Später änderst du alles unten bei „Profil“. Ist dort „Auf allen Geräten“ an, erscheint dein Profil überall, wo du deinen Code eingibst. Gib den Code nicht weiter. „Abmelden“ führt zurück zur Eingabe des Codes. Unter „Datenschutz“ steht, was mit deinen Daten passiert, und du kannst alles löschen."]
       },
       {
         title: "Teilen und kopieren", images: [["teilen", 393, 84], ["bild", 393, 669]], show: ["calc", "#shareBtn"],
@@ -3188,8 +3827,8 @@
         `${distanceLabel(state.distance)} in ${formatRace(timeFor(state.distance))}`,
         `Pace: ${formatTime(state.secPerKm)} /km`,
         "",
-        "Zwischenzeiten",
-        ...splitDistances(state.distance).map((d, _, all) => `${distanceLabel(d, usesKm(all))}: ${formatRace(timeFor(d))}`)
+        `Zwischenzeiten${PLANS[state.plan] ? `, ${PLANS[state.plan]}` : ""}`,
+        ...splitDistances(state.distance).map((d, _, all) => `${distanceLabel(d, usesKm(all))}: ${formatRace(splitTime(d))}`)
       ].join("\n"));
       showToast(ok ? "Kopiert! Jetzt nur noch laufen." : "Kopieren nicht möglich");
       $("copyBtn").classList.toggle("ok", ok);
@@ -3221,7 +3860,7 @@
       const lean = Math.tan((-restLean * Math.PI) / 180);
       const marks = splitDistances(distance).filter((d) => d <= distance);
       const inKm = usesKm(marks);
-      const splits = marks.map((d) => [distanceLabel(d, inKm), formatRace(timeFor(d))]);
+      const splits = marks.map((d) => [distanceLabel(d, inKm), formatRace(splitTime(d))]);
       const [logo, photo] = await Promise.all([loadImage("assets/logo-512.png"), profile.photo ? loadImage(profile.photo).catch(() => null) : null, document.fonts.load(imgFont(100, 800)), document.fonts.load(imgFont(100, 600))]);
 
       const canvas = document.createElement("canvas");
@@ -3304,7 +3943,7 @@
       c.fillStyle = "#ffffff";
       c.fillText(goal, 0, 0);
       c.restore();
-      write(`${pace} Minuten pro Kilometer`, left, top + digits + tail + 180, 46);
+      write(`${pace} Minuten pro Kilometer${PLANS[state.plan] ? `, ${PLANS[state.plan]}` : ""}`, left, top + digits + tail + 180, 46);
       write(quip, left, top + digits + tail + 238, 34, { weight: 600, color: "#c3e234" });
 
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
@@ -3369,6 +4008,17 @@
     // (zwei am selben Tag: 2026-12-25b). Jeder sieht nur, was seit dem letzten Öffnen dazukam.
     // look: kurzer Text oder "reload"/"share" für das Symbol, so wie es in der App aussieht.
     const NEWS = [
+      {
+        stand: "2026-12-26d",
+        items: [
+          { look: "etwa 4:05", title: "Was kann ich laufen?", text: "Unter „Bestzeiten“ steht jetzt auch bei Strecken ohne Bestzeit eine Schätzung. Antippen stellt den Rechner darauf ein." },
+          { look: "Ziel", title: "Wunschzeiten", text: "Tippe bei „Bestzeiten“ auf den Pfeil neben einer Strecke. Trag deine Wunschzeit ein, und du siehst, was noch fehlt, auch pro Runde." },
+          { look: "Früher", title: "Deine Entwicklung", text: "Hinter demselben Pfeil stehen deine früheren Zeiten. Alte Bestzeiten merkt sich die App ab jetzt selbst, ältere kannst du nachtragen. Auch das Ändern einer Bestzeit findest du jetzt dort." },
+          { look: "12 Tage", title: "Nächster Wettkampf", text: "Trag ihn oben bei „Bestzeiten“ ein. Im Rechner steht dann, wie viele Tage es noch sind. Antippen stellt Strecke und Zielzeit ein." },
+          { look: "Hinten", title: "Renneinteilung", text: "Über den Zwischenzeiten wählst du: gleichmäßig, hinten schneller oder vorne schneller. Die Zielzeit bleibt gleich." },
+          { look: "Locker", title: "Trainingstempo", text: "Ganz unten bei „Bestzeiten“ steht, wie schnell lockere, zügige und schnelle Läufe ungefähr sein sollten. Dein Trainer hat das letzte Wort." }
+        ]
+      },
       {
         stand: "2026-12-26c",
         items: [
@@ -3756,16 +4406,15 @@
     function showSync() {
       $("syncBtn").setAttribute("aria-checked", String(sync.on));
       $("syncNote").textContent = sync.on
-        ? "Name, Foto und eigene Bestzeiten erscheinen auf jedem Gerät, auf dem du deinen Code eingibst. Gib den Code nicht weiter."
-        : "Name, Foto und eigene Bestzeiten sind nur auf diesem Gerät gespeichert.";
+        ? "Name, Foto, eigene Bestzeiten, Ziele und Wettkampf erscheinen auf jedem Gerät, auf dem du deinen Code eingibst. Gib den Code nicht weiter."
+        : "Name, Foto, eigene Bestzeiten, Ziele und Wettkampf sind nur auf diesem Gerät gespeichert.";
       $("whoStore").textContent = sync.on
-        ? "Name, Foto und eigene Bestzeiten werden unter deinem Code gespeichert. Ausschalten kannst du das bei „Profil“."
-        : "Name, Foto und eigene Bestzeiten sind nur auf diesem Gerät gespeichert.";
+        ? "Name, Foto, eigene Bestzeiten, Ziele und Wettkampf werden unter deinem Code gespeichert. Ausschalten kannst du das bei „Profil“."
+        : "Name, Foto, eigene Bestzeiten, Ziele und Wettkampf sind nur auf diesem Gerät gespeichert.";
     }
 
     // Einheitliche, geprüfte Form, damit sich zwei Fassungen vergleichen lassen
     function tidyProfile(data) {
-      const moment = (value) => (Number.isSafeInteger(value) && value > 0 ? value : 0);
       const list = [...(data.bests || []), ...(data.gone || [])].filter((b) => isBest(b) || isGone(b));
       const found = LADV_PROFILE.exec(text(data.ladv, 300));
       return {
@@ -3773,11 +4422,22 @@
         ladv: found ? `https://ladv.de/leistungsdatenbank/athletenprofil/${found[1]}/${found[2]}.htm` : "",
         photo: PHOTO.test(data.photo) ? data.photo : "",
         bests: list.map(({ meters, time, at }) => ({ meters, time, at: moment(at) })).sort((a, b) => a.meters - b.meters),
+        goals: tidyGoals(data.goals), race: tidyRace(data.race), log: tidyLog(data.log),
         at: { person: moment(data.at?.person), photo: moment(data.at?.photo) }
       };
     }
 
-    // Zuletzt geändert gewinnt, einzeln für Name mit ladv-Profil, Foto und jede Strecke
+    // Beide Listen zusammen, bei gleichem Schlüssel der neuere Eintrag
+    function newest(mine, theirs, key) {
+      const all = new Map(theirs.map((entry) => [key(entry), entry]));
+      mine.forEach((entry) => {
+        const other = all.get(key(entry));
+        if (!other || entry.at > other.at) all.set(key(entry), entry);
+      });
+      return [...all.values()];
+    }
+
+    // Zuletzt geändert gewinnt, einzeln für Name mit ladv-Profil, Foto, Wettkampf und jede Strecke
     function mergeProfiles(mine, theirs) {
       const person = mine.at.person > theirs.at.person || !theirs.name ? mine : theirs;
       const photo = mine.at.photo > theirs.at.photo || (mine.at.photo === theirs.at.photo && !theirs.photo) ? mine : theirs;
@@ -3790,6 +4450,9 @@
       return {
         name: person.name, last: person.last, ladv: person.ladv, photo: photo.photo,
         bests: [...bests.values()].sort((a, b) => a.meters - b.meters),
+        goals: tidyGoals(newest(mine.goals, theirs.goals, (g) => g.meters)),
+        race: mine.race.at > theirs.race.at ? mine.race : theirs.race,
+        log: tidyLog(newest(mine.log, theirs.log, logKey)),
         at: { person: person.at.person, photo: photo.at.photo }
       };
     }
@@ -4022,7 +4685,7 @@
     // ---------- Neue Version ----------
     // Muss gleich CACHE_VERSION in sw.js sein. Beim Öffnen lädt die App von selbst die neueste Fassung.
     // Bleibt sie länger offen, vergleicht sie hier und bietet das Update an.
-    const APP_VERSION = "pace-rechner-v29";
+    const APP_VERSION = "pace-rechner-v30";
     let versionTime = Date.now();
 
     async function checkVersion() {
@@ -4062,6 +4725,7 @@
     }
 
     update();
+    if (noteBests() && sync.on) saveSync({ dirty: true });
     loadBests().catch(() => {}); // beim Öffnen still auffrischen
     if (profile.name) {
       showUnseenNews();

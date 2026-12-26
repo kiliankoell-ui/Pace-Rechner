@@ -8,8 +8,8 @@ const OUT = path.join(__dirname, "..", "assets", "hilfe");
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch();
-  const context = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: "reduce" });
+  const browser = await chromium.launch({ args: ["--lang=de-DE"], env: { ...process.env, LANGUAGE: "de" } });
+  const context = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, serviceWorkers: "block", locale: "de-DE", reducedMotion: "reduce" });
   await context.addInitScript(() => {
     localStorage.setItem("pace_rechner_neuigkeiten_v1", "9999");
     if (!localStorage.getItem("pace_rechner_profil_v1")) localStorage.setItem("pace_rechner_profil_v1", JSON.stringify({
@@ -83,6 +83,12 @@ const OUT = path.join(__dirname, "..", "assets", "hilfe");
   await shot("bild", "#share", "#share", [], 0);
   await page.click("#shareClose");
 
+  await set(800, 112.4);
+  await page.click('[data-plan="late"]');
+  await page.waitForTimeout(400);
+  await shot("einteilung", ".report section.calc h2", "#splits", [["#plan [aria-pressed=true]", 0.5, 0], ["#planNote", 0.75, 0.5]], 14);
+  await page.click('[data-plan="even"]');
+
   await set(5000, 1200);
   await page.evaluate(() => scrollTo(0, document.querySelector("#splits").closest("section").getBoundingClientRect().top + scrollY - 80));
   await page.waitForTimeout(400);
@@ -91,15 +97,43 @@ const OUT = path.join(__dirname, "..", "assets", "hilfe");
   await set(800, 112.4);
   await page.click('#tabs [data-view="bests"]');
   await page.waitForTimeout(300);
-  await shot("bestzeiten", ".bests-head", ".best-row:nth-child(2)", [["#reloadBtn", 0, 0], [".duel", 0.6, 0.5], [".best-row:nth-child(2) b", 0.42, 0.45]], 0);
+  await shot("bestzeiten", ".bests-head", "#bests .best-row:nth-child(2)", [["#reloadBtn", 0, 0], [".duel", 0.6, 0.5], ["#bests .best-row:nth-child(2) b", 0.42, 0.45]], 0);
 
   // Eigenes Profil mit erfundenem Namen
-  await page.evaluate(() => localStorage.setItem("pace_rechner_profil_v1", JSON.stringify({ name: "Max", last: "Muster", bests: [{ meters: 400, time: "0:58,20" }, { meters: 800, time: "2:09,45" }] })));
+  await page.evaluate(() => localStorage.setItem("pace_rechner_profil_v1", JSON.stringify({ name: "Max", last: "Muster", bests: [{ meters: 400, time: "0:58,20" }, { meters: 800, time: "2:09,45" }],
+    goals: [{ meters: 800, time: "2:06,00", at: 1 }], log: [{ meters: 800, time: "2:14,80", src: "", note: "Selbst eingetragen", at: 1 }, { meters: 800, time: "2:21,30", src: "", note: "Selbst eingetragen", at: 1 }] })));
   await page.reload();
   await page.click('#tabs [data-view="bests"]');
   await set(5000, 1200);
   await page.waitForTimeout(300);
-  await shot("eigene", ".best-row:nth-child(1)", ".best-row:nth-child(4)", [[".best-row:nth-child(3) .add", -0.25, 0.5]], 0, 4);
+  await page.evaluate(() => scrollTo(0, 150));
+  await page.waitForTimeout(300);
+  await shot("eigene", "#bests .best-row:nth-child(1)", "#bests .best-row:nth-child(4)", [["#bests .best-row:nth-child(3) .guess", -0.2, 0.5], ["#bests .best-row:nth-child(2) .best-edit", 0.5, 0.05]], 0);
+  await page.click("#bests .best-row:nth-child(2) .best-edit");
+  await page.waitForTimeout(400);
+  await shot("verlauf", "#track", "#trackBody", [["#trackRows .best:nth-child(1)", 0.36, 0.3], ["#trackRows .best:nth-child(2)", 0.36, 0.3], ["#pastSub", 0.96, 0.5], ["#pastList > .best", 0.45, 0.5]], 0, 3);
+  await page.click("#trackDone");
+  await page.waitForTimeout(400);
+  await page.evaluate(() => { $("tabs").style.visibility = "hidden"; });
+  await page.evaluate(() => document.querySelector("#trainingTitle").scrollIntoView({ block: "start" }));
+  await page.evaluate(() => scrollBy(0, -80));
+  await page.waitForTimeout(300);
+  await shot("training", "#trainingTitle", "#trainingNote", [["#training .best:nth-child(1)", 0.62, 0.25], ["#trainingNote", 0.99, 0.5]], 14);
+  await page.evaluate(() => { $("tabs").style.visibility = ""; });
+  await set(800, 126);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.click("#raceCard .best");
+  await page.waitForTimeout(300);
+  await page.fill("#raceName", "Kreismeisterschaft");
+  const day = await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 12); return d.toLocaleDateString("sv-SE"); });
+  await page.fill("#raceDay", day);
+  await shot("wettkampf", "#race", "#raceForm", [["#raceName", 0.92, 0.05], ["#raceTime", 0.88, 0.05]], 0);
+  await page.click("#raceForm .done");
+  await page.waitForTimeout(300);
+  await page.click('#tabs [data-view="calc"]');
+  await page.waitForTimeout(2400);
+  await shot("countdown", ".top", ".top", [["#raceLineDays", 1.25, 0.5]], 14, 3);
+  await page.click('#tabs [data-view="bests"]');
   await page.click('#tabs [data-view="profile"]');
   await page.click("#whoAgain");
   await page.waitForTimeout(300);
