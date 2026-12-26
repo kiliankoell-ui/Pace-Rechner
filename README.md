@@ -18,10 +18,12 @@ Diese Liste muss bei jedem Umbau vollständig erhalten bleiben:
 - Vier Bereiche, unten umschaltbar: „Rechner“, „Bestzeiten“, „Hilfe“ und „Profil“ (Symbol: eigenes Foto oder Anfangsbuchstaben) (auf großen Bildschirmen nebeneinander)
 - Zehntelsekunden bis 3000 m: Zielzeit, 400-m-Runde und Zwischenzeiten, Eingabe mit Komma
 - Eigene Bestzeiten mit Foto und Pace, antippbar, per Knopf neu ladbar, und Vergleich mit der aktuellen Zeit
-- Für alle gleich: eigenes Profil, beim ersten Öffnen gefragt, später unter „Profil“, nur auf dem Gerät gespeichert:
+- Für alle gleich: eigenes Profil, beim ersten Öffnen gefragt, später unter „Profil“:
   Vor- und Nachname, Foto (Ausschnitt wählbar, wird grün eingefärbt, auch auf dem Bild zum Teilen),
   Bestzeiten aus dem eigenen ladv-Profil (Suche über den Namen oder Adresse einfügen) und selbst eingetragene Bestzeiten für jede Strecke
-- Datenschutz unter „Profil“: was mit den Daten passiert, und alle Daten auf dem Gerät löschen
+- Auf allen Geräten: gleiches Profil auf jedem Gerät mit demselben Code (Name, Foto, ladv-Profil, eigene Bestzeiten),
+  verschlüsselt auf dem Server, abschaltbar unter „Profil“; Änderungen von zwei Geräten werden zusammengeführt
+- Datenschutz unter „Profil“: was mit den Daten passiert, und alle Daten auf Gerät und Server löschen
 - Zielzeiten für 5 km, 10 km, Halbmarathon und Marathon bei gleicher Pace
 - Sprüche passend zu Tempo und Distanz
 - Neuigkeiten: nach einem Update einmal beim Öffnen, später über „Was ist neu?“ in der Hilfe
@@ -55,6 +57,12 @@ Im Projekt steht unter „Ignored Build Step“ der Befehl `test ! -f middleware
 wird nie veröffentlicht. `middleware.js` sucht auf Wunsch das ladv-Profil einer Person über den Suchdienst Tavily (Schlüssel in der
 Vercel-Variable `TAVILY_API_KEY`, ohne ihn bleibt das Einfügen der Adresse) und liest es (der Name
 muss passen) und speichert dabei nichts.
+
+**Profile auf dem Server:** `middleware.js` legt je Code eine Datei im nicht öffentlichen Vercel Blob Store
+`pace-rechner-profile` (Frankfurt) ab, Zugriff über `BLOB_READ_WRITE_TOKEN`. Inhalt verschlüsselt, Schlüssel und Dateiname
+kommen aus dem Code. Deshalb gilt: jede Person braucht einen eigenen Code. Bekommt jemand einen neuen Code, lädt das alte Gerät
+das Profil unter dem neuen Code wieder hoch. Die Datei zum alten Code bleibt liegen und ist ohne ihn nicht zuzuordnen: vor dem
+Sperren in der App „Auf allen Geräten“ ausschalten, dann ist sie weg.
 
 ## Entwicklung
 

@@ -983,6 +983,7 @@
       animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
     }
 
+    #whoseTitle:focus,
     #privacyTitle:focus {
       outline: none;
     }
@@ -1241,6 +1242,12 @@
       color: var(--soft);
     }
 
+    #whoseText {
+      margin: 8px 0 18px;
+      color: var(--soft);
+    }
+
+    #whoseMine,
     #wipeBtn,
     #padDelete {
       margin-top: 4px;
@@ -1540,6 +1547,35 @@
       font-weight: 400;
     }
 
+    /* Schalter wie auf dem iPhone */
+    .switch i {
+      width: 51px;
+      height: 31px;
+      padding: 2px;
+      border-radius: 16px;
+      background: var(--line);
+      transition: background-color 0.2s;
+    }
+
+    .switch i::before {
+      content: "";
+      display: block;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s;
+    }
+
+    .switch[aria-checked="true"] i {
+      background: var(--accent);
+    }
+
+    .switch[aria-checked="true"] i::before {
+      transform: translateX(20px);
+    }
+
     .tabs button {
       display: grid;
       place-items: center;
@@ -1787,8 +1823,9 @@
       </div>
       <button type="button" class="news-again group" id="whoAgain">Name und Foto ändern<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6l6 6-6 6" /></svg></button>
       <button type="button" class="news-again group" id="whoSource">ladv.de<span id="profileSource"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6l6 6-6 6" /></svg></button>
+      <button type="button" class="news-again group switch" id="syncBtn" role="switch" aria-checked="true" aria-describedby="syncNote">Auf allen Geräten<i></i></button>
+      <p class="note" id="syncNote"></p>
       <button type="button" class="news-again group" id="privacyBtn">Datenschutz<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6l6 6-6 6" /></svg></button>
-      <p class="note">Name, Foto und eigene Bestzeiten sind nur auf diesem Handy gespeichert.</p>
     </section>
 
     <section class="help-view">
@@ -1861,7 +1898,7 @@
         <p class="hint" id="whoInfo">Such dich auf <a href="https://ladv.de/" target="_blank" rel="noopener noreferrer">ladv.de</a>, öffne dein Profil und kopiere die Adresse.</p>
       </div>
       <button class="done" id="whoDone">Speichern</button>
-      <p class="hint">Name, Foto und Bestzeiten sind nur auf diesem Handy gespeichert.</p>
+      <p class="hint" id="whoStore"></p>
     </form>
     <div id="whoPick" class="hidden">
       <p class="hint">Tippe auf dein Profil bei ladv.de.</p>
@@ -1875,9 +1912,11 @@
     <div class="privacy-text">
       <p>Verantwortlich ist die Person, von der du deinen Zugangscode hast. An sie kannst du dich mit allen Fragen wenden.</p>
       <h3>Auf deinem Handy</h3>
-      <p>Name, Foto, Bestzeiten und letzte Eingabe speichert die App nur hier. Dein Foto wird nirgends hochgeladen. Ein Cookie merkt sich, dass du den Zugangscode eingegeben hast. Es gibt keine Werbung und keine Auswertung, was du in der App machst.</p>
+      <p>Hier speichert die App Name, Foto, Bestzeiten und letzte Eingabe. Ein Cookie merkt sich, dass du den Zugangscode eingegeben hast. Es gibt keine Werbung und keine Auswertung, was du in der App machst.</p>
+      <h3>Auf allen Geräten</h3>
+      <p>Ist der Schalter unter „Profil“ an, liegen Name, Foto, ladv-Adresse und selbst eingetragene Bestzeiten auch verschlüsselt auf einem Server von Vercel in Frankfurt. So erscheinen sie auf jedem Gerät, auf dem du deinen Code eingibst. Wer deinen Code kennt, sieht dein Profil. Gib ihn deshalb nicht weiter. Auch die Person, die die Codes verwaltet, könnte es öffnen. Schaltest du aus, wird dein Profil auf dem Server gelöscht und bleibt nur auf deinen Geräten.</p>
       <h3>Suche nach deinen Bestzeiten</h3>
-      <p>Das ist freiwillig. Trägst du deinen Nachnamen ein, schickt die App deinen vollen Namen über unseren Server an den Suchdienst Tavily. Danach liest der Server dein öffentliches Profil auf ladv.de und gibt nur die Bestzeiten an dein Handy weiter. Der Server speichert davon nichts. Tavily kann Suchanfragen speichern.</p>
+      <p>Das ist freiwillig. Trägst du deinen Nachnamen ein, schickt die App deinen vollen Namen über unseren Server an den Suchdienst Tavily. Danach liest der Server dein öffentliches Profil auf ladv.de und gibt nur die Bestzeiten an dein Handy weiter. Gespeichert wird dabei auf dem Server nichts. Tavily kann Suchanfragen speichern.</p>
       <h3>Wer die App ausliefert</h3>
       <p>Die App liegt bei Vercel. Vercel und Tavily arbeiten auch in den USA. Beim Öffnen sieht Vercel technische Daten wie deine IP-Adresse und hält sie in Protokollen fest.</p>
       <h3>Deine Rechte</h3>
@@ -1885,6 +1924,13 @@
     </div>
     <button type="button" class="done" id="privacyDone">Fertig</button>
     <button type="button" class="done" id="wipeBtn">Alle Daten löschen</button>
+  </dialog>
+
+  <dialog id="whose" aria-labelledby="whoseTitle">
+    <h2 id="whoseTitle" tabindex="-1" autofocus>Welches Profil gilt?</h2>
+    <p class="hint" id="whoseText"></p>
+    <button type="button" class="done" id="whoseTheirs"></button>
+    <button type="button" class="done" id="whoseMine"></button>
   </dialog>
 
   <dialog id="news" aria-labelledby="newsTitle">
@@ -1926,32 +1972,38 @@
     } catch (_) {}
 
     // ---------- Wer benutzt die App? ----------
-    // Name, Foto, ladv-Profil und eigene Bestzeiten. Das bleibt alles auf dem Gerät.
+    // Name, Foto, ladv-Profil und eigene Bestzeiten. Gespeichert auf dem Gerät und, wenn der Abgleich an ist, unter dem Code.
     const PROFILE_KEY = "pace_rechner_profil_v1";
     const PHOTO_KEY = "pace_rechner_foto_v1";
     const LADV_PROFILE = /ladv\.de\/leistungsdatenbank\/athletenprofil\/(\d{1,9})\/([^/?#\s]{1,120}?)\.html?/i;
-    // bests: selbst eingetragen [{ meters, time }], ladv: Adresse, ladvData: zuletzt geladene Zeiten
-    const profile = { name: "", last: "", bests: [], ladv: "", ladvData: null, photo: "" };
+    const PHOTO = /^data:image\/jpeg;base64,[\w+/=]+$/;
+    // bests: selbst eingetragen [{ meters, time, at }], gone: gelöschte davon, ladv: Adresse, ladvData: zuletzt geladene Zeiten
+    // at: wann zuletzt geändert, für den Abgleich zwischen Geräten
+    const profile = { name: "", last: "", bests: [], gone: [], at: { person: 0, photo: 0 }, ladv: "", ladvData: null, photo: "" };
+    const text = (value, max) => (typeof value === "string" ? value.slice(0, max) : "");
+    const isBest = (b) => b && b.meters >= 50 && b.meters <= 50000 && BEST_TIME.test(b.time);
+    const isGone = (b) => b && b.meters >= 50 && b.meters <= 50000 && b.time === null;
     try {
       const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
       if (saved) {
-        const text = (value, max) => (typeof value === "string" ? value.slice(0, max) : "");
         profile.name = text(saved.name, 16);
         profile.last = text(saved.last, 30);
-        if (Array.isArray(saved.bests)) profile.bests = saved.bests.filter((b) => b && b.meters >= 50 && b.meters <= 50000 && BEST_TIME.test(b.time));
+        if (Array.isArray(saved.bests)) profile.bests = saved.bests.filter(isBest);
+        if (Array.isArray(saved.gone)) profile.gone = saved.gone.filter(isGone);
+        profile.at = { person: Number(saved.at?.person) || 0, photo: Number(saved.at?.photo) || 0 };
         if (LADV_PROFILE.test(saved.ladv)) {
           profile.ladv = saved.ladv;
           profile.ladvData = saved.ladvData || null;
         }
       }
       const photo = localStorage.getItem(PHOTO_KEY) || "";
-      if (/^data:image\/jpeg;base64,[\w+/=]+$/.test(photo)) profile.photo = photo;
+      if (PHOTO.test(photo)) profile.photo = photo;
     } catch (_) {}
 
     function saveProfile() {
-      const { name, last, bests, ladv, ladvData } = profile;
+      const { name, last, bests, gone, at, ladv, ladvData } = profile;
       try {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, last, bests, ladv, ladvData }));
+        localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, last, bests, gone, at, ladv, ladvData }));
         if (profile.photo) localStorage.setItem(PHOTO_KEY, profile.photo);
         else localStorage.removeItem(PHOTO_KEY);
         return true;
@@ -2334,7 +2386,7 @@
       btn.lastChild.textContent = "Eintragen";
       other.append(btn);
       $("bests").replaceChildren(...rows, other);
-      $("bestsNote").textContent = day ? `Quelle: ladv.de, Stand ${germanDay(day)}. Mit Stift: selbst eingetragen.` : "Deine Bestzeiten bleiben nur auf diesem Handy.";
+      $("bestsNote").textContent = day ? `Quelle: ladv.de, Stand ${germanDay(day)}. Mit Stift: selbst eingetragen.` : "Mit Stift: selbst eingetragen.";
     }
 
     // Der Server liest das öffentliche Profil und prüft, ob der Name dazu passt
@@ -2360,9 +2412,10 @@
     }
 
     function storeBest(time) {
-      profile.bests = profile.bests.filter((b) => b.meters !== bestMeters);
-      if (time) profile.bests.push({ meters: bestMeters, time });
+      for (const list of ["bests", "gone"]) profile[list] = profile[list].filter((b) => b.meters !== bestMeters);
+      profile[time ? "bests" : "gone"].push({ meters: bestMeters, time, at: Date.now() });
       const ok = saveProfile();
+      changed();
       showOwnBests();
       render();
       showToast(!ok ? "Speichern hat nicht geklappt" : time ? "Bestzeit gespeichert" : "Bestzeit gelöscht");
@@ -2950,7 +3003,7 @@
       },
       {
         title: "Dein Profil", images: [["profil", 393, 494], ["eigene", 393, 275]], show: ["profile", "#whoAgain"],
-        steps: ["Trag Vor- und Nachnamen ein. Dein Vorname steht dann über dem Rechner und deinen Bestzeiten.", "Wähl ein Foto. Zieh es mit dem Finger zurecht, der Regler vergrößert es. Es steht über deinen Bestzeiten und auf dem Bild zum Teilen.", "Tippe auf „Speichern“. Die App sucht dein Profil auf ladv.de. Tippe darauf, wenn du es bist, dann lädt sie deine Bestzeiten. Findet sie nichts, kannst du die Adresse deines Profils einfügen.", "Fehlt eine Zeit? Tippe auf „Eintragen“. Der Stift ändert oder löscht sie wieder.", "Später änderst du alles unten bei „Profil“. Unter „Datenschutz“ steht, was mit deinen Daten passiert, und du kannst alles löschen."]
+        steps: ["Trag Vor- und Nachnamen ein. Dein Vorname steht dann über dem Rechner und deinen Bestzeiten.", "Wähl ein Foto. Zieh es mit dem Finger zurecht, der Regler vergrößert es. Es steht über deinen Bestzeiten und auf dem Bild zum Teilen.", "Tippe auf „Speichern“. Die App sucht dein Profil auf ladv.de. Tippe darauf, wenn du es bist, dann lädt sie deine Bestzeiten. Findet sie nichts, kannst du die Adresse deines Profils einfügen.", "Fehlt eine Zeit? Tippe auf „Eintragen“. Der Stift ändert oder löscht sie wieder.", "Später änderst du alles unten bei „Profil“. Ist dort „Auf allen Geräten“ an, erscheint dein Profil überall, wo du deinen Code eingibst. Gib den Code nicht weiter. Unter „Datenschutz“ steht, was mit deinen Daten passiert, und du kannst alles löschen."]
       },
       {
         title: "Teilen und kopieren", images: [["teilen", 393, 84], ["bild", 393, 669]], show: ["calc", "#shareBtn"],
@@ -3231,6 +3284,12 @@
     // look: kurzer Text oder "reload"/"share" für das Symbol, so wie es in der App aussieht.
     const NEWS = [
       {
+        stand: "2026-12-26",
+        items: [
+          { look: "Geräte", title: "Dein Profil auf allen Geräten", text: "Gib auf einem anderen Gerät deinen Code ein, und Name, Foto und eigene Bestzeiten sind da. Dafür liegen sie verschlüsselt auf unserem Server. Ausschalten: unten „Profil“ und dann „Auf allen Geräten“." }
+        ]
+      },
+      {
         stand: "2026-12-25h",
         items: [
           { look: "Datenschutz", title: "Deine Daten im Griff", text: "Tippe unten auf „Profil“ und dann auf „Datenschutz“. Dort steht, was mit deinen Daten passiert, und du kannst alles löschen." }
@@ -3466,8 +3525,12 @@
     }
 
     function chooseWho(changes) {
+      const now = Date.now();
+      if (["name", "last", "ladv"].some((key) => changes[key] !== profile[key])) profile.at.person = now;
+      if (changes.photo !== profile.photo) profile.at.photo = now;
       Object.assign(profile, changes);
       if (!saveProfile()) showToast("Speichern hat nicht geklappt");
+      changed();
       showProfile();
       render();
       slideAway($("who"));
@@ -3573,6 +3636,201 @@
     }
     $("who").addEventListener("click", (e) => { if (e.target === $("who")) slideAway($("who")); });
 
+    // ---------- Abgleich: gleiches Profil auf allen Geräten mit demselben Code ----------
+    // on: Schalter, konto: gehört zum Code, stand: zuletzt gesehene Fassung, dirty: hier geändert, noch nicht gesichert
+    const SYNC_KEY = "pace_rechner_abgleich_v1";
+    const sync = { on: true, konto: "", stand: "", dirty: false };
+    try {
+      const saved = JSON.parse(localStorage.getItem(SYNC_KEY) || "null");
+      if (saved) Object.assign(sync, { on: saved.on !== false, konto: text(saved.konto, 40), stand: text(saved.stand, 100), dirty: saved.dirty === true });
+    } catch (_) {}
+    const SYNC_FAILED = () => (navigator.onLine ? "Der Server antwortet nicht. Versuch es später noch mal" : "Keine Internetverbindung");
+
+    function saveSync(changes) {
+      Object.assign(sync, changes);
+      try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch (_) {}
+      showSync();
+    }
+
+    function showSync() {
+      $("syncBtn").setAttribute("aria-checked", String(sync.on));
+      $("syncNote").textContent = sync.on
+        ? "Name, Foto und eigene Bestzeiten erscheinen auf jedem Gerät, auf dem du deinen Code eingibst. Gib den Code nicht weiter."
+        : "Name, Foto und eigene Bestzeiten sind nur auf diesem Gerät gespeichert.";
+      $("whoStore").textContent = sync.on
+        ? "Name, Foto und eigene Bestzeiten werden unter deinem Code gespeichert. Ausschalten kannst du das bei „Profil“."
+        : "Name, Foto und eigene Bestzeiten sind nur auf diesem Gerät gespeichert.";
+    }
+
+    // Einheitliche, geprüfte Form, damit sich zwei Fassungen vergleichen lassen
+    function tidyProfile(data) {
+      const moment = (value) => (Number.isSafeInteger(value) && value > 0 ? value : 0);
+      const list = [...(data.bests || []), ...(data.gone || [])].filter((b) => isBest(b) || isGone(b));
+      const found = LADV_PROFILE.exec(text(data.ladv, 300));
+      return {
+        name: text(data.name, 16), last: text(data.last, 30),
+        ladv: found ? `https://ladv.de/leistungsdatenbank/athletenprofil/${found[1]}/${found[2]}.htm` : "",
+        photo: PHOTO.test(data.photo) ? data.photo : "",
+        bests: list.map(({ meters, time, at }) => ({ meters, time, at: moment(at) })).sort((a, b) => a.meters - b.meters),
+        at: { person: moment(data.at?.person), photo: moment(data.at?.photo) }
+      };
+    }
+
+    // Zuletzt geändert gewinnt, einzeln für Name mit ladv-Profil, Foto und jede Strecke
+    function mergeProfiles(mine, theirs) {
+      const person = mine.at.person > theirs.at.person || !theirs.name ? mine : theirs;
+      const photo = mine.at.photo > theirs.at.photo || (mine.at.photo === theirs.at.photo && !theirs.photo) ? mine : theirs;
+      const bests = new Map(theirs.bests.map((b) => [b.meters, b]));
+      mine.bests.forEach((b) => {
+        const other = bests.get(b.meters);
+        const faster = other && b.at === other.at && b.time && (!other.time || readBest(b).sec < readBest(other).sec);
+        if (!other || b.at > other.at || faster) bests.set(b.meters, b);
+      });
+      return {
+        name: person.name, last: person.last, ladv: person.ladv, photo: photo.photo,
+        bests: [...bests.values()].sort((a, b) => a.meters - b.meters),
+        at: { person: person.at.person, photo: photo.at.photo }
+      };
+    }
+
+    const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+    function takeOver(next) {
+      const { bests, ...rest } = next;
+      const other = next.ladv !== profile.ladv;
+      Object.assign(profile, rest, { bests: bests.filter((b) => b.time), gone: bests.filter((b) => !b.time) });
+      if (other) profile.ladvData = null;
+      if (!saveProfile()) showToast("Speichern hat nicht geklappt");
+      showProfile();
+      render();
+      if (other) loadBests().catch(() => {});
+    }
+
+    async function askServer(aktion, more = {}) {
+      const res = await fetch("profil", {
+        method: "POST", cache: "no-store", signal: AbortSignal.timeout(15000),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ aktion, konto: sync.konto, stand: sync.stand, ...more })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.konto) throw new Error(data.fehler || "ablage");
+      return data;
+    }
+
+    async function syncOnce() {
+      for (let round = 0; round < 3 && sync.on; round++) {
+        const got = await askServer("laden");
+        // Offenes Profilfenster nicht unter den Fingern ändern, gesichert wird nach dem Speichern
+        if (!sync.on || $("who").open) return;
+        const known = got.konto === sync.konto;
+        let mine = tidyProfile(profile);
+        let send = sync.dirty;
+        if (got.daten) {
+          const theirs = tidyProfile(got.daten);
+          const differs = (key) => mine[key] && theirs[key] && mine[key].toLowerCase() !== theirs[key].toLowerCase();
+          if (!known && (differs("name") || differs("last"))) return askWhose(got, theirs);
+          const merged = mergeProfiles(mine, theirs);
+          if (!equal(merged, mine)) takeOver(merged);
+          mine = merged;
+          send = !equal(merged, theirs);
+        } else if (!got.gleich) {
+          // Woanders ausgeschaltet oder gelöscht: nicht von selbst wieder hochladen
+          if (known && sync.stand) return saveSync({ on: false, konto: "", stand: "", dirty: false });
+          send = Boolean(mine.name);
+        }
+        saveSync({ konto: got.konto, stand: got.stand, dirty: send });
+        if (!send || !mine.name) return;
+        try {
+          const { stand } = await askServer("sichern", { daten: mine });
+          // Inzwischen weiter geändert? Dann gleich noch eine Runde
+          const late = !equal(mine, tidyProfile(profile));
+          saveSync({ stand, dirty: late });
+          if (!late) return;
+        } catch (err) {
+          if (err.message !== "neuer") throw err; // anderes Gerät war schneller: neu laden
+        }
+      }
+    }
+
+    // Immer nur ein Abgleich zur Zeit
+    let syncQueue = Promise.resolve();
+    let syncTime = 0;
+    function inLine(task) {
+      const run = syncQueue.then(task);
+      syncQueue = run.catch(() => {});
+      return run;
+    }
+
+    function syncNow() {
+      syncTime = Date.now();
+      return inLine(() => (sync.on ? syncOnce() : undefined)).catch(() => {}); // klappt es nicht, dann beim nächsten Mal
+    }
+
+    function changed() {
+      if (!sync.on) return;
+      saveSync({ dirty: true });
+      syncNow();
+    }
+
+    // Löscht das Profil auf dem Server, wenn dieses Gerät dazugehört
+    async function leaveSync() {
+      if (!sync.on || !sync.konto) return true;
+      try {
+        await inLine(async () => {
+          await askServer("loeschen");
+          saveSync({ on: false, konto: "", stand: "", dirty: false });
+        });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    // Unter dem Code liegt schon ein Profil mit anderem Namen
+    let whose = null;
+    function askWhose(got, theirs) {
+      if (document.querySelector("dialog[open]")) return;
+      whose = { got, theirs };
+      $("whoseText").textContent = `Unter deinem Code ist schon das Profil von ${theirs.name} gespeichert. Übernimmst du es, ersetzt es das Profil von ${profile.name} auf diesem Gerät.`;
+      $("whoseTheirs").textContent = `Profil von ${theirs.name} übernehmen`;
+      $("whoseMine").textContent = `${profile.name} nur auf diesem Gerät behalten`;
+      $("whose").showModal();
+    }
+
+    $("whoseTheirs").addEventListener("click", () => {
+      saveSync({ konto: whose.got.konto, stand: whose.got.stand, dirty: false });
+      takeOver(whose.theirs);
+      slideAway($("whose"));
+    });
+    $("whoseMine").addEventListener("click", () => {
+      saveSync({ on: false, konto: "", stand: "", dirty: false });
+      slideAway($("whose"));
+    });
+    $("whose").addEventListener("click", (e) => { if (e.target === $("whose")) slideAway($("whose")); });
+
+    $("syncBtn").addEventListener("click", async () => {
+      if ($("syncBtn").disabled) return;
+      if (!sync.on) {
+        saveSync({ on: true, konto: "", stand: "", dirty: false });
+        return syncNow();
+      }
+      $("syncBtn").disabled = true;
+      if (!(await leaveSync())) showToast(SYNC_FAILED());
+      else if (sync.on) saveSync({ on: false });
+      $("syncBtn").disabled = false;
+    });
+
+    // Beim Zurückkehren zur App nachsehen, ob ein anderes Gerät etwas geändert hat
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && Date.now() - syncTime > 10000) syncNow();
+    });
+    window.addEventListener("online", () => { if (sync.dirty) syncNow(); });
+    // Offene Fenster halten den Abgleich auf, danach geht es weiter
+    ["who", "news"].forEach((id) => $(id).addEventListener("close", () => {
+      if (sync.dirty || !sync.konto) syncNow();
+    }));
+    showSync();
+
     // ---------- Datenschutz: Hinweise und alles löschen ----------
     function askWipe(sure) {
       $("wipeBtn").dataset.sure = sure ? "ja" : "";
@@ -3586,10 +3844,17 @@
     });
     $("privacyDone").addEventListener("click", () => slideAway($("privacy")));
     $("privacy").addEventListener("click", (e) => { if (e.target === $("privacy")) slideAway($("privacy")); });
-    $("wipeBtn").addEventListener("click", () => {
+    $("wipeBtn").addEventListener("click", async () => {
       if (!$("wipeBtn").dataset.sure) return askWipe(true);
+      $("wipeBtn").disabled = true;
+      const gone = await leaveSync();
+      $("wipeBtn").disabled = false;
+      if (!gone) {
+        askWipe(false);
+        return showToast(SYNC_FAILED());
+      }
       try {
-        [STORAGE_KEY, PROFILE_KEY, PHOTO_KEY, NEWS_KEY].forEach((key) => localStorage.removeItem(key));
+        [STORAGE_KEY, PROFILE_KEY, PHOTO_KEY, NEWS_KEY, SYNC_KEY].forEach((key) => localStorage.removeItem(key));
       } catch (_) {}
       location.reload();
     });
@@ -3623,10 +3888,20 @@
 
     update();
     loadBests().catch(() => {}); // beim Öffnen still auffrischen
-    if (profile.name) showUnseenNews();
-    else {
-      $("who").addEventListener("close", showUnseenNews, { once: true });
-      openWho();
+    if (profile.name) {
+      showUnseenNews();
+      // Zum ersten Mal hochgeladen wird erst, wenn die Neuigkeit dazu gelesen und geschlossen ist
+      if (!$("news").open || sync.konto) syncNow();
+    } else {
+      // Neues Gerät: Gibt es unter diesem Code schon ein Profil?
+      Promise.race([syncNow(), new Promise((done) => setTimeout(done, 5000))]).then(() => {
+        if (profile.name) {
+          showUnseenNews();
+          return showToast(`Hallo ${profile.name}, dein Profil ist da`);
+        }
+        $("who").addEventListener("close", showUnseenNews, { once: true });
+        openWho();
+      });
     }
   </script>
 </body>

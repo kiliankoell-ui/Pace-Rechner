@@ -30,13 +30,16 @@ function readCodes() {
     .filter((code) => code.length >= MIN_LENGTH); // zu kurze Codes gelten nicht
 }
 
-// Im Cookie steht nie der Code selbst, nur ein daraus berechneter Nachweis
-async function proofOf(code) {
+async function derive(secret, purpose) {
   const bytes = new TextEncoder();
-  const key = await crypto.subtle.importKey("raw", bytes.encode(code), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sign = await crypto.subtle.sign("HMAC", key, bytes.encode("pace-rechner-zugang-v1"));
-  return [...new Uint8Array(sign)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const key = await crypto.subtle.importKey("raw", bytes.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, bytes.encode(purpose)));
 }
+
+const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+// Im Cookie steht nie der Code selbst, nur ein daraus berechneter Nachweis
+const proofOf = async (code) => hex(await derive(code, "pace-rechner-zugang-v1"));
 
 // Vergleicht immer alle Zeichen, damit die Dauer nichts verrät
 function same(a, b) {
@@ -255,6 +258,97 @@ async function ladvBests(request) {
   return answer({ stand: new Date().toISOString().slice(0, 10), bestzeiten });
 }
 
+// ---------- Profil auf allen Geräten mit demselben Code ----------
+// Je Code eine verschlüsselte Datei im nicht öffentlichen Vercel Blob Store. Dateiname und Schlüssel
+// werden aus dem Zugang berechnet, ohne gültigen Code ist die Datei unlesbar.
+const BLOB_API = "https://vercel.com/api/blob";
+const PROFILE_LIMIT = 1500000; // Zeichen, das Foto ist als Text dabei
+const JPEG = /^data:image\/jpeg;base64,[\w+/=]+$/;
+const BEST_TIME = /^(?:\d{1,2}:)?\d{1,2}:\d{2}(?:,\d{1,2})?$/;
+
+function blobRequest(path, method, headers = {}, body = undefined) {
+  const token = (process.env.BLOB_READ_WRITE_TOKEN || "").trim();
+  const store = token.split("_")[3] || "";
+  const url = path.startsWith("/") ? BLOB_API + path : `https://${store}.private.blob.vercel-storage.com/${path}?cache=0`;
+  const api = path.startsWith("/") ? { "x-api-version": "13", "x-vercel-blob-store-id": store } : {};
+  return fetch(url, {
+    method, body, cache: "no-store", signal: AbortSignal.timeout(10000),
+    headers: { Authorization: `Bearer ${token}`, ...api, ...headers }
+  });
+}
+
+// Nur bekannte Felder in erlaubter Form, sonst null
+function readProfile(input) {
+  if (!input || typeof input !== "object" || !Array.isArray(input.bests) || input.bests.length > 300) return null;
+  const text = (value, max) => (typeof value === "string" ? value.slice(0, max) : "");
+  const moment = (value) => (Number.isSafeInteger(value) && value > 0 ? value : 0);
+  const bests = input.bests.filter((b) => b && b.meters >= 50 && b.meters <= 50000 && (b.time === null || BEST_TIME.test(b.time)))
+    .map((b) => ({ meters: Number(b.meters), time: b.time, at: moment(b.at) }));
+  return {
+    name: text(input.name, 16), last: text(input.last, 30),
+    ladv: LADV_PROFILE.test(input.ladv) ? input.ladv : "",
+    photo: typeof input.photo === "string" && JPEG.test(input.photo) ? input.photo : "",
+    bests, at: { person: moment(input.at?.person), photo: moment(input.at?.photo) }
+  };
+}
+
+async function profileStore(request, proof) {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return answer({ fehler: "ablage" }, 503);
+  let input = null;
+  try {
+    if (Number(request.headers.get("content-length") || 0) > PROFILE_LIMIT) return answer({ fehler: "zu gross" }, 413);
+    const raw = await request.text();
+    if (raw.length > PROFILE_LIMIT) return answer({ fehler: "zu gross" }, 413);
+    input = JSON.parse(raw);
+  } catch (_) { /* unlesbare Eingabe */ }
+  if (!input) return answer({ fehler: "eingabe" }, 400);
+
+  const file = `profile/${hex(await derive(proof, "pace-rechner-ablage-v1"))}`;
+  const konto = file.slice(-16); // daran merkt die App, wenn ein anderer Code gilt
+  const stand = typeof input.stand === "string" && /^[\w"/+=.-]{1,100}$/.test(input.stand) ? input.stand : "";
+  const key = await crypto.subtle.importKey("raw", await derive(proof, "pace-rechner-schluessel-v1"), "AES-GCM", false, ["encrypt", "decrypt"]);
+  try {
+    if (input.aktion === "laden") {
+      const res = await blobRequest(file, "GET");
+      if (res.status === 404) return answer({ konto, stand: "", daten: null });
+      if (!res.ok) throw new Error(`Laden ${res.status}`);
+      const etag = res.headers.get("etag") || "";
+      if (etag && etag === stand && input.konto === konto) return answer({ konto, stand, gleich: true });
+      const box = new Uint8Array(await res.arrayBuffer());
+      const open = await crypto.subtle.decrypt({ name: "AES-GCM", iv: box.slice(0, 12) }, key, box.slice(12));
+      return answer({ konto, stand: etag, daten: readProfile(JSON.parse(new TextDecoder().decode(open))) });
+    }
+    if (input.aktion === "sichern") {
+      const daten = readProfile(input.daten);
+      if (!daten || !daten.name) return answer({ fehler: "eingabe" }, 400);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(daten))));
+      const box = new Uint8Array(12 + sealed.length);
+      box.set(iv);
+      box.set(sealed, 12);
+      // Nur überschreiben, was dieses Gerät schon kennt. Sonst erst laden und zusammenführen.
+      const res = await blobRequest(`/?pathname=${encodeURIComponent(file)}`, "PUT", {
+        "x-vercel-blob-access": "private", "x-add-random-suffix": "0", "x-content-type": "application/octet-stream",
+        "x-allow-overwrite": stand ? "1" : "0", ...(stand ? { "x-if-match": stand } : {})
+      }, box);
+      const result = await res.json().catch(() => ({}));
+      if (res.ok) return answer({ konto, stand: result.etag || "" });
+      if (res.status === 412 || /already exists|precondition/i.test(result.error?.message || "")) return answer({ fehler: "neuer" }, 409);
+      throw new Error(`Sichern ${res.status} ${result.error?.code || ""}`);
+    }
+    if (input.aktion === "loeschen") {
+      if (input.konto !== konto) return answer({ konto, stand: "" }); // dieses Gerät gehört nicht zum Profil
+      const res = await blobRequest("/delete", "POST", { "Content-Type": "application/json" }, JSON.stringify({ urls: [file] }));
+      if (!res.ok && res.status !== 404) throw new Error(`Löschen ${res.status}`);
+      return answer({ konto, stand: "" });
+    }
+  } catch (err) {
+    console.error(`Profil: ${err.message}`); // ohne Inhalte
+    return answer({ fehler: "ablage" }, 502);
+  }
+  return answer({ fehler: "eingabe" }, 400);
+}
+
 export default async function middleware(request) {
   const { pathname } = new URL(request.url);
   const pass = (headers = {}) => new Response(null, { headers: { ...PRIVATE, ...headers, "x-middleware-next": "1" } });
@@ -268,6 +362,7 @@ export default async function middleware(request) {
     if (pathname === "/zugang") return new Response(null, { status: 303, headers: { ...PRIVATE, Location: "/" } });
     if (pathname === "/profil-suche" && request.method === "POST") return ladvSearch(request);
     if (pathname === "/profil-bestzeiten" && request.method === "POST") return ladvBests(request);
+    if (pathname === "/profil" && request.method === "POST") return profileStore(request, proof);
     return pass(page ? { "Set-Cookie": cookieFor(proof) } : {});
   }
   if (page) return gate();
